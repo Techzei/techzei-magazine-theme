@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Correct the shipped topic navigation and discovery sidebar so each label points to a matching established archive; saved Site Editor menus remain unchanged and must be reviewed separately.
+
 ## 3.7.6 - 2026-11-19
 
 - Decode HTML entities in article titles before building X, WhatsApp, and Reddit share URLs, so shared text shows punctuation and ampersands correctly.

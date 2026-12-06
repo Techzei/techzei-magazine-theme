@@ -46,6 +46,26 @@ function techzei_quality_image_conflicts( string $html ): array {
 $root     = dirname( __DIR__ );
 $failures = array();
 
+// Keep shipped topic-navigation defaults aligned and prevent known stale routes.
+$expected_topic_links = array(
+	'Phones'  => '/topics/phones/',
+	'Apple'   => '/topics/apple/',
+	'Android' => '/topics/android/',
+	'Gaming'  => '/topics/gaming/',
+	'Reviews' => '/topics/review/',
+	'How To'  => '/topics/how-to/',
+);
+foreach ( array( 'topic-nav.html', 'discovery-sidebar.html' ) as $topic_part ) {
+	$part_content = techzei_quality_read( $root . '/parts/' . $topic_part, $failures );
+	foreach ( $expected_topic_links as $label => $url ) {
+		$link = sprintf( '"label":"%s","url":"%s"', $label, $url );
+		techzei_quality_assert( false !== strpos( $part_content, $link ), $topic_part . ' is missing the expected ' . $label . ' topic link.', $failures );
+	}
+	foreach ( array( '/topics/mac/', '/topics/cryptocurrency/', '/topics/explainer/', '/topics/startup/' ) as $stale_url ) {
+		techzei_quality_assert( false === strpos( $part_content, '"url":"' . $stale_url . '"' ), $topic_part . ' still links to stale topic URL ' . $stale_url . '.', $failures );
+	}
+}
+
 $valid_fixture = techzei_quality_read( __DIR__ . '/fixtures/blocks/valid-nested.html', $failures );
 techzei_quality_assert( empty( techzei_validate_block_markup( $valid_fixture, 'valid fixture' ) ), 'Valid nested block fixture was rejected.', $failures );
 
