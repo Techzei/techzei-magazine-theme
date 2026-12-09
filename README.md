@@ -155,7 +155,9 @@ normal width.
 
 ## Development and releases
 
-**Current release: 3.7.6.** Multi-column article tables scroll inside their blocks on narrow screens without splitting words. Long TOCs no longer crowd the mobile article opening or overrun the sticky desktop sidebar. Two editable callout patterns support guide prerequisites and consequential warnings, and share links use decoded article titles. The local browser fixture checks article blocks at 320px through desktop; verify a rendered WordPress post after installation because saved Site Editor parts and plugin CSS can differ.
+**Current release: 3.7.7.** The shipped topic bar and discovery sidebar now use matching established archive links; saved Site Editor menus remain site-owned. Code blocks have a compact language label and clearer Sublime-inspired syntax colors for code-bearing how-to articles. Existing local Prism highlighting remains conditional, self-hosted, and dormant while a compatible highlighting plugin is active.
+
+**3.7.6** improved narrow-screen article tables, collapsed long TOCs by default, added editable guide callout patterns, and decoded article titles in share links. The local browser fixture checks article blocks at 320px through desktop; verify a rendered WordPress post after installation because saved Site Editor parts and plugin CSS can differ.
 
 **3.7.5** added Reddit sharing while keeping WhatsApp first on mobile, removed doubled article-footer dividers, and made Previous/Next story links compact on wider screens.
 
@@ -183,7 +185,7 @@ Before publishing a release:
 
 Publishing a GitHub Release automatically runs the release workflow. It checks out the release tag, confirms that the tag matches the `Version` field in `style.css`, builds a clean WordPress upload ZIP, verifies its structure, and attaches it to the release.
 
-Use matching version tags, for example `v3.7.6` for theme version `3.7.6`. The resulting release asset is named `techzei-magazine-theme-3.7.6.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
+Use matching version tags, for example `v3.7.7` for theme version `3.7.7`. The resulting release asset is named `techzei-magazine-theme-3.7.7.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
 
 `Tested up to: 6.8` remains deliberate: the live site runs a newer WordPress version, but this repository does not have a repeatable test environment for it, so support beyond 6.8 is not claimed. The no-JavaScript menu was checked in a representative browser fixture; real WordPress checks at 320px and 375px remain part of deployment verification.
 

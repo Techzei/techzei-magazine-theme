@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.7.6
+Stable tag: 3.7.7
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,11 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.7.7 ==
+
+* Update the shipped topic navigation and discovery sidebar to use matching Phones, Apple, Android, Gaming, Reviews, and How To archives. Saved Site Editor menus remain site-owned and require separate review.
+* Refine code blocks with language labels and a higher-contrast syntax palette for commands, strings, comments, values, and diffs.
 
 == Version 3.7.6 ==
 

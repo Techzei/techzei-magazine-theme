@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.7.7 - 2026-12-09
 
 - Refine code blocks with a compact language label and a higher-contrast, Sublime-inspired syntax palette for commands, strings, comments, values and diffs.
 - Correct the shipped topic navigation and discovery sidebar so each label points to a matching established archive; saved Site Editor menus remain unchanged and must be reviewed separately.
