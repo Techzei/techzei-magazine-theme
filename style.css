@@ -3,7 +3,7 @@ Theme Name: Techzei Magazine Theme
 Theme URI: https://techzei.com/
 Author: Techzei
 Description: A fast, editorial technology publication child theme for Twenty Twenty-Five.
-Version: 3.7.7
+Version: 3.7.9
 Template: twentytwentyfive
 Requires at least: 6.7
 Tested up to: 6.8
@@ -793,6 +793,10 @@ img[loading="lazy"] {
 	min-width: 0;
 }
 
+.tz-article-columns > .wp-block-column:not(.tz-article-primary) {
+	align-self: stretch;
+}
+
 .tz-feed .wp-block-post-template {
 	margin: 0;
 	padding: 0;
@@ -1216,7 +1220,7 @@ img[loading="lazy"] {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	max-width: 1160px;
+	max-width: 1450px;
 	margin-inline: auto;
 	text-align: center;
 }
@@ -1236,7 +1240,7 @@ img[loading="lazy"] {
 }
 
 .tz-article-title {
-	max-width: 1040px;
+	max-width: 1360px;
 	margin: .3rem auto .25rem;
 	font-size: clamp(2.25rem, 4.4vw, 4.1rem);
 	letter-spacing: -.025em;
@@ -1360,10 +1364,19 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 }
 
 .tz-article-sidebar {
-	position: sticky;
-	top: calc(var(--tz-header-offset) + 1.5rem);
 	border-left: 1px solid var(--tz-line);
 	padding-left: 1.8rem;
+}
+
+/* Only explicitly selected short sidebar groups stick; content lists stay in flow. */
+@media (min-width: 901px) {
+	body:not(.tz-sticky-sidebar-modules-off) .tz-article-sidebar .tz-sticky-sidebar-module {
+		position: sticky;
+		top: calc(var(--tz-header-offset) + 1.5rem);
+		align-self: start;
+		z-index: 1;
+		background: var(--tz-paper);
+	}
 }
 
 .tz-article-sidebar h2 {
@@ -1958,6 +1971,11 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 		border-top: 1px solid var(--tz-line);
 		border-left: 0;
 		padding: 2rem 0 0;
+	}
+
+	.tz-article-sidebar .tz-sticky-sidebar-module {
+		position: static;
+		top: auto;
 	}
 
 	.tz-home-sidebar-story {

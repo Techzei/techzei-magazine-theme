@@ -90,6 +90,8 @@ foreach ( array(
 	"'mobile_share_dock'",
 	"'share_destinations'",
 	"'sidebar'  => array(",
+	"'sticky_modules' => true",
+	"'sticky_modules'",
 	"'more_in_topic'",
 	"'newsletter_slot'",
 	"'review_max_age'",
@@ -155,12 +157,20 @@ techzei_quality_assert( false !== strpos( $style, '.tz-logo-center .tz-masthead'
 techzei_quality_assert( false !== strpos( $style, '.tz-masthead .tz-header-search.wp-block-search' ) && false !== strpos( $style, 'html:not(.tz-js) .tz-masthead .tz-header-search.wp-block-search' ) && false !== strpos( $style, 'html:not(.tz-js) .tz-search-toggle' ), 'Search must be icon-first with a no-JavaScript fallback.', $failures );
 techzei_quality_assert( false === strpos( $style, '.tz-js .tz-masthead .tz-header-search' ), 'The collapsed search header must not depend on .tz-js; critical-CSS tools drop those rules and cause a layout shift.', $failures );
 techzei_quality_assert( false !== strpos( $setup, 'tz-article-toc-sidebar-part' ) && false !== strpos( $setup, 'Saved Site Editor sidebar parts' ), 'Saved sidebar templates must receive the article TOC compatibility fallback.', $failures );
+techzei_quality_assert( false !== strpos( $setup, "'tz-sticky-sidebar-modules-off'" ) && false !== strpos( $setup, "techzei_tt5_get_setting( 'sidebar', 'sticky_modules', true )" ), 'The sticky sidebar master setting must disable selected modules through a body class.', $failures );
 techzei_quality_assert( false !== strpos( $script, 'initReadingProgress' ) && false !== strpos( $script, 'requestAnimationFrame' ), 'Motion script is missing the reading-progress frame loop.', $failures );
 techzei_quality_assert( false !== strpos( $script, 'prefers-reduced-motion' ), 'Motion script is missing reduced-motion detection.', $failures );
 techzei_quality_assert( false !== strpos( $style, '.tz-reading-progress' ) && false !== strpos( $style, '.tz-motion-reveal' ), 'Motion styles are missing progress or reveal states.', $failures );
+techzei_quality_assert( false === strpos( $style, 'body:not(.tz-sticky-sidebar-modules-off) .tz-article-sidebar .tz-more-in-topic' ) && false !== strpos( $style, '.tz-article-sidebar .tz-sticky-sidebar-module' ) && false !== strpos( $style, '@media (min-width: 901px)' ) && false !== strpos( $style, 'body:not(.tz-sticky-sidebar-modules-off)' ) && false !== strpos( $style, 'background: var(--tz-paper);' ), 'Only opted-in sidebar groups may stick, with an opaque background and master-switch guard.', $failures );
+techzei_quality_assert( false !== strpos( $style, '.tz-article-sidebar .tz-sticky-sidebar-module' ) && false !== strpos( $style, 'position: static;' ), 'Sticky sidebar groups must return to normal flow on mobile.', $failures );
 foreach ( array( 'article-sidebar.html', 'article-toc.html', 'article-toc-sidebar.html', 'breadcrumbs.html', 'mobile-share-dock.html', 'newsletter-cta.html', 'follow-techzei.html' ) as $part ) {
 	techzei_quality_assert( is_file( $root . '/parts/' . $part ), 'Article discovery template part is missing: ' . $part, $failures );
 }
+$article_sidebar = techzei_quality_read( $root . '/parts/article-sidebar.html', $failures );
+$follow_sidebar  = techzei_quality_read( $root . '/parts/follow-techzei.html', $failures );
+techzei_quality_assert( false !== strpos( $article_sidebar, 'tz-sidebar-reviews tz-sticky-sidebar-module' ), 'Latest reviews must be one of the explicitly sticky sidebar modules.', $failures );
+techzei_quality_assert( false !== strpos( $follow_sidebar, 'tz-sidebar-follow tz-sticky-sidebar-module' ), 'Follow Techzei must be one of the explicitly sticky sidebar modules.', $failures );
+techzei_quality_assert( false === strpos( $article_sidebar, 'tz-sidebar-latest-module tz-sticky-sidebar-module' ), 'The long Latest stories list must remain non-sticky.', $failures );
 
 techzei_quality_assert( 1 === preg_match( "/add_filter\\( 'render_block_core\\/post-featured-image', 'techzei_tt5_process_featured_image', 10, 2 \\)/", $setup ), 'Featured-image processing must have one default registration.', $failures );
 techzei_quality_assert( 0 === preg_match( "/add_filter\\( 'render_block_core\\/post-featured-image', 'techzei_tt5_(?:prioritize_article_hero|ensure_featured_image_alt|optimize_card_images)'/", $setup ), 'Historical featured-image callbacks must remain callable without duplicate registrations.', $failures );

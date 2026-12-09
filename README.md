@@ -54,13 +54,15 @@ Open **Appearance → Editor** after activation and review these items:
 
 ## Techzei Settings
 
-Use **Appearance → Techzei Settings** for theme behaviour: sticky header modes, logo alignment, header search and Topics visibility, homepage feature/feed/headline behaviour, default article layout, breadcrumbs, TOC, metadata/share/related controls, related-story selection mode, and sidebar discovery counts/categories including Follow Techzei and mobile visibility. The page uses one namespaced option and its reset action changes only that option. Its read-only diagnostics show active/parent theme versions and saved Site Editor template customisations with inspect links.
+Use **Appearance → Techzei Settings** for theme behaviour: sticky header modes, logo alignment, header search and Topics visibility, homepage feature/feed/headline behaviour, default article layout, breadcrumbs, TOC, metadata/share/related controls, related-story selection mode, and sidebar discovery counts/categories including Follow Techzei, mobile visibility, and selected sticky sidebar modules. The page uses one namespaced option and its reset action changes only that option. Its read-only diagnostics show active/parent theme versions and saved Site Editor template customisations with inspect links.
 
 Use **Appearance → Editor → Styles** for colours, font families, typography, content/wide widths, and spacing. Keep the Site Editor as the owner of the logo, menus, footer copy, India mark, template composition, and section labels. Use the post editor’s **Template** control for a one-off article layout. See [the 3.1.0 settings contract](docs/3.1.0-settings.md), [the 3.2.0 settings additions](docs/3.2.0-settings.md), and [the 3.4.0 discovery notes](docs/3.4.0-discovery.md) for the full inventory and precedence rules.
 
 ### Article discovery and single-post chrome
 
 The sidebar on the standard article template is ordered as **More in this topic**, **Latest stories**, optional **Newsletter CTA**, **Latest reviews**, and optional **Follow Techzei**. More in this topic uses the post’s Yoast primary category when it is valid, otherwise its deepest WordPress category; it excludes the current post and prefers cards with featured images. The newsletter slot is disabled by default and ships empty: turn it on only after selecting a provider, then add that provider’s block in the Site Editor.
+
+Only the compact **Latest reviews** and **Follow Techzei** groups are sticky by default; the story lists remain in normal flow. To opt another short sidebar group (such as a compact ad or affiliate card) in, select its Group block in **Appearance → Editor**, open **Advanced → Additional CSS class(es)**, and add `tz-sticky-sidebar-module`. Sticky groups get an opaque paper background so scrolling content cannot show through. The **Enable selected sticky sidebar modules** setting is the master switch; sticky behavior is disabled below 901px and the whole sidebar does not stick. Avoid applying it to long lists or tall content blocks.
 
 With the Breadcrumbs setting on, the theme renders Yoast’s breadcrumb output when Yoast SEO is active, including whatever breadcrumb/schema settings Yoast manages. Without Yoast, the visible fallback is deliberately plain HTML and does not emit a duplicate `BreadcrumbList` schema. The automatic TOC appears only for How To or Explainer posts that contain at least three H2/H3 headings; it uses native `<details>` so it works without JavaScript.
 
@@ -155,7 +157,7 @@ normal width.
 
 ## Development and releases
 
-**Current release: 3.7.7.** The shipped topic bar and discovery sidebar now use matching established archive links; saved Site Editor menus remain site-owned. Code blocks have a compact language label and clearer Sublime-inspired syntax colors for code-bearing how-to articles. Existing local Prism highlighting remains conditional, self-hosted, and dormant while a compatible highlighting plugin is active.
+**Current release: 3.7.9.** Selected short sidebar groups can stick without sidebar story lists overlapping one another; content lists remain in normal flow unless an editor explicitly opts in. Article titles use a wider desktop measure, and all sidebar content remains in normal flow on mobile.
 
 **3.7.6** improved narrow-screen article tables, collapsed long TOCs by default, added editable guide callout patterns, and decoded article titles in share links. The local browser fixture checks article blocks at 320px through desktop; verify a rendered WordPress post after installation because saved Site Editor parts and plugin CSS can differ.
 
@@ -185,7 +187,7 @@ Before publishing a release:
 
 Publishing a GitHub Release automatically runs the release workflow. It checks out the release tag, confirms that the tag matches the `Version` field in `style.css`, builds a clean WordPress upload ZIP, verifies its structure, and attaches it to the release.
 
-Use matching version tags, for example `v3.7.7` for theme version `3.7.7`. The resulting release asset is named `techzei-magazine-theme-3.7.7.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
+Use matching version tags, for example `v3.7.9` for theme version `3.7.9`. The resulting release asset is named `techzei-magazine-theme-3.7.9.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
 
 `Tested up to: 6.8` remains deliberate: the live site runs a newer WordPress version, but this repository does not have a repeatable test environment for it, so support beyond 6.8 is not claimed. The no-JavaScript menu was checked in a representative browser fixture; real WordPress checks at 320px and 375px remain part of deployment verification.
 

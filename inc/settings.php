@@ -26,7 +26,7 @@ if ( ! defined( 'TECHZEI_TT5_SETTINGS_PAGE' ) ) {
 }
 
 if ( ! defined( 'TECHZEI_TT5_SETTINGS_VERSION' ) ) {
-	define( 'TECHZEI_TT5_SETTINGS_VERSION', 4 );
+	define( 'TECHZEI_TT5_SETTINGS_VERSION', 5 );
 }
 
 /**
@@ -84,6 +84,7 @@ function techzei_tt5_settings_defaults() {
 				'related_count'        => 3,
 			),
 			'sidebar'  => array(
+				'sticky_modules' => true,
 				'more_in_topic'  => true,
 				'more_topic_count' => 4,
 				'latest_stories' => true,
@@ -120,7 +121,7 @@ function techzei_tt5_settings_stored_values() {
 	// Existing sites with the former unmodified four-network default should
 	// receive Reddit too. Preserve every custom selection, including an empty
 	// list, and never write a setting from a frontend request. Saving the form
-	// records version 4 so an editor can opt out of Reddit permanently.
+	// records version 5 so an editor can opt out of Reddit permanently.
 	if ( $version < 4 && isset( $values['articles']['share_destinations'] ) && is_array( $values['articles']['share_destinations'] ) ) {
 		$old_default = array( 'x', 'facebook', 'linkedin', 'whatsapp' );
 		$selected    = $values['articles']['share_destinations'];
@@ -162,7 +163,7 @@ function techzei_tt5_settings_normalize_values( $values ) {
 		'header'   => array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics' ),
 		'homepage' => array( 'show_featured_grid' ),
 		'articles' => array( 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories' ),
-		'sidebar'  => array( 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ),
+		'sidebar'  => array( 'sticky_modules', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ),
 	);
 
 	foreach ( $booleans as $group => $keys ) {
@@ -404,7 +405,7 @@ function techzei_tt5_settings_sanitize( $input ) {
 		'header'   => array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics' ),
 		'homepage' => array( 'show_featured_grid' ),
 		'articles' => array( 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories' ),
-		'sidebar'  => array( 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ),
+		'sidebar'  => array( 'sticky_modules', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ),
 	);
 
 	foreach ( $boolean_fields as $group => $keys ) {
@@ -663,6 +664,7 @@ function techzei_tt5_settings_register() {
 			'related_count'      => __( 'Related story count', 'techzei-magazine-theme' ),
 		),
 		'techzei_sidebar' => array(
+			'sticky_modules' => __( 'Enable selected sticky sidebar modules', 'techzei-magazine-theme' ),
 			'more_in_topic'  => __( 'More in this topic', 'techzei-magazine-theme' ),
 			'more_topic_count' => __( 'More in this topic count', 'techzei-magazine-theme' ),
 			'latest_stories'   => __( 'Latest stories module', 'techzei-magazine-theme' ),
@@ -758,6 +760,7 @@ function techzei_tt5_settings_field( $args ) {
 	$name     = techzei_tt5_settings_input_name( $group, $key );
 
 	$descriptions = array(
+		'sticky_modules'     => __( 'Selected sidebar groups can stick on desktop and tablet when you add the tz-sticky-sidebar-module class in Advanced settings. Content lists are not sticky by default, and all groups remain in normal flow on mobile.', 'techzei-magazine-theme' ),
 		'sticky_desktop'     => __( 'Keep the outer header visible on desktop and tablet screens.', 'techzei-magazine-theme' ),
 		'sticky_mobile'      => __( 'Keep the compact header visible below the mobile breakpoint.', 'techzei-magazine-theme' ),
 		'show_search'        => __( 'Show the desktop search and mobile search toggle together.', 'techzei-magazine-theme' ),
@@ -798,7 +801,7 @@ function techzei_tt5_settings_field( $args ) {
 
 	$disabled = techzei_tt5_settings_field_disabled( $key, $settings );
 
-	if ( in_array( $key, array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics', 'show_featured_grid', 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ), true ) ) {
+	if ( in_array( $key, array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics', 'show_featured_grid', 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories', 'sticky_modules', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ), true ) ) {
 		printf( '<input type="hidden" name="%1$s" value="0" />', esc_attr( $name ) );
 		printf( '<label><input type="checkbox" name="%1$s" value="1" %2$s%3$s /> %4$s</label>', esc_attr( $name ), checked( $value, true, false ), disabled( $disabled, true, false ), esc_html__( 'Enabled', 'techzei-magazine-theme' ) );
 	} elseif ( 'share_destinations' === $key ) {

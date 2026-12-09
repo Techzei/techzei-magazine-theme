@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.7.9 - 2026-12-09
+
+- Keep sidebar story lists in normal flow by default so they cannot scroll over and collide with later widgets. Only groups explicitly marked `tz-sticky-sidebar-module` stick, and their paper background prevents content showing through.
+
+## 3.7.8 - 2026-12-09
+
+- Fix article sidebar stickiness by stretching the sidebar column to the article row; keep the compact topic-discovery module sticky on desktop/tablet and allow other groups to opt in with a CSS class and Techzei Settings master switch.
+- Widen the desktop article headline measure so longer titles wrap more naturally without changing mobile sizing.
+- Keep sticky modules in normal document flow on mobile.
+
 ## 3.7.7 - 2026-12-09
 
 - Refine code blocks with a compact language label and a higher-contrast, Sublime-inspired syntax palette for commands, strings, comments, values and diffs.

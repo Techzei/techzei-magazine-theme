@@ -587,6 +587,9 @@ function techzei_tt5_post_layout_class( $classes ) {
 		if ( ! techzei_tt5_get_setting( 'header', 'sticky_mobile', true ) ) {
 			$classes[] = 'tz-sticky-mobile-off';
 		}
+		if ( ! techzei_tt5_get_setting( 'sidebar', 'sticky_modules', true ) ) {
+			$classes[] = 'tz-sticky-sidebar-modules-off';
+		}
 	}
 
 	if ( ! is_singular( 'post' ) ) {
