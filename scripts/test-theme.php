@@ -141,6 +141,7 @@ techzei_quality_assert( in_array( 'single-with-sidebar', $template_names, true )
 techzei_quality_assert( false !== strpos( $setup, 'get_page_template_slug' ) && false !== strpos( $setup, "! \$selected_template || 'default' === \$selected_template" ), 'Layout precedence check is missing the explicit-template guard.', $failures );
 
 $editorial = techzei_quality_read( $root . '/inc/editorial.php', $failures );
+$code_styles = techzei_quality_read( $root . '/assets/css/code-blocks.css', $failures );
 $header    = techzei_quality_read( $root . '/parts/header.html', $failures );
 $style     = techzei_quality_read( $root . '/style.css', $failures );
 $script    = techzei_quality_read( $root . '/assets/js/navigation-fallback.js', $failures );
@@ -166,6 +167,9 @@ techzei_quality_assert( 0 === preg_match( "/add_filter\\( 'render_block_core\\/p
 techzei_quality_assert( false !== strpos( $editorial, 'techzei_tt5_editorial_ids_cache_get' ) && false !== strpos( $editorial, 'techzei_tt5_invalidate_editorial_cache' ), 'Editorial ID-list caching and invalidation are missing.', $failures );
 techzei_quality_assert( false !== strpos( $editorial, 'techzei_tt5_inflow_related_exclusions' ) && false !== strpos( $editorial, "'post__not_in' => " . '$exclude' ), 'In-flow related IDs must be excluded from the topic module.', $failures );
 techzei_quality_assert( false === strpos( $editorial, "'loading' => 'lazy', 'fetchpriority' => 'high'" ), 'Editorial images must not declare lazy loading and high fetch priority together.', $failures );
+foreach ( array( 'data-lang', 'token.keyword', 'token.string', 'token.comment', 'token.function', 'token.number', 'token.inserted', 'token.deleted' ) as $needle ) {
+	techzei_quality_assert( false !== strpos( $code_styles, $needle ), 'Code-block syntax styling is missing: ' . $needle, $failures );
+}
 
 $release_workflow = techzei_quality_read( $root . '/.github/workflows/release-theme.yml', $failures );
 $quality_workflow = techzei_quality_read( $root . '/.github/workflows/quality.yml', $failures );
