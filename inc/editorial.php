@@ -868,6 +868,182 @@ function techzei_tt5_more_in_topic_heading( $term ) {
 	return array( $term->name, __( 'More in this topic', 'techzei-magazine-theme' ) );
 }
 
+/**
+ * Reduce a story title to distinctive words for conservative duplicate checks.
+ *
+ * @param string $title Story title.
+ * @return array
+ */
+function techzei_tt5_topic_title_tokens( $title ) {
+	$title = html_entity_decode( wp_strip_all_tags( (string) $title ), ENT_QUOTES | ENT_HTML5, get_bloginfo( 'charset' ) ? get_bloginfo( 'charset' ) : 'UTF-8' );
+	$title = strtolower( remove_accents( $title ) );
+	$title = preg_replace( '/[^a-z0-9]+/', ' ', $title );
+	$stop_words = array( 'a', 'an', 'and', 'are', 'as', 'at', 'can', 'do', 'for', 'from', 'how', 'in', 'is', 'it', 'of', 'on', 'or', 'the', 'this', 'to', 'what', 'when', 'where', 'why', 'with', 'your' );
+	$tokens = preg_split( '/\s+/', trim( (string) $title ) );
+	$tokens = array_filter( $tokens, function ( $token ) use ( $stop_words ) {
+		return strlen( $token ) >= 2 && ! in_array( $token, $stop_words, true );
+	} );
+	return array_values( array_unique( $tokens ) );
+}
+
+/**
+ * Detect identical or strongly overlapping titles without relying on fuzzy
+ * matching for short, generic headlines.
+ *
+ * @param string $candidate_title Candidate title.
+ * @param string $reference_title Existing title to compare.
+ * @return bool
+ */
+function techzei_tt5_topic_titles_are_near_duplicates( $candidate_title, $reference_title ) {
+	$candidate = techzei_tt5_topic_title_tokens( $candidate_title );
+	$reference = techzei_tt5_topic_title_tokens( $reference_title );
+	if ( empty( $candidate ) || empty( $reference ) ) {
+		return false;
+	}
+	if ( implode( ' ', $candidate ) === implode( ' ', $reference ) ) {
+		return true;
+	}
+	$minimum = min( count( $candidate ), count( $reference ) );
+	if ( $minimum < 5 ) {
+		return false;
+	}
+	$overlap = count( array_intersect( $candidate, $reference ) );
+	return $overlap >= 5 && ( $overlap / $minimum ) >= 0.8;
+}
+
+/**
+ * Rank a bounded set of sidebar topic candidates by shared tags and category
+ * proximity. Lower-ranked items are omitted rather than used as filler.
+ *
+ * @param int   $post_id      Current post ID.
+ * @param array $topic_ids    Current post category IDs, most specific first.
+ * @param array $tag_ids      Current post tag IDs.
+ * @param int   $limit        Maximum results.
+ * @param array $exclude      Current and already-recommended post IDs.
+ * @return array
+ */
+function techzei_tt5_more_in_topic_ids( $post_id, $topic_ids, $tag_ids, $limit, $exclude = array() ) {
+	$post_id   = absint( $post_id );
+	$topic_ids = techzei_tt5_normalize_editorial_ids( $topic_ids, 8 );
+	$tag_ids   = techzei_tt5_normalize_editorial_ids( $tag_ids, 8 );
+	$limit     = min( 6, max( 1, absint( $limit ) ) );
+	$exclude   = techzei_tt5_normalize_editorial_ids( array_merge( array( $post_id ), $exclude ), 100 );
+	if ( empty( $topic_ids ) ) {
+		return array();
+	}
+
+	$tax_query = array(
+		'relation' => 'OR',
+		array(
+			'taxonomy'         => 'category',
+			'field'            => 'term_id',
+			'terms'            => $topic_ids,
+			'include_children' => true,
+		),
+	);
+	if ( ! empty( $tag_ids ) ) {
+		$tax_query[] = array(
+			'taxonomy'         => 'post_tag',
+			'field'            => 'term_id',
+			'terms'            => $tag_ids,
+			'operator'         => 'IN',
+			'include_children' => false,
+		);
+	}
+
+	$query = techzei_tt5_editorial_query(
+		array(
+			'posts_per_page' => min( 30, max( 12, $limit * 5 ) ),
+			'post__not_in'   => $exclude,
+			'orderby'        => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+			'tax_query'      => $tax_query,
+		)
+	);
+	techzei_tt5_prime_editorial_posts( $query );
+
+	$topic_lookup = array_fill_keys( $topic_ids, true );
+	$tag_lookup   = array_fill_keys( $tag_ids, true );
+	$ranked       = array();
+	foreach ( $query->posts as $candidate ) {
+		$candidate_tags = wp_get_post_terms( $candidate->ID, 'post_tag', array( 'fields' => 'ids' ) );
+		$candidate_cats = wp_get_post_terms( $candidate->ID, 'category', array( 'fields' => 'ids' ) );
+		$candidate_tags = is_wp_error( $candidate_tags ) ? array() : $candidate_tags;
+		$candidate_cats = is_wp_error( $candidate_cats ) ? array() : $candidate_cats;
+		$exact_topic_score = 0;
+		$near_topic_score = 0;
+		$specificity      = 0;
+		$shared_tags      = array_intersect( $candidate_tags, array_keys( $tag_lookup ) );
+		$shared_tag_score = 0;
+		foreach ( $shared_tags as $shared_tag ) {
+			$shared_tag_term = get_term( $shared_tag, 'post_tag' );
+			$tag_count       = $shared_tag_term && ! is_wp_error( $shared_tag_term ) ? absint( $shared_tag_term->count ) : 0;
+			// Widely used labels such as a site-wide device or country tag are
+			// weaker signals than a specific product/topic tag.
+			$shared_tag_score += max( 12, 60 - ( (int) floor( $tag_count / 5 ) * 5 ) );
+		}
+
+		foreach ( $candidate_cats as $candidate_cat ) {
+			$ancestors = get_ancestors( $candidate_cat, 'category', 'taxonomy' );
+			$specificity = max( $specificity, count( $ancestors ) );
+			if ( isset( $topic_lookup[ $candidate_cat ] ) ) {
+				// An exact match on a more-specific assigned topic is stronger
+				// than a match on a broad parent such as News.
+				$exact_topic_score = max( $exact_topic_score, 35 + min( 15, count( $ancestors ) * 10 ) );
+			} elseif ( array_intersect( $ancestors, array_keys( $topic_lookup ) ) ) {
+				$near_topic_score = max( $near_topic_score, 42 );
+			}
+		}
+
+		// A shared tag is a stronger signal than broad-category membership;
+		// child-category and image scores refine, but cannot outweigh, that match.
+		$score = $shared_tag_score + $exact_topic_score + $near_topic_score + min( 12, $specificity * 2 ) + ( has_post_thumbnail( $candidate->ID ) ? 3 : 0 );
+		// A broad category alone is too weak to justify a recommendation.
+		if ( $score < 40 ) {
+			continue;
+		}
+		$ranked[] = array( 'post' => $candidate, 'score' => $score );
+	}
+
+	usort(
+		$ranked,
+		function ( $left, $right ) {
+			if ( $left['score'] !== $right['score'] ) {
+				return $left['score'] > $right['score'] ? -1 : 1;
+			}
+			$left_date  = isset( $left['post']->post_date_gmt ) ? $left['post']->post_date_gmt : '';
+			$right_date = isset( $right['post']->post_date_gmt ) ? $right['post']->post_date_gmt : '';
+			if ( $left_date !== $right_date ) {
+				return $left_date > $right_date ? -1 : 1;
+			}
+			return $left['post']->ID === $right['post']->ID ? 0 : ( $left['post']->ID > $right['post']->ID ? -1 : 1 );
+		}
+	);
+
+	$current_title = get_post_field( 'post_title', $post_id );
+	$selected      = array();
+	$selected_titles = array( $current_title );
+	foreach ( $ranked as $item ) {
+		$candidate = $item['post'];
+		$duplicate = false;
+		foreach ( $selected_titles as $selected_title ) {
+			if ( techzei_tt5_topic_titles_are_near_duplicates( $candidate->post_title, $selected_title ) ) {
+				$duplicate = true;
+				break;
+			}
+		}
+		if ( $duplicate ) {
+			continue;
+		}
+		$selected[]        = $candidate->ID;
+		$selected_titles[] = $candidate->post_title;
+		if ( count( $selected ) >= $limit ) {
+			break;
+		}
+	}
+
+	return $selected;
+}
+
 function techzei_tt5_more_in_topic( $atts = array() ) {
 	if ( ! is_singular( 'post' ) || ! techzei_tt5_get_editorial_setting( 'sidebar.more_in_topic', true ) ) {
 		return '';
@@ -880,22 +1056,18 @@ function techzei_tt5_more_in_topic( $atts = array() ) {
 	$atts = shortcode_atts( array( 'count' => techzei_tt5_get_editorial_setting( 'sidebar.more_topic_count', 4 ) ), $atts, 'techzei_more_in_topic' );
 	$limit = min( 6, max( 2, absint( $atts['count'] ) ) );
 	$exclude = array_merge( array( $post_id ), techzei_tt5_inflow_related_exclusions( $post_id ) );
-	$cache_key = techzei_tt5_editorial_cache_key( 'topic', $post_id, array( 'term' => $term->term_id, 'limit' => $limit, 'exclude' => $exclude ) );
+	$topic_ids = wp_get_post_terms( $post_id, 'category', array( 'fields' => 'ids' ) );
+	$topic_ids = is_wp_error( $topic_ids ) ? array() : techzei_tt5_order_related_categories( $topic_ids );
+	if ( ! in_array( $term->term_id, $topic_ids, true ) ) {
+		array_unshift( $topic_ids, $term->term_id );
+		$topic_ids = array_slice( $topic_ids, 0, 8 );
+	}
+	$tag_ids = wp_get_post_terms( $post_id, 'post_tag', array( 'fields' => 'ids' ) );
+	$tag_ids = is_wp_error( $tag_ids ) ? array() : techzei_tt5_normalize_editorial_ids( $tag_ids, 8 );
+	$cache_key = techzei_tt5_editorial_cache_key( 'topic', $post_id, array( 'term' => $term->term_id, 'topics' => $topic_ids, 'tags' => $tag_ids, 'limit' => $limit, 'exclude' => $exclude, 'ranking' => 2 ) );
 	$ids = techzei_tt5_editorial_ids_cache_get( $cache_key );
 	if ( null === $ids ) {
-		$query = techzei_tt5_editorial_query( array( 'posts_per_page' => min( 24, max( 10, $limit * 4 ) ), 'post__not_in' => $exclude, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => array( $term->term_id ), 'include_children' => true ) ) ) );
-		techzei_tt5_prime_editorial_posts( $query );
-		$ranked = array();
-		foreach ( $query->posts as $candidate ) {
-			$ranked[] = array( 'id' => $candidate->ID, 'has_thumbnail' => has_post_thumbnail( $candidate->ID ) );
-		}
-		usort( $ranked, function ( $left, $right ) {
-			if ( $left['has_thumbnail'] === $right['has_thumbnail'] ) {
-				return 0;
-			}
-			return $left['has_thumbnail'] ? -1 : 1;
-		} );
-		$ids = techzei_tt5_normalize_editorial_ids( wp_list_pluck( $ranked, 'id' ), $limit, $exclude );
+		$ids = techzei_tt5_more_in_topic_ids( $post_id, $topic_ids, $tag_ids, $limit, $exclude );
 		techzei_tt5_editorial_ids_cache_set( $cache_key, $ids );
 	}
 	if ( empty( $ids ) ) {

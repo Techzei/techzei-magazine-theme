@@ -16,6 +16,10 @@ if ( false === $editorial ) {
 
 $required_editorial_markers = array(
 	"function techzei_tt5_related_story_ids",
+	"function techzei_tt5_more_in_topic_ids",
+	"function techzei_tt5_topic_titles_are_near_duplicates",
+	"'ranking' => 2",
+	'$score < 40',
 	"'post_tag'",
 	"'include_children' => false",
 	"'post__not_in'",

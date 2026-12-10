@@ -93,6 +93,58 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_more_in_topic_prioritizes_shared_tags_and_omits_duplicates_and_weak_category_matches() {
+		$news     = self::factory()->category->create( array( 'name' => 'News', 'slug' => 'news' ) );
+		$rbi_tag  = self::factory()->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'RBI' ) );
+		$repo_tag = self::factory()->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'Repo Rate' ) );
+		$trai_tag = self::factory()->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'TRAI' ) );
+		$current  = self::factory()->post->create(
+			array(
+				'post_title'    => 'RBI cuts repo rate: what borrowers should know',
+				'post_category' => array( $news ),
+				'tags_input'    => array( $rbi_tag, $repo_tag ),
+			)
+		);
+		$duplicate_of_current = self::factory()->post->create(
+			array(
+				'post_title'    => 'RBI cuts repo rate: what borrowers should know today',
+				'post_category' => array( $news ),
+				'tags_input'    => array( $rbi_tag, $repo_tag ),
+			)
+		);
+		$best_match = self::factory()->post->create(
+			array(
+				'post_title'    => 'RBI cuts repo rate as inflation cools',
+				'post_category' => array( $news ),
+				'tags_input'    => array( $rbi_tag, $repo_tag ),
+			)
+		);
+		$near_duplicate_of_best = self::factory()->post->create(
+			array(
+				'post_title'    => 'RBI cuts repo rate while inflation cools',
+				'post_category' => array( $news ),
+				'tags_input'    => array( $rbi_tag, $repo_tag ),
+			)
+		);
+		$weak_category_match = self::factory()->post->create(
+			array(
+				'post_title'    => 'TRAI updates broadband rules for providers',
+				'post_category' => array( $news ),
+				'tags_input'    => array( $trai_tag ),
+			)
+		);
+
+		techzei_tt5_invalidate_editorial_cache();
+		$ids = techzei_tt5_more_in_topic_ids( $current, array( $news ), array( $rbi_tag, $repo_tag ), 4, array( $current ) );
+
+		$this->assertCount( 1, $ids );
+		$this->assertContains( $ids[0], array( $best_match, $near_duplicate_of_best ) );
+		$this->assertNotContains( $duplicate_of_current, $ids );
+		$this->assertNotContains( $weak_category_match, $ids );
+		$this->assertTrue( techzei_tt5_topic_titles_are_near_duplicates( get_the_title( $duplicate_of_current ), get_the_title( $current ) ) );
+		$this->assertFalse( techzei_tt5_topic_titles_are_near_duplicates( 'TRAI broadband rule update', 'RBI repo rate decision' ) );
+	}
+
 	public function test_toc_ids_are_unique_and_match_rendered_headings() {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$content  = '<h2>Repeat</h2><h3 id="manual">Repeat</h3><h2 id="manual">Café setup</h2><h3 id="bad id">⚙</h3>';

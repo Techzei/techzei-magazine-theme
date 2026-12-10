@@ -10,8 +10,9 @@ WP_TESTS_DIR=/path/to/wordpress-tests-lib vendor/bin/phpunit -c tests/phpunit.xm
 ```
 
 The suite creates posts and taxonomy terms in the test database. It covers
-discovery ID caching, overlap suppression, TOC anchor matching, settings-cache
-invalidation, featured-image filter registration, and legacy shortcode
+discovery ID caching, overlap suppression, shared-tag ranking and conservative
+near-duplicate suppression in the sidebar topic module, TOC anchor matching,
+settings-cache invalidation, featured-image filter registration, and legacy shortcode
 registration, plus the optional `CodeBlocksTest.php` WordPress renderer tests.
 It is not part of the release ZIP and is not a substitute for the manual
 browser checks in `DEPLOYMENT.md`.
