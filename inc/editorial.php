@@ -55,7 +55,7 @@ function techzei_tt5_invalidate_editorial_cache() {
 	// costing its own dedicated query on a site with no persistent object
 	// cache.
 	update_option( 'techzei_tt5_editorial_cache_version', $version + 1, true );
-	unset( $GLOBALS['techzei_tt5_editorial_id_cache'], $GLOBALS['techzei_tt5_editorial_post_cache'], $GLOBALS['techzei_tt5_toc_items_cache'] );
+	unset( $GLOBALS['techzei_tt5_editorial_id_cache'], $GLOBALS['techzei_tt5_editorial_post_cache'], $GLOBALS['techzei_tt5_toc_headings_cache'] );
 }
 
 /** Invalidate discovery IDs for a post mutation. */
@@ -525,11 +525,11 @@ function techzei_tt5_toc_heading_id( $label, $existing, &$used ) {
  * @param int $post_id Post ID.
  * @return array
  */
-function techzei_tt5_article_toc_items( $post_id ) {
+function techzei_tt5_article_toc_heading_items( $post_id ) {
 	$post_id = absint( $post_id );
 
-	if ( isset( $GLOBALS['techzei_tt5_toc_items_cache'][ $post_id ] ) ) {
-		return $GLOBALS['techzei_tt5_toc_items_cache'][ $post_id ];
+	if ( isset( $GLOBALS['techzei_tt5_toc_headings_cache'][ $post_id ] ) ) {
+		return $GLOBALS['techzei_tt5_toc_headings_cache'][ $post_id ];
 	}
 
 	$content = (string) get_post_field( 'post_content', $post_id );
@@ -554,9 +554,42 @@ function techzei_tt5_article_toc_items( $post_id ) {
 		);
 	}
 
-	$GLOBALS['techzei_tt5_toc_items_cache'][ $post_id ] = $items;
+	$GLOBALS['techzei_tt5_toc_headings_cache'][ $post_id ] = $items;
 
 	return $items;
+}
+
+/**
+ * Return the headings shown in the TOC, keeping FAQ answers out of long lists.
+ *
+ * FAQ question headings remain in the document and retain their generated IDs;
+ * readers can still reach the FAQ section from the TOC and use direct links to
+ * individual questions. Only H3 questions below a clearly labelled FAQ H2 are
+ * omitted. Other heading structures are left untouched.
+ *
+ * @param int $post_id Post ID.
+ * @return array
+ */
+function techzei_tt5_article_toc_items( $post_id ) {
+	$items           = techzei_tt5_article_toc_heading_items( $post_id );
+	$toc_items       = array();
+	$in_faq_section  = false;
+	$faq_section_ids = array( 'faq', 'faqs', 'frequently-asked-questions' );
+
+	foreach ( $items as $item ) {
+		if ( 2 === $item['level'] ) {
+			$section_id      = sanitize_title( remove_accents( $item['label'] ) );
+			$in_faq_section = in_array( $section_id, $faq_section_ids, true );
+		}
+
+		if ( $in_faq_section && 3 === $item['level'] ) {
+			continue;
+		}
+
+		$toc_items[] = $item;
+	}
+
+	return $toc_items;
 }
 
 /** Return whether the current post should offer an automatic TOC. */
@@ -609,7 +642,7 @@ function techzei_tt5_add_article_toc_ids( $content, $block ) {
 		return $content;
 	}
 
-	$items = techzei_tt5_article_toc_items( $post_id );
+	$items = techzei_tt5_article_toc_heading_items( $post_id );
 	$index = 0;
 	$tags  = new WP_HTML_Tag_Processor( $content );
 	while ( $tags->next_tag() ) {

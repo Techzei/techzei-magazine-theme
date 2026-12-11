@@ -17,13 +17,16 @@ registration, plus the optional `CodeBlocksTest.php` WordPress renderer tests.
 It is not part of the release ZIP and is not a substitute for the manual
 browser checks in `DEPLOYMENT.md`.
 
-The TOC test also checks the default collapsed shortcode and the explicit
-`expanded="1"` sidebar variant. To check article blocks without WordPress, run
+The TOC tests also check the default collapsed shortcode, the explicit
+`expanded="1"` sidebar variant, and that FAQ question headings keep their IDs
+while being omitted from the navigation list. To check article blocks without
+WordPress, run
 `node tests/editorial-blocks-browser.mjs` with Playwright Chromium. This fixture
 checks 320px through desktop for three-column table scrolling, normal two-column
-tables, no page overflow, the collapsed mobile TOC, a bounded desktop TOC, and
-both callout styles. Set `TECHZEI_SCREENSHOT_DIR` to a temporary directory to
-save 375px and desktop screenshots for visual inspection. It models the theme
+tables, no page overflow, exactly one visible TOC copy per breakpoint, the
+collapsed mobile TOC, a bounded desktop TOC, and both callout styles. Set
+`TECHZEI_SCREENSHOT_DIR` to a temporary directory to save 375px and desktop
+screenshots for visual inspection. It models the theme
 CSS; verify a real post after deployment because saved Site Editor parts and
 plugin CSS can differ.
 

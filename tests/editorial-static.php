@@ -29,6 +29,8 @@ $required_editorial_markers = array(
 	"techzei_tt5_editorial_ids_cache_set",
 	"techzei_tt5_inflow_related_exclusions",
 	"techzei_tt5_toc_heading_id",
+	"function techzei_tt5_article_toc_heading_items",
+	"function techzei_tt5_article_toc_items",
 	"add_shortcode( 'techzei_related_stories'",
 	"add_shortcode( 'techzei_more_in_topic'",
 );

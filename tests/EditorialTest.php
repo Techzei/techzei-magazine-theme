@@ -163,6 +163,33 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$this->assertSame( $ids, $matches[1] );
 	}
 
+	public function test_toc_omits_faq_questions_but_preserves_their_heading_ids() {
+		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
+		$content  = '<h2>Setup</h2><h3>Prepare the device</h3><h2 id="faq">Frequently Asked Questions</h2><h3 id="faq-question-one">Can I use this offline?</h3><h3>How long does it take?</h3><h2>Next steps</h2><h3>Keep your recovery method current</h3>';
+		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
+		$this->go_to( get_permalink( $post_id ) );
+		$GLOBALS['post'] = get_post( $post_id );
+		setup_postdata( $GLOBALS['post'] );
+
+		try {
+			$toc_items     = techzei_tt5_article_toc_items( $post_id );
+			$heading_items = techzei_tt5_article_toc_heading_items( $post_id );
+			$this->assertSame(
+				array( 'Setup', 'Prepare the device', 'Frequently Asked Questions', 'Next steps', 'Keep your recovery method current' ),
+				wp_list_pluck( $toc_items, 'label' )
+			);
+			$this->assertCount( 7, $heading_items );
+
+			$rendered = techzei_tt5_add_article_toc_ids( $content, array() );
+			preg_match_all( '/<h[23][^>]*\bid="([^\"]+)"/i', $rendered, $matches );
+			$this->assertSame( wp_list_pluck( $heading_items, 'id' ), $matches[1] );
+			$this->assertStringContainsString( 'id="faq-question-one"', $rendered );
+			$this->assertStringContainsString( 'id="how-long-does-it-take"', $rendered );
+		} finally {
+			wp_reset_postdata();
+		}
+	}
+
 	public function test_toc_is_collapsed_by_default_and_can_be_expanded_in_the_sidebar() {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$post_id  = self::factory()->post->create(

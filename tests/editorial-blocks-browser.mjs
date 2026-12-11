@@ -62,6 +62,8 @@ try {
 					mobileTocVisible: getComputedStyle(mobileToc).display !== 'none',
 					mobileTocOpen: mobileToc.querySelector('details').open,
 					desktopTocVisible: getComputedStyle(desktopToc).display !== 'none',
+					visibleTocCopies: [...document.querySelectorAll('.tz-article-toc-part, .tz-article-toc-sidebar-part')]
+						.filter((toc) => getComputedStyle(toc).display !== 'none').length,
 					desktopListClient: desktopToc.querySelector('ol').clientHeight,
 					desktopListScroll: desktopToc.querySelector('ol').scrollHeight,
 					calloutWidth: document.querySelector('.tz-editorial-callout').getBoundingClientRect().width,
@@ -72,6 +74,7 @@ try {
 			assert.ok(result.pageWidth <= width + 1, `${width}px page overflow: ${JSON.stringify(result)}`);
 			assert.ok(result.calloutWidth <= result.contentWidth + 1, `${width}px callout overflow: ${JSON.stringify(result)}`);
 			assert.ok(result.narrowScroll <= result.narrowClient + 1, `${width}px two-column table should fit: ${JSON.stringify(result)}`);
+			assert.equal(result.visibleTocCopies, 1, `${width}px should expose exactly one TOC copy: ${JSON.stringify(result)}`);
 			if (width <= 600) {
 				assert.ok(result.wideScroll > result.wideClient, `${width}px three-column table did not scroll: ${JSON.stringify(result)}`);
 				assert.equal(result.wordBreak, 'normal');
