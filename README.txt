@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.7.7
+Stable tag: 3.7.10
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,14 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.7.10 ==
+
+* Keep stable heading IDs on short How To guides even when FAQ questions are omitted and the automatic table of contents is too short to display.
+* Use editor-pinned WordPress posts for the homepage “More to read” module, omit that module when no picks are selected, and prevent featured stories from repeating in the headline ticker.
+* Advance the homepage feed offset correctly across pages and preserve the correct pagination count around the featured grid.
+* Remove duplicate image/headline keyboard stops from shipped story cards while keeping the title and category links available.
+* Run responsive Playwright browser fixtures in GitHub Actions and keep diagnostics when a browser check fails.
 
 == Version 3.7.7 ==
 

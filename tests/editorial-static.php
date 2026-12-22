@@ -31,6 +31,7 @@ $required_editorial_markers = array(
 	"techzei_tt5_toc_heading_id",
 	"function techzei_tt5_article_toc_heading_items",
 	"function techzei_tt5_article_toc_items",
+	"function techzei_tt5_should_add_article_toc_ids",
 	"add_shortcode( 'techzei_related_stories'",
 	"add_shortcode( 'techzei_more_in_topic'",
 );

@@ -157,7 +157,7 @@ normal width.
 
 ## Development and releases
 
-**Current release: 3.7.9.** Selected short sidebar groups can stick without sidebar story lists overlapping one another; content lists remain in normal flow unless an editor explicitly opts in. Article titles use a wider desktop measure, and all sidebar content remains in normal flow on mobile.
+**Current release: 3.7.10.** Homepage “More to read” stories are editor-curated, featured posts no longer repeat in the headline ticker, and paginated homepage feeds advance past the featured grid without losing the correct page count. Story-card images no longer add a duplicate keyboard stop beside the headline. Short How To guides retain direct-link heading IDs even when their FAQ filtering leaves too few headings for a visible TOC. Responsive browser fixtures now run in GitHub Actions.
 
 **3.7.6** improved narrow-screen article tables, collapsed long TOCs by default, added editable guide callout patterns, and decoded article titles in share links. The local browser fixture checks article blocks at 320px through desktop; verify a rendered WordPress post after installation because saved Site Editor parts and plugin CSS can differ.
 
@@ -187,7 +187,7 @@ Before publishing a release:
 
 Publishing a GitHub Release automatically runs the release workflow. It checks out the release tag, confirms that the tag matches the `Version` field in `style.css`, builds a clean WordPress upload ZIP, verifies its structure, and attaches it to the release.
 
-Use matching version tags, for example `v3.7.9` for theme version `3.7.9`. The resulting release asset is named `techzei-magazine-theme-3.7.9.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
+Use matching version tags, for example `v3.7.10` for theme version `3.7.10`. The resulting release asset is named `techzei-magazine-theme-3.7.10.zip` and contains exactly one top-level `techzei-magazine-theme/` folder.
 
 `Tested up to: 6.8` remains deliberate: the live site runs a newer WordPress version, but this repository does not have a repeatable test environment for it, so support beyond 6.8 is not claimed. The no-JavaScript menu was checked in a representative browser fixture; real WordPress checks at 320px and 375px remain part of deployment verification.
 

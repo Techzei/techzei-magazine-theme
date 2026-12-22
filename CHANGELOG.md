@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7.10 - 2026-12-12
+
+- Keep generated heading IDs on short How To guides even when FAQ filtering leaves too few visible headings for the automatic TOC.
+- Use editor-pinned stories for homepage “More to read”; omit the module without picks, exclude lead-grid stories from the ticker, and advance the main feed offset and page count correctly.
+- Remove duplicate image/headline keyboard stops from shipped story cards while retaining the headline and distinct category links.
+- Run the responsive Playwright fixtures in GitHub Actions and upload browser diagnostics when checks fail.
+
 ## 3.7.9 - 2026-12-09
 
 - Keep sidebar story lists in normal flow by default so they cannot scroll over and collide with later widgets. Only groups explicitly marked `tz-sticky-sidebar-module` stick, and their paper background prevents content showing through.

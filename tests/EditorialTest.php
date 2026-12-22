@@ -13,6 +13,73 @@ if ( ! class_exists( 'WP_UnitTestCase' ) ) {
 }
 
 class Techzei_Editorial_Test extends WP_UnitTestCase {
+	public function test_homepage_sidebar_uses_only_editor_curated_sticky_posts() {
+		$curated = self::factory()->post->create_many( 3 );
+		$other   = self::factory()->post->create();
+		update_option( 'sticky_posts', array( $curated[1], $curated[0], $other ) );
+		$this->go_to( home_url( '/' ) );
+
+		$query = techzei_tt5_homepage_query_vars(
+			array( 'posts_per_page' => 5, 'offset' => 13, 'tax_query' => array( 'stale' ) ),
+			array( 'attrs' => array( 'className' => 'wp-block-query tz-home-sidebar-list' ) ),
+			1
+		);
+
+		$this->assertSame( array( $curated[1], $curated[0], $other ), $query['post__in'] );
+		$this->assertSame( 'post__in', $query['orderby'] );
+		$this->assertSame( 0, $query['offset'] );
+		$this->assertArrayNotHasKey( 'tax_query', $query );
+
+		update_option( 'sticky_posts', array() );
+		$query = techzei_tt5_homepage_query_vars(
+			array( 'posts_per_page' => 5 ),
+			array( 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ),
+			1
+		);
+		$this->assertSame( array( 0 ), $query['post__in'] );
+	}
+
+	public function test_homepage_feed_pagination_advances_after_featured_grid() {
+		$this->go_to( home_url( '/' ) );
+		$block = array( 'attrs' => array( 'className' => 'wp-block-query tz-feed' ) );
+		$query = techzei_tt5_homepage_query_vars( array( 'posts_per_page' => 8, 'offset' => 5 ), $block, 2 );
+		$this->assertSame( 8, $query['posts_per_page'] );
+		$this->assertSame( 13, $query['offset'] );
+		$this->assertTrue( $query['techzei_homepage_feed'] );
+		$wp_query = new WP_Query();
+		$wp_query->set( 'techzei_homepage_feed', true );
+		$wp_query->set( 'techzei_homepage_feed_base_offset', 5 );
+		$this->assertSame( 19, techzei_tt5_homepage_feed_found_posts( 24, $wp_query ) );
+
+		$settings = techzei_tt5_settings_defaults();
+		$settings['values']['homepage']['show_featured_grid'] = false;
+		update_option( TECHZEI_TT5_SETTINGS_OPTION, $settings );
+		$query = techzei_tt5_homepage_query_vars( array( 'posts_per_page' => 8, 'offset' => 0 ), $block, 2 );
+		$this->assertSame( 8, $query['posts_per_page'] );
+		$this->assertSame( 8, $query['offset'] );
+		$this->assertSame( 0, $query['techzei_homepage_feed_base_offset'] );
+	}
+
+	public function test_homepage_ticker_excludes_lead_grid_story_ids() {
+		$posts = self::factory()->post->create_many( 7 );
+		update_option( 'sticky_posts', array( $posts[0] ) );
+		$this->go_to( home_url( '/' ) );
+		$block = techzei_tt5_apply_block_settings(
+			array(
+				'blockName' => 'core/latest-posts',
+				'attrs' => array( 'className' => 'tz-ticker-list', 'exclude' => array( $posts[6] ) ),
+			),
+			array(),
+			array()
+		);
+
+		$this->assertCount( 5, techzei_tt5_homepage_featured_ids() );
+		$this->assertContains( $posts[6], $block['attrs']['exclude'] );
+		foreach ( techzei_tt5_homepage_featured_ids() as $featured_id ) {
+			$this->assertContains( $featured_id, $block['attrs']['exclude'] );
+		}
+	}
+
 	public function test_reddit_share_setting_migrates_only_the_previous_default() {
 		$old = techzei_tt5_settings_defaults();
 		$old['version'] = 3;
@@ -185,6 +252,28 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 			$this->assertSame( wp_list_pluck( $heading_items, 'id' ), $matches[1] );
 			$this->assertStringContainsString( 'id="faq-question-one"', $rendered );
 			$this->assertStringContainsString( 'id="how-long-does-it-take"', $rendered );
+		} finally {
+			wp_reset_postdata();
+		}
+	}
+
+	public function test_short_faq_guide_keeps_heading_ids_when_toc_is_too_short_to_render() {
+		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
+		$content  = '<h2>Setup</h2><h2>FAQ</h2><h3>Can I use this offline?</h3>';
+		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
+		$this->go_to( get_permalink( $post_id ) );
+		$GLOBALS['post'] = get_post( $post_id );
+		setup_postdata( $GLOBALS['post'] );
+
+		try {
+			$this->assertFalse( techzei_tt5_should_show_article_toc( $post_id ) );
+			$this->assertTrue( techzei_tt5_should_add_article_toc_ids( $post_id ) );
+			$this->assertSame( '', techzei_tt5_article_toc() );
+
+			$rendered = techzei_tt5_add_article_toc_ids( $content, array() );
+			$this->assertStringContainsString( '<h2 id="setup">', $rendered );
+			$this->assertStringContainsString( '<h2 id="faq">', $rendered );
+			$this->assertStringContainsString( '<h3 id="can-i-use-this-offline">', $rendered );
 		} finally {
 			wp_reset_postdata();
 		}

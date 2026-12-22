@@ -66,6 +66,17 @@ foreach ( array( 'topic-nav.html', 'discovery-sidebar.html' ) as $topic_part ) {
 	}
 }
 
+// Every shipped story card keeps its image decorative and the title link primary.
+foreach ( array( '404.html', 'archive.html', 'author.html', 'front-page.html', 'home.html', 'index.html', 'search.html' ) as $template ) {
+	$template_content = techzei_quality_read( $root . '/templates/' . $template, $failures );
+	preg_match_all( '/<!--\s*wp:post-featured-image\s+(\{[^\n]*?\})\s*\/-->/u', $template_content, $image_blocks );
+	techzei_quality_assert( ! empty( $image_blocks[1] ), $template . ' should include a story-card image block.', $failures );
+	foreach ( $image_blocks[1] as $attributes_json ) {
+		$attributes = json_decode( $attributes_json, true );
+		techzei_quality_assert( is_array( $attributes ) && array_key_exists( 'isLink', $attributes ) && false === $attributes['isLink'], $template . ' contains a linked story image that duplicates the headline tab stop.', $failures );
+	}
+}
+
 $valid_fixture = techzei_quality_read( __DIR__ . '/fixtures/blocks/valid-nested.html', $failures );
 techzei_quality_assert( empty( techzei_validate_block_markup( $valid_fixture, 'valid fixture' ) ), 'Valid nested block fixture was rejected.', $failures );
 
@@ -109,7 +120,7 @@ $resolver       = false !== $resolver_start && false !== $resolver_end ? substr(
 techzei_quality_assert( '' !== $resolver && 1 !== preg_match( '/\b(?:add|update|delete)_option\s*\(/', $resolver ), 'Settings resolver must remain read-only.', $failures );
 
 $setup = techzei_quality_read( $root . '/inc/setup.php', $failures );
-foreach ( array( 'WP_HTML_Tag_Processor', "'fetchpriority'", "remove_attribute( 'fetchpriority' )", "'article-hero'", "'homepage-lead'" ) as $needle ) {
+foreach ( array( 'WP_HTML_Tag_Processor', "'fetchpriority'", "remove_attribute( 'fetchpriority' )", "'article-hero'", "'homepage-lead'", 'query_loop_block_query_vars', 'techzei_tt5_homepage_more_to_read_ids', "'tz-home-sidebar-list'", "'tz-ticker-list'" ) as $needle ) {
 	techzei_quality_assert( false !== strpos( $setup, $needle ), 'Image handling contract is missing: ' . $needle, $failures );
 }
 techzei_quality_assert( 1 === preg_match( '/if \( \'lazy\' === strtolower\(.*?remove_attribute\( \'fetchpriority\' \)/s', $setup ), 'Image handling must remove high priority from lazy images.', $failures );

@@ -47,6 +47,7 @@ jobs:
           node --check tests/article-viewport-browser.mjs
           node --check tests/article-chrome-browser.mjs
           node --check tests/editorial-blocks-browser.mjs
+          node --check tests/story-cards-browser.mjs
           php scripts/validate-theme.php
           php scripts/test-theme.php
           php scripts/validate-settings.php

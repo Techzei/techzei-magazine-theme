@@ -725,7 +725,7 @@ add_action( 'admin_menu', 'techzei_tt5_settings_menu' );
 function techzei_tt5_settings_section( $section ) {
 	$copy = array(
 		'techzei_header'   => __( 'Control header behaviour. The Site Editor still owns the logo, menus, and visual header composition.', 'techzei-magazine-theme' ),
-		'techzei_homepage' => __( 'Control homepage modules and headline behaviour. Archive, search, and WordPress Reading settings are not changed here.', 'techzei-magazine-theme' ),
+		'techzei_homepage' => __( 'Control homepage modules and headline behaviour. Posts marked sticky in WordPress are editorial picks for “More to read” and do not replace the chronological feed. Archive, search, and WordPress Reading settings are not changed here.', 'techzei-magazine-theme' ),
 		'techzei_articles' => __( 'Set defaults for recognised Techzei article components. An explicitly selected post template takes precedence.', 'techzei-magazine-theme' ),
 		'techzei_sidebar'  => __( 'Control article-sidebar discovery modules. Disabled or empty modules do not create replacement content.', 'techzei-magazine-theme' ),
 	);

@@ -592,13 +592,13 @@ function techzei_tt5_article_toc_items( $post_id ) {
 	return $toc_items;
 }
 
-/** Return whether the current post should offer an automatic TOC. */
-function techzei_tt5_should_show_article_toc( $post_id ) {
+/** Return whether the article is eligible for generated heading IDs. */
+function techzei_tt5_should_add_article_toc_ids( $post_id ) {
 	if ( ! is_singular( 'post' ) || ! techzei_tt5_get_editorial_setting( 'articles.toc', true ) ) {
 		return false;
 	}
 	$categories = get_the_category( absint( $post_id ) );
-	if ( empty( $categories ) || is_wp_error( $categories ) || count( techzei_tt5_article_toc_items( $post_id ) ) < 3 ) {
+	if ( empty( $categories ) || is_wp_error( $categories ) || count( techzei_tt5_article_toc_heading_items( $post_id ) ) < 3 ) {
 		return false;
 	}
 	foreach ( $categories as $category ) {
@@ -607,6 +607,11 @@ function techzei_tt5_should_show_article_toc( $post_id ) {
 		}
 	}
 	return false;
+}
+
+/** Return whether the current post should offer an automatic TOC. */
+function techzei_tt5_should_show_article_toc( $post_id ) {
+	return techzei_tt5_should_add_article_toc_ids( $post_id ) && count( techzei_tt5_article_toc_items( $post_id ) ) >= 3;
 }
 
 /**
@@ -635,10 +640,10 @@ function techzei_tt5_article_toc( $atts = array() ) {
 }
 add_shortcode( 'techzei_article_toc', 'techzei_tt5_article_toc' );
 
-/** Add stable IDs to H2/H3 elements when the automatic TOC is present. */
+/** Add stable IDs to eligible instructional-post H2/H3 elements for deep links. */
 function techzei_tt5_add_article_toc_ids( $content, $block ) {
 	$post_id = get_the_ID();
-	if ( ! techzei_tt5_should_show_article_toc( $post_id ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+	if ( ! techzei_tt5_should_add_article_toc_ids( $post_id ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 		return $content;
 	}
 
