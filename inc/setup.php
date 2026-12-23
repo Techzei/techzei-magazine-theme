@@ -347,8 +347,11 @@ function techzei_tt5_homepage_query_vars( $query_vars, $block, $page ) {
 		$per_page = min( 20, max( 4, absint( techzei_tt5_get_setting( 'homepage', 'feed_count', 8 ) ) ) );
 		$offset   = techzei_tt5_get_setting( 'homepage', 'show_featured_grid', true ) ? 5 : 0;
 		$page     = max( 1, absint( $page ) );
+		$sticky   = array_map( 'absint', (array) get_option( 'sticky_posts', array() ) );
+		$excluded = isset( $query_vars['post__not_in'] ) && is_array( $query_vars['post__not_in'] ) ? array_map( 'absint', $query_vars['post__not_in'] ) : array();
 		$query_vars['posts_per_page'] = $per_page;
 		$query_vars['offset']         = $offset + ( ( $page - 1 ) * $per_page );
+		$query_vars['post__not_in']   = array_values( array_unique( array_merge( $excluded, $sticky ) ) );
 		$query_vars['techzei_homepage_feed'] = true;
 		$query_vars['techzei_homepage_feed_base_offset'] = $offset;
 		return $query_vars;

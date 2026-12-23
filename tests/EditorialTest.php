@@ -143,7 +143,9 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 	}
 
 	public function test_homepage_feed_pages_have_no_overlap_with_featured_on_or_off() {
-		self::factory()->post->create_many( 26 );
+		$posts = self::factory()->post->create_many( 26 );
+		$sticky = array_slice( $posts, 0, 5 );
+		update_option( 'sticky_posts', $sticky );
 		$this->go_to( home_url( '/' ) );
 		$settings = techzei_tt5_settings_defaults();
 
@@ -154,8 +156,15 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 
 			$page_one = techzei_tt5_homepage_feed_ids( 1 );
 			$page_two = techzei_tt5_homepage_feed_ids( 2 );
+			$feed_vars = techzei_tt5_homepage_query_vars(
+				array( 'posts_per_page' => 8, 'post__not_in' => array() ),
+				new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-feed' ) ) ),
+				1
+			);
 			$this->assertCount( 8, $page_one );
 			$this->assertCount( 8, $page_two );
+			$this->assertSame( $sticky, $feed_vars['post__not_in'] );
+			$this->assertSame( array(), array_values( array_intersect( $page_one, $sticky ) ) );
 			$this->assertSame( array(), array_values( array_intersect( $page_one, $page_two ) ) );
 			if ( $featured_enabled ) {
 				$this->assertSame( array(), array_values( array_intersect( $page_one, techzei_tt5_homepage_featured_ids() ) ) );
