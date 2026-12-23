@@ -57,6 +57,12 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$this->assertSame( 'post__in', $query['orderby'] );
 		$this->assertSame( 0, $query['offset'] );
 		$this->assertArrayNotHasKey( 'tax_query', $query );
+		$id_query = techzei_tt5_homepage_query_vars(
+			array( 'posts_per_page' => 5 ),
+			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'queryId' => 13 ) ) ),
+			1
+		);
+		$this->assertSame( array( $curated[1], $curated[0], $other ), $id_query['post__in'] );
 
 		update_option( 'sticky_posts', array() );
 		$query = techzei_tt5_homepage_query_vars(
@@ -170,6 +176,13 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 				$this->assertSame( array(), array_values( array_intersect( $page_one, techzei_tt5_homepage_featured_ids() ) ) );
 			}
 		}
+
+		$id_query = techzei_tt5_homepage_query_vars(
+			array( 'posts_per_page' => 8, 'post__not_in' => array() ),
+			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'queryId' => 12 ) ) ),
+			1
+		);
+		$this->assertSame( $sticky, $id_query['post__not_in'] );
 	}
 
 	public function test_reddit_share_setting_migrates_only_the_previous_default() {
