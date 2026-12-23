@@ -56,6 +56,15 @@ function sanitize_title( $title ) {
 function get_bloginfo( $show = '' ) {
 	return 'description' === $show ? 'Techzei site description' : 'UTF-8';
 }
+function is_admin() {
+	return false;
+}
+function is_feed() {
+	return false;
+}
+function is_trackback() {
+	return false;
+}
 function __( $text, $domain = '' ) {
 	return $text;
 }
@@ -102,6 +111,25 @@ $GLOBALS['tz_protected_fixture_post']->post_excerpt = 'Manual public excerpt';
 $GLOBALS['tz_protected_fixture_locked']             = true;
 if ( 'Techzei site description' !== techzei_tt5_meta_description() ) {
 	fwrite( STDERR, "Protected manual excerpt leaked into fallback metadata.\n" );
+	exit( 1 );
+}
+
+if ( techzei_tt5_has_seo_provider() ) {
+	fwrite( STDERR, "SEO provider unexpectedly detected before the provider fixture.\n" );
+	exit( 1 );
+}
+if ( ! class_exists( 'WPSEO_Options' ) ) {
+	class WPSEO_Options {}
+}
+if ( ! techzei_tt5_has_seo_provider() ) {
+	fwrite( STDERR, "SEO provider fixture was not detected.\n" );
+	exit( 1 );
+}
+ob_start();
+techzei_tt5_output_meta_tags();
+$provider_output = ob_get_clean();
+if ( '' !== $provider_output ) {
+	fwrite( STDERR, "Theme emitted duplicate metadata while an SEO provider is active.\n" );
 	exit( 1 );
 }
 
