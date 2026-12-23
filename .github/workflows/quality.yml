@@ -63,7 +63,8 @@ jobs:
 
   browser:
     name: Responsive browser regressions
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 does not support the newer Ubuntu 26.04 runner image.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out source
