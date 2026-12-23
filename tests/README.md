@@ -41,6 +41,10 @@ Run `php tests/share-urls-fixture.php` to exercise the share URL builder with
 entity-encoded titles without a WordPress bootstrap. The optional
 `EditorialTest.php` also covers this behavior under WordPress.
 
+Run `php tests/protected-content-fixture.php` to verify that password-locked
+post content is excluded from fallback metadata, the table of contents, and
+generated heading IDs, while public-post behavior remains intact.
+
 ## Author portfolios: optional real-site integration runner
 
 No PHPUnit dependency is required for this additional runner. Use an isolated,

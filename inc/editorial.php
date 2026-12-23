@@ -597,6 +597,9 @@ function techzei_tt5_should_add_article_toc_ids( $post_id ) {
 	if ( ! is_singular( 'post' ) || ! techzei_tt5_get_editorial_setting( 'articles.toc', true ) ) {
 		return false;
 	}
+	if ( post_password_required( absint( $post_id ) ) ) {
+		return false;
+	}
 	$categories = get_the_category( absint( $post_id ) );
 	if ( empty( $categories ) || is_wp_error( $categories ) || count( techzei_tt5_article_toc_heading_items( $post_id ) ) < 3 ) {
 		return false;

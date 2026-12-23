@@ -13,6 +13,34 @@ if ( ! class_exists( 'WP_UnitTestCase' ) ) {
 }
 
 class Techzei_Editorial_Test extends WP_UnitTestCase {
+	public function test_password_protected_instructional_post_hides_toc_and_generated_ids() {
+		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
+		$post_id  = self::factory()->post->create(
+			array(
+				'post_category' => array( $category ),
+				'post_password' => 'fixture-secret',
+				'post_content'  => '<h2>Private section alpha</h2><h2>Private section beta</h2><h2>Private section gamma</h2>',
+			)
+		);
+		$this->go_to( get_permalink( $post_id ) );
+		$GLOBALS['post'] = get_post( $post_id );
+		setup_postdata( $GLOBALS['post'] );
+
+		try {
+			$content = get_post_field( 'post_content', $post_id );
+			$this->assertTrue( post_password_required( $post_id ) );
+			update_option( 'blogdescription', 'Techzei public site description' );
+			$description = techzei_tt5_meta_description();
+			$this->assertSame( 'Techzei public site description', $description );
+			$this->assertStringNotContainsString( 'Private section alpha', $description );
+			$this->assertFalse( techzei_tt5_should_add_article_toc_ids( $post_id ) );
+			$this->assertSame( '', techzei_tt5_article_toc() );
+			$this->assertSame( $content, techzei_tt5_add_article_toc_ids( $content, array() ) );
+		} finally {
+			wp_reset_postdata();
+		}
+	}
+
 	public function test_homepage_sidebar_uses_only_editor_curated_sticky_posts() {
 		$curated = self::factory()->post->create_many( 3 );
 		$other   = self::factory()->post->create();

@@ -19,7 +19,11 @@ function techzei_tt5_meta_description() {
 
 	if ( is_singular() ) {
 		$post = get_post();
-		if ( $post && '' !== $post->post_excerpt ) {
+		if ( $post && post_password_required( $post ) ) {
+			// Never derive public metadata from content that is still password
+			// protected. The site description below is a safe generic fallback.
+			$description = '';
+		} elseif ( $post && '' !== $post->post_excerpt ) {
 			// A manual excerpt is cheap: get_the_excerpt() returns it directly.
 			$description = get_the_excerpt( $post );
 		} elseif ( $post ) {
