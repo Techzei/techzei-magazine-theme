@@ -49,7 +49,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 
 		$query = techzei_tt5_homepage_query_vars(
 			array( 'posts_per_page' => 5, 'offset' => 13, 'tax_query' => array( 'stale' ) ),
-			array( 'attrs' => array( 'className' => 'wp-block-query tz-home-sidebar-list' ) ),
+			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'wp-block-query tz-home-sidebar-list' ) ) ),
 			1
 		);
 
@@ -61,7 +61,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		update_option( 'sticky_posts', array() );
 		$query = techzei_tt5_homepage_query_vars(
 			array( 'posts_per_page' => 5 ),
-			array( 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ),
+			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ) ),
 			1
 		);
 		$this->assertSame( array( 0 ), $query['post__in'] );
@@ -69,7 +69,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 
 	public function test_homepage_feed_pagination_advances_after_featured_grid() {
 		$this->go_to( home_url( '/' ) );
-		$block = array( 'attrs' => array( 'className' => 'wp-block-query tz-feed' ) );
+		$block = new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'wp-block-query tz-feed' ) ) );
 		$query = techzei_tt5_homepage_query_vars( array( 'posts_per_page' => 8, 'offset' => 5 ), $block, 2 );
 		$this->assertSame( 8, $query['posts_per_page'] );
 		$this->assertSame( 13, $query['offset'] );
@@ -90,21 +90,76 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 
 	public function test_homepage_ticker_excludes_lead_grid_story_ids() {
 		$posts = self::factory()->post->create_many( 7 );
-		update_option( 'sticky_posts', array( $posts[0] ) );
+		update_option( 'sticky_posts', array() );
 		$this->go_to( home_url( '/' ) );
-		$block = techzei_tt5_apply_block_settings(
-			array(
-				'blockName' => 'core/latest-posts',
-				'attrs' => array( 'className' => 'tz-ticker-list', 'exclude' => array( $posts[6] ) ),
-			),
-			array(),
-			array()
+		$featured = techzei_tt5_homepage_featured_ids();
+		$ids      = techzei_tt5_homepage_ticker_posts();
+		$html     = techzei_tt5_render_homepage_ticker_block(
+			null,
+			array( 'blockName' => 'core/latest-posts', 'attrs' => array( 'className' => 'tz-ticker-list' ) )
 		);
 
 		$this->assertCount( 5, techzei_tt5_homepage_featured_ids() );
-		$this->assertContains( $posts[6], $block['attrs']['exclude'] );
-		foreach ( techzei_tt5_homepage_featured_ids() as $featured_id ) {
-			$this->assertContains( $featured_id, $block['attrs']['exclude'] );
+		$this->assertSame( array(), array_values( array_intersect( $featured, $ids ) ) );
+		$this->assertCount( 2, $ids );
+		$this->assertStringContainsString( 'wp-block-latest-posts__list tz-ticker-list', $html );
+		foreach ( $featured as $featured_id ) {
+			$this->assertStringNotContainsString( get_permalink( $featured_id ), $html );
+		}
+	}
+
+	public function test_homepage_ticker_category_setting_uses_the_selected_category() {
+		$category = self::factory()->category->create();
+		$other    = self::factory()->category->create();
+		$selected = self::factory()->post->create_many( 6, array( 'post_category' => array( $category ) ) );
+		self::factory()->post->create_many( 4, array( 'post_category' => array( $other ) ) );
+		$settings = techzei_tt5_settings_defaults();
+		$settings['values']['homepage']['headline_source']   = 'category';
+		$settings['values']['homepage']['headline_category'] = $category;
+		update_option( TECHZEI_TT5_SETTINGS_OPTION, $settings );
+		$this->go_to( home_url( '/' ) );
+
+		$ids = techzei_tt5_homepage_ticker_posts();
+		$this->assertNotEmpty( $ids );
+		foreach ( $ids as $id ) {
+			$this->assertContains( $id, $selected );
+		}
+	}
+
+	public function test_homepage_sidebar_excludes_featured_and_current_feed_stories() {
+		$posts = self::factory()->post->create_many( 24 );
+		update_option( 'sticky_posts', array_slice( $posts, 0, 5 ) );
+		$this->go_to( home_url( '/' ) );
+
+		foreach ( array( 1, 2 ) as $page ) {
+			$vars = techzei_tt5_homepage_query_vars(
+				array( 'posts_per_page' => 5 ),
+				new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ) ),
+				$page
+			);
+			$this->assertSame( array(), array_values( array_intersect( $vars['post__in'], techzei_tt5_homepage_featured_ids() ) ) );
+			$this->assertSame( array(), array_values( array_intersect( $vars['post__in'], techzei_tt5_homepage_feed_ids( $page ) ) ) );
+		}
+	}
+
+	public function test_homepage_feed_pages_have_no_overlap_with_featured_on_or_off() {
+		self::factory()->post->create_many( 26 );
+		$this->go_to( home_url( '/' ) );
+		$settings = techzei_tt5_settings_defaults();
+
+		foreach ( array( true, false ) as $featured_enabled ) {
+			$settings['values']['homepage']['show_featured_grid'] = $featured_enabled;
+			update_option( TECHZEI_TT5_SETTINGS_OPTION, $settings );
+			unset( $GLOBALS['techzei_tt5_homepage_feed_ids_1'], $GLOBALS['techzei_tt5_homepage_feed_ids_2'] );
+
+			$page_one = techzei_tt5_homepage_feed_ids( 1 );
+			$page_two = techzei_tt5_homepage_feed_ids( 2 );
+			$this->assertCount( 8, $page_one );
+			$this->assertCount( 8, $page_two );
+			$this->assertSame( array(), array_values( array_intersect( $page_one, $page_two ) ) );
+			if ( $featured_enabled ) {
+				$this->assertSame( array(), array_values( array_intersect( $page_one, techzei_tt5_homepage_featured_ids() ) ) );
+			}
 		}
 	}
 
