@@ -13,6 +13,16 @@ if ( ! class_exists( 'WP_UnitTestCase' ) ) {
 }
 
 class Techzei_Editorial_Test extends WP_UnitTestCase {
+	public function set_up() {
+		parent::set_up();
+		foreach ( array_keys( $GLOBALS ) as $key ) {
+			if ( 0 === strpos( $key, 'techzei_tt5_homepage_' ) ) {
+				unset( $GLOBALS[ $key ] );
+			}
+		}
+		techzei_tt5_settings_invalidate_cache();
+	}
+
 	public function test_password_protected_instructional_post_hides_toc_and_generated_ids() {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$post_id  = self::factory()->post->create(
@@ -47,51 +57,20 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		update_option( 'sticky_posts', array( $curated[1], $curated[0], $other ) );
 		$this->go_to( home_url( '/' ) );
 
-		$query = techzei_tt5_homepage_query_vars(
-			array( 'posts_per_page' => 5, 'offset' => 13, 'tax_query' => array( 'stale' ) ),
-			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'wp-block-query tz-home-sidebar-list' ) ) ),
-			1
-		);
-
-		$this->assertSame( array( $curated[1], $curated[0], $other ), $query['post__in'] );
-		$this->assertSame( 'post__in', $query['orderby'] );
-		$this->assertSame( 0, $query['offset'] );
-		$this->assertArrayNotHasKey( 'tax_query', $query );
-		$id_query = techzei_tt5_homepage_query_vars(
-			array( 'posts_per_page' => 5 ),
-			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'queryId' => 13 ) ) ),
-			1
-		);
-		$this->assertSame( array( $curated[1], $curated[0], $other ), $id_query['post__in'] );
+		$this->assertSame( array( $curated[1], $curated[0], $other ), techzei_tt5_homepage_sidebar_ids( 1 ) );
 
 		update_option( 'sticky_posts', array() );
-		$query = techzei_tt5_homepage_query_vars(
-			array( 'posts_per_page' => 5 ),
-			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ) ),
-			1
-		);
-		$this->assertSame( array( 0 ), $query['post__in'] );
+		unset( $GLOBALS['techzei_tt5_homepage_more_to_read_ids'] );
+		$this->assertSame( array(), techzei_tt5_homepage_sidebar_ids( 1 ) );
 	}
 
-	public function test_homepage_feed_pagination_advances_after_featured_grid() {
+	public function test_homepage_feed_found_posts_accounts_for_featured_offset() {
 		$this->go_to( home_url( '/' ) );
-		$block = new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'wp-block-query tz-feed' ) ) );
-		$query = techzei_tt5_homepage_query_vars( array( 'posts_per_page' => 8, 'offset' => 5 ), $block, 2 );
-		$this->assertSame( 8, $query['posts_per_page'] );
-		$this->assertSame( 13, $query['offset'] );
-		$this->assertTrue( $query['techzei_homepage_feed'] );
 		$wp_query = new WP_Query();
 		$wp_query->set( 'techzei_homepage_feed', true );
 		$wp_query->set( 'techzei_homepage_feed_base_offset', 5 );
 		$this->assertSame( 19, techzei_tt5_homepage_feed_found_posts( 24, $wp_query ) );
 
-		$settings = techzei_tt5_settings_defaults();
-		$settings['values']['homepage']['show_featured_grid'] = false;
-		update_option( TECHZEI_TT5_SETTINGS_OPTION, $settings );
-		$query = techzei_tt5_homepage_query_vars( array( 'posts_per_page' => 8, 'offset' => 0 ), $block, 2 );
-		$this->assertSame( 8, $query['posts_per_page'] );
-		$this->assertSame( 8, $query['offset'] );
-		$this->assertSame( 0, $query['techzei_homepage_feed_base_offset'] );
 	}
 
 	public function test_homepage_ticker_excludes_lead_grid_story_ids() {
@@ -138,13 +117,9 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$this->go_to( home_url( '/' ) );
 
 		foreach ( array( 1, 2 ) as $page ) {
-			$vars = techzei_tt5_homepage_query_vars(
-				array( 'posts_per_page' => 5 ),
-				new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-home-sidebar-list' ) ) ),
-				$page
-			);
-			$this->assertSame( array(), array_values( array_intersect( $vars['post__in'], techzei_tt5_homepage_featured_ids() ) ) );
-			$this->assertSame( array(), array_values( array_intersect( $vars['post__in'], techzei_tt5_homepage_feed_ids( $page ) ) ) );
+			$selected = techzei_tt5_homepage_sidebar_ids( $page );
+			$this->assertSame( array(), array_values( array_intersect( $selected, techzei_tt5_homepage_featured_ids() ) ) );
+			$this->assertSame( array(), array_values( array_intersect( $selected, techzei_tt5_homepage_feed_ids( $page ) ) ) );
 		}
 	}
 
@@ -162,14 +137,8 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 
 			$page_one = techzei_tt5_homepage_feed_ids( 1 );
 			$page_two = techzei_tt5_homepage_feed_ids( 2 );
-			$feed_vars = techzei_tt5_homepage_query_vars(
-				array( 'posts_per_page' => 8, 'post__not_in' => array() ),
-				new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'className' => 'tz-feed' ) ) ),
-				1
-			);
 			$this->assertCount( 8, $page_one );
 			$this->assertCount( 8, $page_two );
-			$this->assertSame( $sticky, $feed_vars['post__not_in'] );
 			$this->assertSame( array(), array_values( array_intersect( $page_one, $sticky ) ) );
 			$this->assertSame( array(), array_values( array_intersect( $page_one, $page_two ) ) );
 			if ( $featured_enabled ) {
@@ -177,12 +146,6 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 			}
 		}
 
-		$id_query = techzei_tt5_homepage_query_vars(
-			array( 'posts_per_page' => 8, 'post__not_in' => array() ),
-			new WP_Block( array( 'blockName' => 'core/query', 'attrs' => array( 'queryId' => 12 ) ) ),
-			1
-		);
-		$this->assertSame( $sticky, $id_query['post__not_in'] );
 	}
 
 	public function test_reddit_share_setting_migrates_only_the_previous_default() {
@@ -236,7 +199,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		}
 
 		parse_str( wp_parse_url( $data['whatsapp']['url'], PHP_URL_QUERY ), $whatsapp_query );
-		$this->assertStringStartsWith( 'Canva’s & Craft guide https://', $whatsapp_query['text'] );
+		$this->assertSame( 'Canva’s & Craft guide ' . get_permalink( $post_id ), $whatsapp_query['text'] );
 	}
 
 	public function test_related_ids_are_cached_and_sidebar_excludes_in_flow_results() {
@@ -244,7 +207,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$tag      = self::factory()->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'iPhone' ) );
 		$current  = self::factory()->post->create( array( 'post_category' => array( $category ), 'tags_input' => array( $tag ) ) );
 		$related  = self::factory()->post->create_many( 5, array( 'post_category' => array( $category ), 'tags_input' => array( $tag ) ) );
-		go_to( get_permalink( $current ) );
+		$this->go_to( get_permalink( $current ) );
 		techzei_tt5_invalidate_editorial_cache();
 		$GLOBALS['techzei_tt5_editorial_query_count'] = 0;
 
@@ -321,7 +284,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$content  = '<h2>Repeat</h2><h3 id="manual">Repeat</h3><h2 id="manual">Café setup</h2><h3 id="bad id">⚙</h3>';
 		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
-		go_to( get_permalink( $post_id ) );
+		$this->go_to( get_permalink( $post_id ) );
 		$items = techzei_tt5_article_toc_items( $post_id );
 		$ids   = wp_list_pluck( $items, 'id' );
 
@@ -406,6 +369,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 	}
 
 	public function test_settings_update_invalidates_discovery_namespace() {
+		$this->assertNotFalse( has_action( 'update_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_invalidate_editorial_cache' ) );
 		$before = techzei_tt5_editorial_cache_version();
 		update_option( TECHZEI_TT5_SETTINGS_OPTION, techzei_tt5_settings_defaults() );
 		$this->assertGreaterThan( $before, techzei_tt5_editorial_cache_version() );

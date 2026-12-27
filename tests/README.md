@@ -1,5 +1,26 @@
 # Optional WordPress integration tests
 
+## Rendered homepage Query Loops
+
+CI installs disposable WordPress 6.8.3 and 7.2 sites and runs
+`tests/homepage-wordpress.php` against the active theme. It renders both the
+shipped front page and a saved Site Editor override with reassigned query IDs.
+The fixture checks featured on/off, zero/one/five sticky picks, pages one and
+two, ticker separation, sidebar visibility and unrelated request contexts.
+
+To run locally, use an isolated WordPress installation with this theme active,
+`WP_ENVIRONMENT_TYPE` set to `local` and `TECHZEI_HOME_TEST_SITE` defined
+as true in wp-config.php:
+
+```sh
+TECHZEI_WP_TEST_ROOT=/path/to/disposable/wordpress php tests/homepage-wordpress.php
+```
+
+The runner creates and removes posts and a saved template. Never point it at
+production or a shared database. Saved production templates must retain the
+`tz-feed` and `tz-home-sidebar-list` query classes and distinct query IDs;
+the theme does not overwrite Site Editor customizations.
+
 The default repository checks are intentionally lightweight and do not download
 WordPress or PHPUnit. For runtime coverage, install a WordPress test suite and
 PHPUnit in a separate development environment, make Twenty Twenty-Five

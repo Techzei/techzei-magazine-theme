@@ -274,9 +274,9 @@ function techzei_tt5_settings_resolved_values() {
 function techzei_tt5_settings_invalidate_cache() {
 	unset( $GLOBALS['techzei_tt5_settings_resolved_cache'] );
 }
-add_action( 'added_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
-add_action( 'updated_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
-add_action( 'deleted_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
+add_action( 'add_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
+add_action( 'update_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
+add_action( 'delete_option_' . TECHZEI_TT5_SETTINGS_OPTION, 'techzei_tt5_settings_invalidate_cache' );
 
 /**
  * Resolve settings for frontend and editor consumers.

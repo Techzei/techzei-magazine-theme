@@ -30,9 +30,9 @@ if ( false === $settings ) {
 		'newsletter slot key'  => "'newsletter_slot' => false",
 		'review freshness key' => "'review_max_age' => 5",
 		'related mode allowlist' => "'related_mode'   => array( 'automatic', 'editorial-first' )",
-		'added-option hook'    => "added_option_' . TECHZEI_TT5_SETTINGS_OPTION",
-		'updated-option hook'  => "updated_option_' . TECHZEI_TT5_SETTINGS_OPTION",
-		'deleted-option hook'  => "deleted_option_' . TECHZEI_TT5_SETTINGS_OPTION",
+		'add-option hook'      => "add_option_' . TECHZEI_TT5_SETTINGS_OPTION",
+		'update-option hook'   => "update_option_' . TECHZEI_TT5_SETTINGS_OPTION",
+		'delete-option hook'   => "delete_option_' . TECHZEI_TT5_SETTINGS_OPTION",
 		'read-only template API' => 'get_block_templates',
 		'scoped reset'         => 'delete_option( TECHZEI_TT5_SETTINGS_OPTION )',
 	);

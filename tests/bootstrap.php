@@ -13,11 +13,15 @@ if ( ! $wp_tests_dir || ! is_file( $wp_tests_dir . '/includes/functions.php' ) )
 
 require_once $wp_tests_dir . '/includes/functions.php';
 
-register_theme_directory( dirname( __DIR__ ) );
+$config_path = getenv( 'WP_TESTS_CONFIG_FILE_PATH' );
+if ( $config_path && ! defined( 'WP_TESTS_CONFIG_FILE_PATH' ) ) {
+	define( 'WP_TESTS_CONFIG_FILE_PATH', $config_path );
+}
 
 tests_add_filter(
 	'muplugins_loaded',
 	static function () {
+		register_theme_directory( dirname( dirname( __DIR__ ) ) );
 		switch_theme( 'techzei-magazine-theme' );
 	}
 );

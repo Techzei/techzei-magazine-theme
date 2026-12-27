@@ -90,9 +90,9 @@ add_action( 'deleted_post_meta', 'techzei_tt5_invalidate_editorial_postmeta', 20
 add_action( 'created_term', 'techzei_tt5_invalidate_editorial_cache', 20, 3 );
 add_action( 'edited_term', 'techzei_tt5_invalidate_editorial_cache', 20, 3 );
 add_action( 'delete_term', 'techzei_tt5_invalidate_editorial_cache', 20, 3 );
-add_action( 'added_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
-add_action( 'updated_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
-add_action( 'deleted_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
+add_action( 'add_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
+add_action( 'update_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
+add_action( 'delete_option_' . ( defined( 'TECHZEI_TT5_SETTINGS_OPTION' ) ? TECHZEI_TT5_SETTINGS_OPTION : 'techzei_tt5_settings' ), 'techzei_tt5_invalidate_editorial_cache' );
 
 /** Build a cache key from post, settings, taxonomy, and component state. */
 function techzei_tt5_editorial_cache_key( $component, $post_id = 0, $context = array() ) {

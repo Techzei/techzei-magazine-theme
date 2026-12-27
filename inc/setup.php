@@ -178,16 +178,60 @@ function techzei_tt5_block_has_class( $block, $class ) {
 	return techzei_tt5_has_class_token( $class_name, $class );
 }
 
-/** Return whether a parsed Query Loop has the expected stable query ID. */
-function techzei_tt5_block_has_query_id( $block, $query_id ) {
-	if ( $block instanceof WP_Block ) {
-		$block = $block->parsed_block;
+/** Find theme-marked query IDs in the active template, including saved overrides. */
+function techzei_tt5_homepage_query_ids() {
+	global $_wp_current_template_content;
+	static $last_content = null, $last_ids = array();
+
+	if ( $_wp_current_template_content === $last_content ) {
+		return $last_ids;
 	}
-	if ( ! is_array( $block ) || 'core/query' !== ( isset( $block['blockName'] ) ? $block['blockName'] : '' ) ) {
-		return false;
+
+	$ids = array();
+	$walk = static function ( $blocks ) use ( &$walk, &$ids ) {
+		foreach ( $blocks as $block ) {
+			if ( 'core/query' === ( $block['blockName'] ?? '' ) && isset( $block['attrs']['queryId'] ) && is_numeric( $block['attrs']['queryId'] ) ) {
+				foreach ( array( 'feed' => 'tz-feed', 'sidebar' => 'tz-home-sidebar-list' ) as $role => $class ) {
+					if ( techzei_tt5_block_has_class( $block, $class ) ) {
+						$ids[ $role ] = absint( $block['attrs']['queryId'] );
+					}
+				}
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$walk( $block['innerBlocks'] );
+			}
+		}
+	};
+
+	if ( ! empty( $_wp_current_template_content ) ) {
+		$walk( parse_blocks( $_wp_current_template_content ) );
 	}
-	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
-	return isset( $attrs['queryId'] ) && absint( $attrs['queryId'] ) === absint( $query_id );
+	$last_content = $_wp_current_template_content;
+	$last_ids     = $ids;
+	return $ids;
+}
+
+/** Read the same pagination parameter as core, using the feed ID, not the sidebar page. */
+function techzei_tt5_homepage_feed_page() {
+	$ids = techzei_tt5_homepage_query_ids();
+	$key = isset( $ids['feed'] ) ? 'query-' . $ids['feed'] . '-page' : 'query-page';
+	$value = isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? wp_unslash( $_GET[ $key ] ) : '';
+	$page  = filter_var( $value, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => 1000000 ) ) );
+	return false === $page ? 1 : $page;
+}
+
+/** Query Loop filters receive child blocks, whose context carries the parent ID. */
+function techzei_tt5_homepage_query_role( $block ) {
+	if ( ! $block instanceof WP_Block || ! isset( $block->context['queryId'] ) ) {
+		return '';
+	}
+	$id = (string) $block->context['queryId'];
+	foreach ( techzei_tt5_homepage_query_ids() as $role => $query_id ) {
+		if ( (string) $query_id === $id ) {
+			return $role;
+		}
+	}
+	return '';
 }
 
 /** Return the five most recent non-sticky posts used by the homepage lead grid. */
@@ -355,10 +399,11 @@ function techzei_tt5_homepage_query_vars( $query_vars, $block, $page ) {
 		return $query_vars;
 	}
 
-	if ( techzei_tt5_block_has_class( $block, 'tz-feed' ) || techzei_tt5_block_has_query_id( $block, 12 ) ) {
+	$role = techzei_tt5_homepage_query_role( $block );
+	if ( 'feed' === $role ) {
 		$per_page = min( 20, max( 4, absint( techzei_tt5_get_setting( 'homepage', 'feed_count', 8 ) ) ) );
 		$offset   = techzei_tt5_get_setting( 'homepage', 'show_featured_grid', true ) ? 5 : 0;
-		$page     = max( 1, absint( $page ) );
+		$page     = techzei_tt5_homepage_feed_page();
 		$sticky   = array_map( 'absint', (array) get_option( 'sticky_posts', array() ) );
 		$excluded = isset( $query_vars['post__not_in'] ) && is_array( $query_vars['post__not_in'] ) ? array_map( 'absint', $query_vars['post__not_in'] ) : array();
 		$query_vars['posts_per_page'] = $per_page;
@@ -369,11 +414,11 @@ function techzei_tt5_homepage_query_vars( $query_vars, $block, $page ) {
 		return $query_vars;
 	}
 
-	if ( ! techzei_tt5_block_has_class( $block, 'tz-home-sidebar-list' ) && ! techzei_tt5_block_has_query_id( $block, 13 ) ) {
+	if ( 'sidebar' !== $role ) {
 		return $query_vars;
 	}
 
-	$selected = techzei_tt5_homepage_sidebar_ids( $page );
+	$selected = techzei_tt5_homepage_sidebar_ids( techzei_tt5_homepage_feed_page() );
 	$query_vars['post__in']            = empty( $selected ) ? array( 0 ) : $selected;
 	$query_vars['post__not_in']        = array();
 	unset( $query_vars['tax_query'], $query_vars['category__in'], $query_vars['category__not_in'] );
@@ -451,7 +496,7 @@ function techzei_tt5_render_block_settings( $block_content, $block ) {
 	if (
 		is_front_page()
 		&& ( techzei_tt5_has_class_token( $class_name, 'tz-home-sidebar-heading' ) || techzei_tt5_has_class_token( $class_name, 'tz-home-sidebar-list' ) )
-		&& empty( techzei_tt5_homepage_sidebar_ids( max( 1, absint( get_query_var( 'query-12-page', 1 ) ) ) ) )
+		&& empty( techzei_tt5_homepage_sidebar_ids( techzei_tt5_homepage_feed_page() ) )
 	) {
 		return '';
 	}
