@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7.11 - 2026-12-26
+
+- Match homepage Query Loop child blocks by the active template's query IDs, including saved Site Editor overrides.
+- Use the feed's validated page for both sidebar selection and visibility; keep unrelated loops unchanged.
+- Correct WordPress option hooks for settings and editorial cache invalidation.
+- Add rendered homepage regressions on WordPress 6.8.3 and 7.2 in CI.
+
 ## 3.7.10 - 2026-12-12
 
 - Keep generated heading IDs on short How To guides even when FAQ filtering leaves too few visible headings for the automatic TOC.
