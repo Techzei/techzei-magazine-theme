@@ -628,6 +628,51 @@
 		refreshState();
 	}
 
+	function initBackToTop() {
+		var button = doc.createElement('button');
+		var icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+		var pending = false;
+
+		button.type = 'button';
+		button.className = 'tz-back-to-top';
+		button.setAttribute('aria-label', translatedLabels.backToTop || 'Back to top');
+		button.hidden = true;
+		icon.setAttribute('viewBox', '0 0 24 24');
+		icon.setAttribute('aria-hidden', 'true');
+		path.setAttribute('d', 'M12 19V5m-6 6 6-6 6 6');
+		icon.appendChild(path);
+		button.appendChild(icon);
+		doc.body.appendChild(button);
+
+		function update() {
+			pending = false;
+			if (win.scrollY > 600) {
+				button.hidden = false;
+			} else if (doc.activeElement !== button) {
+				button.hidden = true;
+			}
+		}
+
+		button.addEventListener('click', function () {
+			var reduced = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			var target = doc.querySelector('header') || doc.body;
+			var hadTabindex = target.hasAttribute('tabindex');
+			if (!hadTabindex) { target.setAttribute('tabindex', '-1'); }
+			target.focus({ preventScroll: true });
+			if (!hadTabindex) { target.removeAttribute('tabindex'); }
+			win.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+		});
+		win.addEventListener('scroll', function () {
+			if (!pending) {
+				pending = true;
+				win.requestAnimationFrame(update);
+			}
+		}, { passive: true });
+		button.addEventListener('blur', update);
+		update();
+	}
+
 	function init() {
 		var mastheads = doc.querySelectorAll('[data-tz-masthead], .tz-masthead');
 		var stickyHeaders = doc.querySelectorAll('.tz-sticky-header');
@@ -640,6 +685,7 @@
 		forEachNode(tickerRoots, initTicker);
 		initRevealMotion();
 		initLazyImageFade();
+		initBackToTop();
 		doc.documentElement.classList.add('tz-interactions-ready');
 	}
 

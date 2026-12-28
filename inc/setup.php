@@ -32,6 +32,7 @@ add_action( 'after_setup_theme', 'techzei_tt5_setup' );
  */
 function techzei_tt5_interaction_labels() {
 	return array(
+		'backToTop'        => __( 'Back to top', 'techzei-magazine-theme' ),
 		'openSearch'        => __( 'Open search', 'techzei-magazine-theme' ),
 		'closeSearch'       => __( 'Close search', 'techzei-magazine-theme' ),
 		'pauseHeadlines'    => __( 'Pause headlines', 'techzei-magazine-theme' ),
