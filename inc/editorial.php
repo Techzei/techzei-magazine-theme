@@ -505,14 +505,12 @@ function techzei_tt5_toc_heading_id( $label, $existing, &$used ) {
 /**
  * Return readable H2/H3 items from post content for the article TOC.
  *
- * This scans raw post_content rather than post-render output, so the IDs
- * this returns must line up positionally with the real H2/H3 tags that
- * techzei_tt5_add_article_toc_ids() later finds in the rendered markup with
- * WP_HTML_Tag_Processor, a real HTML parser. An HTML comment left behind
+ * This scans raw post_content rather than rendering the full content pipeline.
+ * An HTML comment left behind
  * from editing (e.g. `<!-- <h2>Draft heading</h2> -->`) is invisible to that
  * parser but would otherwise still be matched by a naive regex scan here,
- * silently shifting every anchor after it onto the wrong heading. Stripping
- * comments first keeps the two passes in agreement for that case.
+ * would otherwise create a spurious TOC item. Rendered headings are matched
+ * by level and text when IDs are assigned.
  *
  * A heading sourced from a synced pattern/reusable block, which post_content
  * only references rather than containing, is a known remaining gap: it has
@@ -651,15 +649,35 @@ function techzei_tt5_add_article_toc_ids( $content, $block ) {
 	}
 
 	$items = techzei_tt5_article_toc_heading_items( $post_id );
-	$index = 0;
-	$tags  = new WP_HTML_Tag_Processor( $content );
+	$by_text = array();
+	foreach ( $items as $item ) {
+		$key = $item['level'] . ':' . preg_replace( '/\\s+/u', ' ', trim( $item['label'] ) );
+		$by_text[ $key ][] = $item['id'];
+	}
+	$tags = new WP_HTML_Tag_Processor( $content );
 	while ( $tags->next_tag() ) {
 		$tag = strtolower( (string) $tags->get_tag() );
-		if ( ! in_array( $tag, array( 'h2', 'h3' ), true ) || ! isset( $items[ $index ] ) ) {
+		if ( ! in_array( $tag, array( 'h2', 'h3' ), true ) ) {
 			continue;
 		}
-		$tags->set_attribute( 'id', $items[ $index ]['id'] );
-		$index++;
+		// Rendered content can contain empty headings or headings introduced
+		// by blocks/filters. Neither should shift IDs onto the next heading.
+		$tags->set_bookmark( 'heading' );
+		$text = '';
+		while ( $tags->next_token() ) {
+			if ( '#tag' === $tags->get_token_type() && $tags->is_tag_closer() && strtolower( (string) $tags->get_tag() ) === $tag ) {
+				break;
+			}
+			if ( '#text' === $tags->get_token_type() ) {
+				$text .= $tags->get_modifiable_text();
+			}
+		}
+		$key = substr( $tag, 1 ) . ':' . preg_replace( '/\\s+/u', ' ', trim( $text ) );
+		$tags->seek( 'heading' );
+		if ( ! empty( $by_text[ $key ] ) ) {
+			$tags->set_attribute( 'id', array_shift( $by_text[ $key ] ) );
+		}
+		$tags->release_bookmark( 'heading' );
 	}
 
 	return $tags->get_updated_html();

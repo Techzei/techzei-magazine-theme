@@ -280,6 +280,26 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$this->assertFalse( techzei_tt5_topic_titles_are_near_duplicates( 'TRAI broadband rule update', 'RBI repo rate decision' ) );
 	}
 
+	public function test_toc_ids_skip_empty_and_generated_rendered_headings() {
+		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
+		$content  = '<h2>Setup</h2><h2></h2><h2>FAQ</h2><h3>Can I use this offline?</h3>';
+		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
+		$this->go_to( get_permalink( $post_id ) );
+		$GLOBALS['post'] = get_post( $post_id );
+		setup_postdata( $GLOBALS['post'] );
+		try {
+			$rendered = techzei_tt5_add_article_toc_ids( '<h2>Generated heading</h2>' . $content, array() );
+			$this->assertStringContainsString( '<h2>Generated heading</h2>', $rendered );
+			$this->assertStringContainsString( '<h2></h2>', $rendered );
+			$this->assertStringContainsString( '<h2 id="setup">', $rendered );
+			$this->assertStringContainsString( '<h2 id="faq">', $rendered );
+			$this->assertStringContainsString( '<h3 id="can-i-use-this-offline">', $rendered );
+			$this->assertFalse( techzei_tt5_should_show_article_toc( $post_id ) );
+		} finally {
+			wp_reset_postdata();
+		}
+	}
+
 	public function test_toc_ids_are_unique_and_match_rendered_headings() {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$content  = '<h2>Repeat</h2><h3 id="manual">Repeat</h3><h2 id="manual">Café setup</h2><h3 id="bad id">⚙</h3>';
