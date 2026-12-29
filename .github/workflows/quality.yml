@@ -143,6 +143,7 @@ jobs:
           node tests/article-viewport-browser.mjs
           node tests/article-chrome-browser.mjs
           node tests/editorial-blocks-browser.mjs
+          node tests/accessibility-chrome-browser.mjs
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs

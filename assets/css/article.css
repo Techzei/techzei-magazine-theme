@@ -151,7 +151,7 @@
 	.tz-layout-sidebar .tz-article-toc-sidebar-part {
 		display: block;
 		position: sticky;
-		top: calc(var(--tz-header-offset) + 1rem);
+		top: calc(var(--tz-sticky-clearance) + var(--tz-sticky-stack-offset, 0px) + 1rem);
 		z-index: 2;
 		margin: 0 0 1.8rem;
 	}
@@ -166,7 +166,7 @@
 
 	.tz-article-toc-sidebar-part .tz-article-toc ol {
 		margin-top: .75rem;
-		max-height: max(12rem, calc(100vh - var(--tz-header-offset) - 8rem));
+		max-height: max(12rem, calc(100vh - var(--tz-sticky-clearance) - 8rem));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding-right: .5rem;

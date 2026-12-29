@@ -205,6 +205,19 @@
 
 		header.setAttribute('data-tz-sticky-initialized', 'true');
 
+		function measureHeader() {
+			var position = win.getComputedStyle(header).position;
+			var height = 'sticky' === position || 'fixed' === position ? header.getBoundingClientRect().height : 0;
+			doc.body.style.setProperty('--tz-sticky-header-height', height + 'px');
+		}
+
+		if (win.ResizeObserver) {
+			var headerObserver = new win.ResizeObserver(measureHeader);
+			headerObserver.observe(header);
+		}
+		win.addEventListener('resize', measureHeader);
+		measureHeader();
+
 		function update() {
 			ticking = false;
 			header.classList.toggle('is-scrolled', win.scrollY > 8);
@@ -221,6 +234,41 @@
 			}
 		}, { passive: true });
 
+		update();
+	}
+
+	/* Stack short sticky sidebar groups in document order; leave groups that
+	 * cannot fit in the viewport in normal flow instead of overlapping them. */
+	function initStickySidebar(sidebar) {
+		var items = sidebar.querySelectorAll('.tz-article-toc-sidebar-part, .tz-sticky-sidebar-module');
+		var observer;
+		if (!items.length) {
+			return;
+		}
+
+		function update() {
+			var clearance = parseFloat(win.getComputedStyle(doc.body).getPropertyValue('--tz-sticky-header-height')) || 0;
+			var admin = parseFloat(win.getComputedStyle(doc.body).getPropertyValue('--tz-header-offset')) || 0;
+			var offset = 0;
+			var disabled = doc.body.classList.contains('tz-sticky-sidebar-modules-off');
+			forEachNode(items, function (item) {
+				var toc = item.classList.contains('tz-article-toc-sidebar-part');
+				var height = item.getBoundingClientRect().height;
+				var flow = !toc && (disabled || clearance + admin + offset + height + 32 > win.innerHeight);
+				item.classList.toggle('tz-sticky-stack-in-flow', flow);
+				item.style.setProperty('--tz-sticky-stack-offset', offset + 'px');
+				if (!flow && height) {
+					offset += height + 16;
+				}
+			});
+			sidebar.classList.add('tz-sticky-stack-ready');
+		}
+
+		if (win.ResizeObserver) {
+			observer = new win.ResizeObserver(update);
+			forEachNode(items, function (item) { observer.observe(item); });
+		}
+		win.addEventListener('resize', update);
 		update();
 	}
 
@@ -681,6 +729,7 @@
 
 		forEachNode(mastheads, initSearch);
 		forEachNode(stickyHeaders, initStickyHeader);
+		forEachNode(doc.querySelectorAll('.tz-article-sidebar'), initStickySidebar);
 		forEachNode(progressRoots, initReadingProgress);
 		forEachNode(tickerRoots, initTicker);
 		initRevealMotion();
