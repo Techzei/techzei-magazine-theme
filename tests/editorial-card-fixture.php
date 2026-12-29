@@ -16,6 +16,8 @@ function get_post( $id ) { return 2 === $id ? null : (object) array( 'post_statu
 function post_password_required( $post ) { return false; }
 function get_the_category( $id ) { return array( (object) array( 'term_id' => 1, 'slug' => 'phones', 'name' => 'Phones' ) ); }
 function get_post_meta( $id, $key, $single ) { return 0; }
+function get_post_thumbnail_id( $id ) { return $id; }
+function wp_get_attachment_metadata( $id ) { return array( 'sizes' => array( 'techzei-card-360' => array( 'width' => 360 ) ) ); }
 function get_the_post_thumbnail( $id, $size, $attrs ) { return '<img alt="" src="data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#537f9f"/><circle cx="350" cy="160" r="100" fill="#25a7b5"/></svg>' ) . '">'; }
 function get_the_date( $format, $id ) { return DATE_W3C === $format ? '2026-12-29T12:00:00+00:00' : '29 Dec 2026'; }
 function get_the_author_meta( $key, $id ) { return 'Jash Jacob'; }
