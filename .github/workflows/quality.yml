@@ -53,6 +53,10 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/homepage-wordpress.php
+      - name: Verify AdSense with saved Site Editor parts
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/adsense-wordpress.php
       - name: Render editorial cards
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
@@ -143,6 +147,7 @@ jobs:
           php tests/archive-refresh.php
           php tests/article-components-static.php
           php tests/experience-controls.php
+          php tests/adsense.php
           php tests/article-components-runtime.php
           php tests/review-components.php
 
@@ -178,6 +183,7 @@ jobs:
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs
+          node tests/adsense-browser.mjs
           node tests/archive-browser.mjs
           node tests/sidebar-layout-browser.mjs
           node tests/article-components-browser.mjs

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.15
+
+- Add opt-in AdSense placements, preview mode, consent hooks and setup documentation.
+- Expand homepage editorial picks to eight stories.
+
 ## 3.8.14
 
 - Register Quick Links and use topic archive destinations.

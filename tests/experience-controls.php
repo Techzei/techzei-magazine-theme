@@ -36,11 +36,8 @@ foreach ( array( 'subscribed', 'already_subscribed', 'error' ) as $state ) {
 }
 tz_test( 'error' === techzei_tt5_experience_signup_result( 'reader@example.test', static function () { throw new RuntimeException( 'secret' ); } ), 'Provider exception must be masked.' );
 $GLOBALS['tz_filters']['techzei_tt5_experience_sponsored'] = true;
-foreach ( array( 'below-hero' => 1, 'in-feed' => 2 ) as $position => $limit ) {
-	for ( $i = 0; $i < $limit; ++$i ) {
-		tz_test( false !== strpos( techzei_tt5_experience_sponsor( array( 'position' => $position ) ), 'Sponsored' ), 'Missing label.' );
-	}
-	tz_test( '' === techzei_tt5_experience_sponsor( array( 'position' => $position ) ), 'Slot cap exceeded.' );
+foreach ( array( 'below-hero', 'in-feed' ) as $position ) {
+	tz_test( '' === techzei_tt5_experience_sponsor( array( 'position' => $position ) ), 'Legacy aliases must not render without the configured ad layer.' );
 }
 tz_test( '' === techzei_tt5_experience_sponsor( array( 'position' => 'unknown' ) ), 'Invalid slot accepted.' );
 echo "Experience controls policy checks passed.\n";

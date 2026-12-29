@@ -29,7 +29,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		<div class="tz-v2-guide-row"><?php foreach ( $tz_home_v2_sections['guides'] as $id ) { echo techzei_tt5_home_v2_card( $id, 'mini' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div></section>
 		<?php endif; ?>
 			</div>
-		<?php echo do_shortcode( '[techzei_sponsored_slot position="below-hero"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-owned shortcode. ?>
+		<?php echo techzei_tt5_ad_slot( 'below_hero' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-owned markup. ?>
 		<?php
 		$groups = array(
 			'phones'  => array( __( 'Phones in India', 'techzei-magazine-theme' ), array( 'phones' ), 'horizontal' ),
@@ -51,7 +51,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		<?php if ( $tz_home_v2_feed->posts || $tz_home_v2_page > 1 ) : ?>
 		<section class="tz-v2-section"><div class="tz-v2-section-head"><h2><?php esc_html_e( 'More stories', 'techzei-magazine-theme' ); ?></h2></div>
 			<?php if ( ! $tz_home_v2_feed->posts ) : ?><p><?php esc_html_e( 'No more stories on this page.', 'techzei-magazine-theme' ); ?></p><?php endif; ?>
-			<div class="tz-v2-grid tz-v2-grid--more"><?php foreach ( $tz_home_v2_feed->posts as $index => $id ) { echo techzei_tt5_home_v2_card( $id, 'horizontal' ); if ( 5 === $index ) { echo do_shortcode( '[techzei_sponsored_slot position="in-feed"]' ); } } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<div class="tz-v2-grid tz-v2-grid--more"><?php foreach ( $tz_home_v2_feed->posts as $index => $id ) { echo techzei_tt5_home_v2_card( $id, 'horizontal' ); if ( in_array( $index, array( 5, 11 ), true ) ) { echo techzei_tt5_ad_slot( 'home_feed' ); } } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<nav class="tz-v2-pagination" aria-label="<?php esc_attr_e( 'More stories pages', 'techzei-magazine-theme' ); ?>">
 				<?php if ( $tz_home_v2_page > 1 ) : ?><a href="<?php echo esc_url( techzei_tt5_home_v2_page_url( $tz_home_v2_page - 1 ) ); ?>"><?php esc_html_e( 'Previous', 'techzei-magazine-theme' ); ?></a><?php endif; ?>
 				<?php if ( $tz_home_v2_page < $tz_home_v2_feed->max_num_pages ) : ?><a href="<?php echo esc_url( techzei_tt5_home_v2_page_url( $tz_home_v2_page + 1 ) ); ?>"><?php esc_html_e( 'Next stories', 'techzei-magazine-theme' ); ?></a><?php endif; ?>

@@ -37,6 +37,8 @@ Keep the previous working ZIP for rollback. See [DEPLOYMENT.md](DEPLOYMENT.md) f
 
 Use **Appearance → Techzei Settings** for header, homepage, article, sharing and sidebar behavior. Use **Appearance → Editor** for templates, navigation, the logo and global styles. Saved Site Editor customizations take precedence over the theme's template files.
 
+AdSense placements are off by default. See the [setup and staging checklist](docs/adsense-placements.md) for IDs, consent, ads.txt and rollback.
+
 For a single article, choose **Article with sidebar** or **Article without sidebar** in the post editor's Template control.
 
 Under **Users → Profile → Techzei author portfolio**, editors can set an editorial role, favourite topics and up to three selected articles. Publication statistics are calculated from published posts.

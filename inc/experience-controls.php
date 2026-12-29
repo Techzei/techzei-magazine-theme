@@ -98,18 +98,10 @@ function techzei_tt5_experience_signup() {
 add_action( 'admin_post_tz_newsletter_signup', 'techzei_tt5_experience_signup' );
 add_action( 'admin_post_nopriv_tz_newsletter_signup', 'techzei_tt5_experience_signup' );
 
-/** One below-hero leaderboard and at most two in-feed slots per request. */
+/** Backwards-compatible aliases for the configured AdSense placements. */
 function techzei_tt5_experience_sponsor( $atts ) {
-	static $counts = array( 'below-hero' => 0, 'in-feed' => 0 );
-	if ( ! techzei_tt5_experience_enabled( 'sponsored' ) ) {
-		return '';
-	}
 	$atts = shortcode_atts( array( 'position' => '' ), $atts );
-	$position = $atts['position'];
-	if ( ! is_string( $position ) || ! isset( $counts[ $position ] ) || $counts[ $position ] >= ( 'below-hero' === $position ? 1 : 2 ) ) {
-		return '';
-	}
-	++$counts[ $position ];
-	return '<aside class="tz-sponsored-slot tz-sponsored-slot--' . esc_attr( $position ) . '" aria-label="' . esc_attr__( 'Sponsored', 'techzei-magazine-theme' ) . '"><span class="tz-sponsored-label">' . esc_html__( 'Sponsored', 'techzei-magazine-theme' ) . '</span><div class="tz-sponsored-space" aria-hidden="true"></div></aside>';
+	$map = array( 'below-hero' => 'below_hero', 'in-feed' => 'home_feed' );
+	return is_string( $atts['position'] ) && isset( $map[ $atts['position'] ] ) && function_exists( 'techzei_tt5_ad_slot' ) ? techzei_tt5_ad_slot( $map[ $atts['position'] ] ) : '';
 }
 add_shortcode( 'techzei_sponsored_slot', 'techzei_tt5_experience_sponsor' );

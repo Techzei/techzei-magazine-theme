@@ -23,6 +23,7 @@ require get_theme_file_path( 'inc/editorial-card.php' );
 require get_theme_file_path( 'inc/home-redesign.php' );
 require get_theme_file_path( 'inc/archive.php' );
 require get_theme_file_path( 'inc/experience-controls.php' );
+require get_theme_file_path( 'inc/adsense.php' );
 
 /**
  * Add the body contract used to hide the optional article discovery rail on
