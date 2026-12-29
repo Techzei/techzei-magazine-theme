@@ -19,6 +19,9 @@ function techzei_tt5_setup() {
 	add_image_size( 'techzei-hero', 1440, 810, true );
 	add_image_size( 'techzei-tile', 720, 540, true );
 	add_image_size( 'techzei-feed', 560, 360, true );
+	add_image_size( 'techzei-card-160', 160, 120, true );
+	add_image_size( 'techzei-card-240', 240, 180, true );
+	add_image_size( 'techzei-card-360', 360, 270, true );
 }
 add_action( 'after_setup_theme', 'techzei_tt5_setup' );
 

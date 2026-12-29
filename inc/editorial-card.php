@@ -51,9 +51,25 @@ function techzei_tt5_render_editorial_card( $attributes, $block ) {
 	$image      = '';
 	if ( 'text' !== $variant ) {
 		$size  = 'hero' === $variant ? 'techzei-hero' : ( 'mini' === $variant ? 'techzei-feed' : 'techzei-tile' );
+		// Existing uploads may not have the new crops yet. Keep their old
+		// fallback rather than requesting the full-size original.
+		if ( in_array( $variant, array( 'mini', 'horizontal', 'vertical' ), true ) ) {
+			$metadata = wp_get_attachment_metadata( get_post_thumbnail_id( $id ) );
+			if ( ! empty( $metadata['sizes']['techzei-card-360'] ) ) {
+				$size = 'techzei-card-360';
+			}
+		}
 		$image_attributes = array( 'alt' => '', 'loading' => 'hero' === $variant ? 'eager' : 'lazy', 'decoding' => 'async' );
-		if ( 'hero' === $variant && ! empty( $attributes['imageSizes'] ) ) {
+		if ( ! empty( $attributes['imageSizes'] ) ) {
 			$image_attributes['sizes'] = $attributes['imageSizes'];
+		} elseif ( 'mini' === $variant ) {
+			$image_attributes['sizes'] = '120px';
+		} elseif ( 'horizontal' === $variant ) {
+			$image_attributes['sizes'] = '(max-width: 600px) 36vw, 240px';
+		} elseif ( 'vertical' === $variant ) {
+			$image_attributes['sizes'] = '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 240px';
+		}
+		if ( 'hero' === $variant && ! empty( $attributes['imageSizes'] ) ) {
 			$image_attributes['fetchpriority'] = 'high';
 		}
 		$image = get_the_post_thumbnail( $id, $size, $image_attributes );
