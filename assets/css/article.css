@@ -146,6 +146,13 @@
 }
 
 @media (min-width: 901px) {
+	/* The default single template may still contain a sidebar when the
+	 * layout setting hides it. Keep the inline navigation available. */
+	body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-toc-part,
+	.tz-layout-no-sidebar .tz-article-toc-part {
+		display: block;
+	}
+
 	.tz-article-toc-part .tz-article-toc ol {
 		columns: 2;
 		column-gap: 2rem;
@@ -227,7 +234,7 @@
 
 	.tz-article-toc-sidebar-part .tz-article-toc ol {
 		margin-top: .75rem;
-		max-height: max(12rem, calc(100vh - var(--tz-sticky-clearance) - 8rem));
+		max-height: max(8rem, calc(100vh - var(--tz-sticky-clearance) - var(--tz-sticky-stack-offset, 0px) - 8rem));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding-right: .5rem;

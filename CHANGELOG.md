@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.10
+
+- Keep article navigation visible in no-sidebar layouts and preserve generated heading anchors.
+- Bound sticky TOC height and hide ticker controls until motion is available.
+- Memoize related-story category depths and verify ranking against a reference.
+
 ## 3.8.9
 
 - Default to light mode regardless of system preference; retain explicit visitor choices.

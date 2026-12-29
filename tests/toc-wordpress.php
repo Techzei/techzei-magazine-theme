@@ -36,7 +36,7 @@ try {
 	} else {
 		$term_id = $term->term_id;
 	}
-	$pattern = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'TOC fixture pattern', 'post_content' => '<!-- wp:heading --><h2 class="wp-block-heading">Generated section</h2><!-- /wp:heading -->' ), true );
+	$pattern = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'TOC fixture pattern', 'post_content' => '<!-- wp:heading --><h2 class="wp-block-heading">Generated section</h2><!-- /wp:heading --><!-- wp:heading --><h2 id="generated-cafe" class="wp-block-heading">Café setup</h2><!-- /wp:heading -->' ), true );
 	if ( is_wp_error( $pattern ) ) {
 		throw new RuntimeException( $pattern->get_error_message() );
 	}
@@ -73,6 +73,9 @@ try {
 	}
 	if ( 1 !== $xpath->query( '//h2[text()="Generated section"]' )->length ) {
 		$failures[] = 'Synced block was not rendered.';
+	}
+	if ( 1 !== $xpath->query( '//h2[@id="generated-cafe"]' )->length ) {
+		$failures[] = 'A generated heading lost its own anchor.';
 	}
 	$seen_ids = array();
 	foreach ( $xpath->query( '//*[@id]' ) as $element ) {

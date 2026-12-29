@@ -443,11 +443,13 @@
 			control = doc.createElement('button');
 			control.type = 'button';
 			control.className = 'tz-ticker-toggle';
+			control.hidden = true;
 			control.setAttribute('data-tz-ticker-control', 'true');
 			root.appendChild(control);
 		}
 
 		if (control) {
+			control.hidden = true;
 			control.setAttribute('aria-controls', list.id);
 			control.setAttribute('aria-pressed', 'false');
 		}

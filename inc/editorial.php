@@ -649,6 +649,16 @@ function techzei_tt5_add_article_toc_ids( $content, $block ) {
 		$key = $item['level'] . ':' . preg_replace( '/\\s+/u', ' ', trim( $item['label'] ) );
 		$by_text[ $key ][] = $item['id'];
 	}
+	// Reserve IDs already present in rendered blocks, including synced patterns.
+	// An unrelated generated heading must not lose its existing anchor.
+	$reserved = array();
+	$scan     = new WP_HTML_Tag_Processor( $content );
+	while ( $scan->next_tag() ) {
+		$id = $scan->get_attribute( 'id' );
+		if ( is_string( $id ) && '' !== $id ) {
+			$reserved[ $id ] = true;
+		}
+	}
 	$tags = new WP_HTML_Tag_Processor( $content );
 	while ( $tags->next_tag() ) {
 		$tag = strtolower( (string) $tags->get_tag() );
@@ -670,7 +680,15 @@ function techzei_tt5_add_article_toc_ids( $content, $block ) {
 		$key = substr( $tag, 1 ) . ':' . preg_replace( '/\\s+/u', ' ', trim( $text ) );
 		$tags->seek( 'heading' );
 		if ( ! empty( $by_text[ $key ] ) ) {
-			$tags->set_attribute( 'id', array_shift( $by_text[ $key ] ) );
+			$current = $tags->get_attribute( 'id' );
+			foreach ( $by_text[ $key ] as $index => $id ) {
+				if ( ( is_string( $current ) && $current === $id ) || ( ! $current && ! isset( $reserved[ $id ] ) ) ) {
+					$tags->set_attribute( 'id', $id );
+					unset( $by_text[ $key ][ $index ] );
+					$reserved[ $id ] = true;
+					break;
+				}
+			}
 		}
 		$tags->release_bookmark( 'heading' );
 	}
@@ -820,18 +838,21 @@ function techzei_tt5_related_story_ids( $post_id, $limit ) {
 	if ( count( $tax_query ) > 1 && count( $ids ) < $limit ) {
 		$candidate_query = techzei_tt5_editorial_query( array( 'posts_per_page' => min( 30, max( 12, $limit * 5 ) ), 'post__not_in' => $exclude, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'date_query' => $freshness_date_query, 'tax_query' => $tax_query ) );
 		techzei_tt5_prime_editorial_posts( $candidate_query );
-		$tag_lookup = array_fill_keys( $tag_ids, true );
 		$category_lookup = array_fill_keys( $category_ids, true );
+		$category_depths = array();
 		$ranked = array();
 		foreach ( $candidate_query->posts as $candidate ) {
 			$candidate_tags = techzei_tt5_cached_post_term_ids( $candidate->ID, 'post_tag' );
 			$candidate_categories = techzei_tt5_cached_post_term_ids( $candidate->ID, 'category' );
-			$shared_tags = count( array_intersect( $candidate_tags, array_keys( $tag_lookup ) ) );
-			$shared_categories = count( array_intersect( $candidate_categories, array_keys( $category_lookup ) ) );
+			$shared_tags = count( array_intersect( $candidate_tags, $tag_ids ) );
+			$shared_categories = count( array_intersect( $candidate_categories, $category_ids ) );
 			$depth = 0;
 			foreach ( $candidate_categories as $candidate_category ) {
 				if ( isset( $category_lookup[ $candidate_category ] ) ) {
-					$depth = max( $depth, count( get_ancestors( $candidate_category, 'category', 'taxonomy' ) ) );
+					if ( ! isset( $category_depths[ $candidate_category ] ) ) {
+						$category_depths[ $candidate_category ] = count( get_ancestors( $candidate_category, 'category', 'taxonomy' ) );
+					}
+					$depth = max( $depth, $category_depths[ $candidate_category ] );
 				}
 			}
 			$ranked[] = array( 'post' => $candidate, 'score' => ( $shared_tags * 100 ) + ( $shared_categories * 35 ) + ( $depth * 5 ) + ( has_post_thumbnail( $candidate->ID ) ? 10 : 0 ) );

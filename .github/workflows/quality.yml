@@ -183,6 +183,7 @@ jobs:
           node tests/experience-mode.mjs
           node tests/experience-browser.mjs
           node tests/sticky-header-browser.mjs
+          node tests/ticker-pause-browser.mjs
 
       - name: Upload browser diagnostics on failure
         if: failure()
