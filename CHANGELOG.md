@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.1 - 2026-12-29
+
+- Avoid WordPress's global `more` and `page` variables when rendering the homepage feed.
+- Render template parts before `wp_head()` so navigation script modules register their import map in time.
+
 ## 3.8.0 - 2026-12-29
 
 - Publish the responsive editorial homepage: lead mosaic, buying guides, phones, reviews, technology and topic sections.

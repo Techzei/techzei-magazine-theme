@@ -136,6 +136,28 @@ try {
 		$_GET['tz_home_page'] = $invalid;
 		$assert( 1 === techzei_tt5_home_v2_page(), 'Invalid page must fall back to 1.' );
 	}
+	// Exercise the actual template with WordPress's global $more changed by a
+	// head hook, as happens during normal page rendering.
+	$_GET = array();
+	$old_query = $GLOBALS['wp_query'] ?? null;
+	$front_query = new WP_Query();
+	$front_query->is_home = true;
+	$GLOBALS['wp_query'] = $front_query;
+	$front_option = static function () { return 'posts'; };
+	$head_mutation = static function () { $GLOBALS['more'] = 1; };
+	add_filter( 'pre_option_show_on_front', $front_option );
+	add_action( 'wp_head', $head_mutation, 0 );
+	ob_start();
+	try {
+		require get_theme_file_path( 'templates/home-redesign-preview.php' );
+		$rendered = ob_get_contents();
+	} finally {
+		ob_end_clean();
+		remove_filter( 'pre_option_show_on_front', $front_option );
+		remove_action( 'wp_head', $head_mutation, 0 );
+		$GLOBALS['wp_query'] = $old_query;
+	}
+	$assert( false !== strpos( $rendered, 'tz-v2-grid--more' ) && false !== strpos( $rendered, 'Next stories' ), 'Rendered homepage must retain its feed and pagination after wp_head.' );
 	echo "Homepage v2 WordPress query integration checks passed.\n";
 } finally {
 	if ( $scope ) { remove_action( 'pre_get_posts', $scope, 99 ); }
