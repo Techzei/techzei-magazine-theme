@@ -145,6 +145,7 @@ jobs:
           php tests/code-blocks-static.php
           php tests/code-blocks-enlighter-active.php
           php tests/archive-refresh.php
+          php tests/home-freshness.php
           php tests/article-components-static.php
           php tests/experience-controls.php
           php tests/adsense.php

@@ -8,6 +8,11 @@ function techzei_tt5_article_components_enabled( $id ) {
 		(bool) apply_filters( 'techzei_tt5_article_components_enabled', '1' === get_post_meta( $id, '_techzei_article_components', true ), $id );
 }
 
+/** Metadata-backed components also work on articles without the enhancement opt-in. */
+function techzei_tt5_article_is_current( $id ) {
+	return $id && is_singular( 'post' ) && (int) get_queried_object_id() === (int) $id && ! post_password_required( $id );
+}
+
 /** Insert inside the final wrapper without rewriting the block's HTML. */
 function techzei_tt5_article_components_append( $html, $addition, $closing = '</div>' ) {
 	$pos = strrpos( $html, $closing );
@@ -16,17 +21,29 @@ function techzei_tt5_article_components_append( $html, $addition, $closing = '</
 
 /** Separate category pills with layout, not WordPress's default comma. */
 function techzei_tt5_article_category_separator( $block ) {
-	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
-	if ( is_singular( 'post' ) && 'core/post-terms' === ( $block['blockName'] ?? '' ) && 'category' === ( $block['attrs']['term'] ?? '' ) && in_array( 'tz-article-category', $classes, true ) ) {
+	// Category labels in cards (including 404 recommendations) use layout
+	// spacing too. Leave tag separators and admin rendering untouched.
+	if ( ! is_admin() && 'core/post-terms' === ( $block['blockName'] ?? '' ) && 'category' === ( $block['attrs']['term'] ?? '' ) ) {
 		$block['attrs']['separator'] = ' ';
 	}
 	return $block;
 }
 add_filter( 'render_block_data', 'techzei_tt5_article_category_separator' );
 
+/** A save is shown as an update only when it is over seven days later. */
+function techzei_tt5_article_updated_date( $id ) {
+	$published = (int) get_post_time( 'U', true, $id );
+	$modified = (int) get_post_modified_time( 'U', true, $id );
+	if ( ! $published || $modified - $published <= 7 * DAY_IN_SECONDS ) { return ''; }
+	return '<span class="tz-article-updated">' . esc_html__( 'Updated', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( get_post_modified_time( DATE_W3C, true, $id ) ) . '">' . esc_html( get_post_modified_time( get_option( 'date_format' ), false, $id ) ) . '</time></span>';
+}
+
 function techzei_tt5_article_components_group( $html, $block ) {
 	$id = get_queried_object_id();
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && false === strpos( $html, 'tz-article-updated' ) ) {
+		$html = techzei_tt5_article_components_append( $html, techzei_tt5_article_updated_date( $id ) );
+	}
 	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && function_exists( 'techzei_tt5_author_profile' ) && false === strpos( $html, 'tz-article-author-role' ) ) {
 		$author = (int) get_post_field( 'post_author', $id );
 		$profile = $author ? techzei_tt5_author_profile( $author ) : array();
@@ -59,11 +76,13 @@ add_filter( 'do_shortcode_tag', 'techzei_tt5_article_components_toc', 20, 3 );
 function techzei_tt5_article_components_author_links( $html, $block ) {
 	$id = get_queried_object_id();
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
-	if ( ! techzei_tt5_article_components_enabled( $id ) || ! in_array( 'tz-author-profile', $classes, true ) || ! function_exists( 'techzei_tt5_author_links' ) || false !== strpos( $html, 'tz-author-links' ) ) { return $html; }
+	if ( ! techzei_tt5_article_is_current( $id ) || ! in_array( 'tz-author-profile', $classes, true ) || ! function_exists( 'techzei_tt5_author_links' ) || ! function_exists( 'techzei_tt5_author_profile' ) || false !== strpos( $html, 'tz-author-links' ) ) { return $html; }
 	$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
 	if ( ! $author ) { return $html; }
 	$bio = get_the_author_meta( 'description', $author->ID );
-	return techzei_tt5_article_components_append( $html, techzei_tt5_author_links( $author, $bio ) );
+	$role = techzei_tt5_author_profile( $author->ID )['role'] ?? '';
+	$role_html = $role ? '<p class="tz-article-author-role">' . esc_html( $role ) . '</p>' : '';
+	return techzei_tt5_article_components_append( $html, $role_html . techzei_tt5_author_links( $author, $bio ) );
 }
 add_filter( 'render_block_core/group', 'techzei_tt5_article_components_author_links', 21, 2 );
 
@@ -85,7 +104,7 @@ function techzei_tt5_article_components_sources( $id ) {
 /** Only show an actual attachment caption or explicitly supplied credit. */
 function techzei_tt5_article_components_image( $html, $block, $instance = null ) {
 	$id = $instance->context['postId'] ?? get_queried_object_id();
-	if ( ! techzei_tt5_article_components_enabled( $id ) || ! $html ) { return $html; }
+	if ( ! techzei_tt5_article_is_current( $id ) || ! $html ) { return $html; }
 	$attachment = get_post_thumbnail_id( $id );
 	if ( ! $attachment ) { return $html; }
 	$credit = get_post_meta( $attachment, '_techzei_image_credit', true );
@@ -124,13 +143,13 @@ function techzei_tt5_article_components_more_ids( $id ) {
 		$ids[] = $pick;
 		if ( count( $ids ) === 5 ) { break; }
 	}
-	return count( $ids ) >= 4 ? $ids : array();
+	return 5 === count( $ids ) ? $ids : array();
 }
 
 function techzei_tt5_article_components_content( $html ) {
 	$id = get_queried_object_id();
-	if ( ! techzei_tt5_article_components_enabled( $id ) || (int) get_the_ID() !== (int) $id || post_password_required( $id ) ) { return $html; }
-	if ( false === strpos( $html, 'class="tz-article-sources"' ) ) { $html .= techzei_tt5_article_components_sources( $id ); }
+	if ( ! techzei_tt5_article_is_current( $id ) || (int) get_the_ID() !== (int) $id ) { return $html; }
+	if ( techzei_tt5_article_components_enabled( $id ) && false === strpos( $html, 'class="tz-article-sources"' ) ) { $html .= techzei_tt5_article_components_sources( $id ); }
 	if ( false !== strpos( $html, 'class="tz-article-more-read"' ) ) { return $html; }
 	// Insert only at a paragraph boundary; short or non-prose posts remain unchanged.
 	if ( ! preg_match_all( '~</p>\s*(?=<p\b)~i', $html, $matches, PREG_OFFSET_CAPTURE ) || count( $matches[0] ) < 2 ) { return $html; }

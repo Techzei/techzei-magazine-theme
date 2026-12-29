@@ -64,7 +64,7 @@ function techzei_tt5_home_v2_admin_bar( $bar ) {
 add_action( 'admin_bar_menu', 'techzei_tt5_home_v2_admin_bar', 90 );
 
 /** Fetch a bounded, deterministic set, excluding all previously allocated cards. */
-function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred = array(), $image_only = false, $required_slug = '' ) {
+function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred = array(), $image_only = false, $required_slug = '', $fresh = false ) {
 	$args = array( 'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => $limit, 'fields' => 'ids', 'post__not_in' => $exclude, 'ignore_sticky_posts' => true, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'no_found_rows' => true );
 	if ( $slugs ) {
 		$args['tax_query'] = array( array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => $slugs, 'include_children' => false ) );
@@ -83,7 +83,13 @@ function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred
 		}
 		$args['orderby'] = 'post__in';
 	}
-	return array_map( 'absint', get_posts( $args ) );
+	if ( ! $fresh || ! function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
+		return array_map( 'absint', get_posts( $args ) );
+	}
+	// The freshness helper adds its scoped SQL predicate before LIMIT.
+	$args['techzei_home_fresh'] = true;
+	$args['suppress_filters'] = false;
+	return array_values( array_filter( array_map( 'absint', get_posts( $args ) ), 'techzei_tt5_home_v2_is_fresh' ) );
 }
 
 /** Homepage lead flag in the post editor. If several are set, newest wins. */
@@ -140,8 +146,8 @@ function techzei_tt5_home_v2_sections() {
 	$used = $lead;
 	$review_ids = techzei_tt5_home_v2_latest_reviews( $used );
 	$used = array_merge( $used, $review_ids );
-	$take = static function ( $limit, $slugs = array(), $preferred = array(), $image = false, $required_slug = '' ) use ( &$used ) {
-		$ids = techzei_tt5_home_v2_ids( $limit, $used, $slugs, $preferred, $image, $required_slug );
+	$take = static function ( $limit, $slugs = array(), $preferred = array(), $image = false, $required_slug = '', $fresh = false ) use ( &$used ) {
+		$ids = techzei_tt5_home_v2_ids( $limit, $used, $slugs, $preferred, $image, $required_slug, $fresh );
 		$used = array_values( array_unique( array_merge( $used, $ids ) ) );
 		return $ids;
 	};
@@ -160,10 +166,10 @@ function techzei_tt5_home_v2_sections() {
 		$read = $take( $read_limit );
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
 	}
-	$guides = $take( 3, array( 'buying-guides' ) );
-	$phones = $take( 6, array( 'phones' ), array(), false, 'india' );
-	$reviews = $take( 5, array( 'review', 'reviews', 'buying-guides' ) );
-	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ) );
+	$guides = $take( 3, array( 'buying-guides' ), array(), false, '', true );
+	$phones = $take( 6, array( 'phones' ), array(), false, 'india', true );
+	$reviews = $take( 5, array( 'review', 'reviews' ), array(), false, '', true );
+	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ), array(), false, '', true );
 	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );
 	return $sections;
 }
@@ -183,6 +189,11 @@ function techzei_tt5_home_v2_latest_reviews( $exclude ) {
 		'date_query' => array( array( 'after' => gmdate( 'Y-m-d', time() - $max_days * DAY_IN_SECONDS ), 'inclusive' => true ) ),
 		'tax_query' => array( array( 'taxonomy' => 'category', 'field' => $category ? 'term_id' : 'slug', 'terms' => $category ? array( $category ) : array( 'review', 'reviews' ), 'include_children' => false ) ),
 	);
+	if ( function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
+		$args['techzei_home_fresh'] = true;
+		$args['suppress_filters'] = false;
+		return array_values( array_filter( array_map( 'absint', get_posts( $args ) ), 'techzei_tt5_home_v2_is_fresh' ) );
+	}
 	return array_map( 'absint', get_posts( $args ) );
 }
 
@@ -194,7 +205,8 @@ function techzei_tt5_home_v2_sidebar_review_card( $id ) {
 	};
 	add_filter( 'post_thumbnail_html', $guard, 10, 4 );
 	try {
-		return techzei_tt5_render_editorial_card( array( 'postId' => $id, 'variant' => 'mini', 'score' => apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ), (object) array( 'context' => array() ) );
+		$html = techzei_tt5_render_editorial_card( array( 'postId' => $id, 'variant' => 'mini', 'score' => apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ), (object) array( 'context' => array() ) );
+		return techzei_tt5_home_v2_card_checked_label( $html, $id );
 	} finally {
 		remove_filter( 'post_thumbnail_html', $guard, 10 );
 	}
@@ -266,7 +278,20 @@ function techzei_tt5_home_v2_card( $id, $variant ) {
 		$attributes['score'] = apply_filters( 'techzei_tt5_home_v2_review_score', null, $id );
 		$attributes['readingTime'] = true;
 	}
-	return techzei_tt5_render_editorial_card( $attributes, (object) array( 'context' => array() ) );
+	$html = techzei_tt5_render_editorial_card( $attributes, (object) array( 'context' => array() ) );
+	return techzei_tt5_home_v2_card_checked_label( $html, $id );
+}
+
+/** Add an explicit check label only when the freshness helper supplies one. */
+function techzei_tt5_home_v2_card_checked_label( $html, $id ) {
+	if ( function_exists( 'techzei_tt5_home_v2_checked_label' ) ) {
+		$label = techzei_tt5_home_v2_checked_label( $id );
+		if ( $label && false !== strpos( $html, '</h3>' ) ) {
+			$pos = strpos( $html, '</h3>' ) + strlen( '</h3>' );
+			$html = substr_replace( $html, '<p class="tz-v2-checked">' . esc_html( $label ) . '</p>', $pos, 0 );
+		}
+	}
+	return $html;
 }
 
 function techzei_tt5_home_v2_topic( $slug ) {
@@ -275,6 +300,13 @@ function techzei_tt5_home_v2_topic( $slug ) {
 	if ( ! $term ) { return ''; }
 	$url = get_term_link( $term );
 	if ( is_wp_error( $url ) ) { return ''; }
+	// Count the same public, unlocked posts that the homepage can surface.
+	$count_query = new WP_Query( array(
+		'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
+		'posts_per_page' => 1, 'fields' => 'ids', 'ignore_sticky_posts' => true,
+		'tax_query' => array( array( 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => array( $term->term_id ), 'include_children' => false ) ),
+	) );
+	$count = (int) $count_query->found_posts;
 	$descriptions = array(
 		'phones' => __( 'Smartphones, launches and buying advice.', 'techzei-magazine-theme' ),
 		'apple' => __( 'iPhone, Mac and the Apple ecosystem.', 'techzei-magazine-theme' ),
@@ -284,7 +316,7 @@ function techzei_tt5_home_v2_topic( $slug ) {
 	);
 	return sprintf( '<article class="tz-ds-card tz-ds-card--topic tz-category--%1$s"><a href="%2$s"><span class="tz-ds-title">%3$s</span><span class="tz-ds-description">%4$s</span><span class="tz-ds-meta">%5$s</span></a></article>',
 		esc_attr( $slug ), esc_url( $url ), esc_html( $term->name ), esc_html( $descriptions[ $slug ] ?? '' ),
-		esc_html( sprintf( _n( '%s article', '%s articles', $term->count, 'techzei-magazine-theme' ), number_format_i18n( $term->count ) ) ) );
+		esc_html( sprintf( _n( '%s article', '%s articles', $count, 'techzei-magazine-theme' ), number_format_i18n( $count ) ) ) );
 }
 
 /** Render the remaining chronological feed without repeating any feature cards. */

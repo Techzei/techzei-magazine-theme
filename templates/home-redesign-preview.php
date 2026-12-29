@@ -33,7 +33,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		<?php
 		$groups = array(
 			'phones'  => array( __( 'Phones in India', 'techzei-magazine-theme' ), array( 'phones' ), 'horizontal' ),
-			'reviews' => array( __( 'Reviews & Buying Guides', 'techzei-magazine-theme' ), array( 'review', 'reviews', 'buying-guides' ), 'portrait' ),
+			'reviews' => array( __( 'Reviews', 'techzei-magazine-theme' ), array( 'review', 'reviews' ), 'portrait' ),
 			'tech'    => array( __( 'AI, Computing & How-To', 'techzei-magazine-theme' ), array( 'ai', 'computing', 'how-to' ), 'vertical' ),
 		);
 		foreach ( $groups as $key => $group ) :
@@ -49,18 +49,63 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		</section>
 		<?php endif; ?>
 		<?php if ( $tz_home_v2_feed->posts || $tz_home_v2_page > 1 ) : ?>
-		<section class="tz-v2-section"><div class="tz-v2-section-head"><h2><?php esc_html_e( 'More stories', 'techzei-magazine-theme' ); ?></h2></div>
+		<section class="tz-v2-section" data-tz-more><div class="tz-v2-section-head"><h2><?php esc_html_e( 'More stories', 'techzei-magazine-theme' ); ?></h2></div>
 			<?php if ( ! $tz_home_v2_feed->posts ) : ?><p><?php esc_html_e( 'No more stories on this page.', 'techzei-magazine-theme' ); ?></p><?php endif; ?>
 			<div class="tz-v2-grid tz-v2-grid--more"><?php foreach ( $tz_home_v2_feed->posts as $index => $id ) { echo techzei_tt5_home_v2_card( $id, 'horizontal' ); if ( in_array( $index, array( 5, 11 ), true ) ) { echo techzei_tt5_ad_slot( 'home_feed' ); } } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<nav class="tz-v2-pagination" aria-label="<?php esc_attr_e( 'More stories pages', 'techzei-magazine-theme' ); ?>">
 				<?php if ( $tz_home_v2_page > 1 ) : ?><a href="<?php echo esc_url( techzei_tt5_home_v2_page_url( $tz_home_v2_page - 1 ) ); ?>"><?php esc_html_e( 'Previous', 'techzei-magazine-theme' ); ?></a><?php endif; ?>
-				<?php if ( $tz_home_v2_page < $tz_home_v2_feed->max_num_pages ) : ?><a href="<?php echo esc_url( techzei_tt5_home_v2_page_url( $tz_home_v2_page + 1 ) ); ?>"><?php esc_html_e( 'Next stories', 'techzei-magazine-theme' ); ?></a><?php endif; ?>
+				<?php if ( $tz_home_v2_page < $tz_home_v2_feed->max_num_pages ) : ?><a data-tz-more-next href="<?php echo esc_url( techzei_tt5_home_v2_page_url( $tz_home_v2_page + 1 ) ); ?>"><?php esc_html_e( 'Load more stories', 'techzei-magazine-theme' ); ?></a><?php endif; ?>
 			</nav>
+			<p class="tz-visually-hidden" data-tz-more-status role="status" aria-live="polite"></p>
 		</section>
 		<?php endif; ?>
 		<?php if ( 1 === $tz_home_v2_page ) { techzei_tt5_home_v2_sidebar( $tz_home_v2_sections ); } ?>
 	</main>
 	<?php echo $tz_home_v2_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered theme blocks. ?>
 </div>
+<script>
+// Enhance the real next-page link. Direct requests and no-JS navigation use
+// exactly the same server-rendered pagination and allocation rules.
+(() => {
+	const section = document.querySelector('[data-tz-more]');
+	if (!section || !window.fetch || !window.DOMParser) return;
+	const grid = section.querySelector('.tz-v2-grid--more');
+	const status = section.querySelector('[data-tz-more-status]');
+	let loading = false, failed = false;
+	section.addEventListener('click', async event => {
+		const link = event.target.closest('[data-tz-more-next]');
+		if (!link || !grid || !status || failed || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (new URL(link.href).origin !== location.origin) return;
+		event.preventDefault();
+		if (loading) return;
+		loading = true;
+		link.setAttribute('aria-disabled', 'true');
+		status.textContent = <?php echo wp_json_encode( __( 'Loading stories…', 'techzei-magazine-theme' ) ); ?>;
+		try {
+			const response = await fetch(link.href, { credentials: 'same-origin' });
+			if (!response.ok) throw new Error('Page unavailable');
+			const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+			const cards = [...doc.querySelectorAll('[data-tz-more] .tz-v2-grid--more > .tz-ds-card')];
+			if (!cards.length) throw new Error('No stories found');
+			const next = doc.querySelector('[data-tz-more-next]');
+			const fragment = document.createDocumentFragment();
+			cards.forEach(card => fragment.append(document.importNode(card, true)));
+			const firstLink = fragment.querySelector('h3 a');
+			grid.append(fragment);
+			if (next) link.href = new URL(next.getAttribute('href'), response.url).href;
+			else link.remove();
+			status.textContent = <?php echo wp_json_encode( __( 'More stories loaded.', 'techzei-magazine-theme' ) ); ?>;
+			if (firstLink) firstLink.focus();
+		} catch (error) {
+			// Let the next activation follow the original, crawlable URL.
+			failed = true;
+			status.textContent = <?php echo wp_json_encode( __( 'Could not load stories. Follow the link to open the next page.', 'techzei-magazine-theme' ) ); ?>;
+		} finally {
+			loading = false;
+			link.removeAttribute('aria-disabled');
+		}
+	});
+})();
+</script>
 <?php wp_footer(); ?>
 </body></html>

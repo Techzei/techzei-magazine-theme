@@ -21,6 +21,7 @@ require get_theme_file_path( 'inc/seo.php' );
 require get_theme_file_path( 'inc/design-system.php' );
 require get_theme_file_path( 'inc/editorial-card.php' );
 require get_theme_file_path( 'inc/home-redesign.php' );
+require get_theme_file_path( 'inc/home-freshness.php' );
 require get_theme_file_path( 'inc/archive.php' );
 require get_theme_file_path( 'inc/experience-controls.php' );
 require get_theme_file_path( 'inc/adsense.php' );

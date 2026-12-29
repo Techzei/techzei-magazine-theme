@@ -31,6 +31,9 @@
 .tz-article-copy-status { display: block; font: .75rem/1.4 system-ui, sans-serif; }
 .tz-article-image-credit { color: var(--tz-muted); }
 .tz-article-author-role { color: var(--tz-muted); font: 600 .875rem/1.4 system-ui, sans-serif; }
+.tz-article-updated { color: var(--tz-muted); }
+.tz-article-layout .tz-author-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block-start: .75rem; font: 600 .875rem/1.4 system-ui, sans-serif; }
+.tz-article-layout .tz-author-links a { padding-block: .25rem; }
 .tz-buying-guide-comparison { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }
 .tz-buying-guide-comparison:focus-visible { outline: 2px solid var(--tz-focus); outline-offset: 3px; }
 .tz-buying-guide-comparison table { width: 100%; border-collapse: collapse; }

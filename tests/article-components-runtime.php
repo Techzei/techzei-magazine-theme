@@ -1,15 +1,20 @@
 <?php
 /** Isolated article module contracts; no WordPress database or network required. */
 define( 'ABSPATH', __DIR__ );
-$GLOBALS['fixture_meta'] = array( 10 => array( '_techzei_article_components' => '1', '_techzei_more_read_ids' => array( 10, 11, 12, 12, 13, 14, 15, 16, 17 ) ), 100 => array( '_techzei_image_credit' => 'Photographer supplied' ) );
+define( 'DAY_IN_SECONDS', 86400 );
+$GLOBALS['fixture_meta'] = array( 10 => array( '_techzei_article_components' => '1', '_techzei_more_read_ids' => array( 10, 11, 12, 12, 13, 14, 15, 16, 17, 18 ) ), 100 => array( '_techzei_image_credit' => 'Photographer supplied' ) );
 function add_filter( ...$args ) {}
 function add_action( ...$args ) {}
 function add_shortcode( $name, $callback ) { $GLOBALS['shortcodes'][ $name ] = $callback; }
 function get_post_field( $field, $id ) { return 42; }
 function techzei_tt5_author_profile( $id ) { return array( 'role' => $GLOBALS['author_role'] ?? '' ); }
+function get_userdata( $id ) { return (object) array( 'ID' => $id ); }
+function get_the_author_meta( $field, $id ) { return 'Public bio'; }
+function techzei_tt5_author_links( $author, $bio ) { return '<nav class="tz-author-links"><a href="https://example.test/author">Follow on X</a></nav>'; }
 function post_password_required( $id ) { return ! empty( $GLOBALS['protected'] ); }
 function __( $s, $domain ) { return $s; }
 function is_singular( $type ) { return true; }
+function is_admin() { return false; }
 function get_queried_object_id() { return 10; }
 function get_the_ID() { return 10; }
 function in_the_loop() { return true; }
@@ -43,12 +48,24 @@ $GLOBALS['author_role'] = 'Editor <Lead>';
 $role_html = techzei_tt5_article_components_group( '<div>date</div>', $meta );
 $assert( false !== strpos( $role_html, 'Editor &lt;Lead&gt;' ), 'Configured role must be escaped.' );
 $assert( 1 === substr_count( techzei_tt5_article_components_group( $role_html, $meta ), 'tz-article-author-role' ), 'Role must not repeat.' );
+$author_box = array( 'attrs' => array( 'className' => 'tz-author-profile' ) );
+$author_html = techzei_tt5_article_components_author_links( '<div>Author</div>', $author_box );
+$assert( false !== strpos( $author_html, 'Editor &lt;Lead&gt;' ) && false !== strpos( $author_html, 'Follow on X' ), 'Author role and public follow link missing.' );
+$assert( $author_html === techzei_tt5_article_components_author_links( $author_html, $author_box ), 'Author links duplicated.' );
 $GLOBALS['author_role'] = '';
 $assert( '<div>date</div>' === techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Unchanged dates must not show updated.' );
 $GLOBALS['modified'] = 101;
 $assert( '<div>date</div>' === techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Routine saves must not imply editorial updates.' );
+$GLOBALS['modified'] = 100 + 7 * DAY_IN_SECONDS;
+$assert( '' === techzei_tt5_article_updated_date( 10 ), 'Exactly seven days must not show updated.' );
+$GLOBALS['modified']++;
+$updated = techzei_tt5_article_components_group( '<div>date</div>', $meta );
+$assert( false !== strpos( $updated, 'tz-article-updated' ) && false !== strpos( $updated, '<time datetime=' ), 'Later update missing.' );
+$assert( 1 === substr_count( techzei_tt5_article_components_group( $updated, $meta ), 'tz-article-updated' ), 'Update duplicated.' );
 $terms = array( 'blockName' => 'core/post-terms', 'attrs' => array( 'term' => 'category', 'className' => 'tz-article-category' ) );
 $assert( ' ' === techzei_tt5_article_category_separator( $terms )['attrs']['separator'], 'Category pills must not use commas.' );
+$terms['attrs']['className'] = 'tz-section-kicker';
+$assert( ' ' === techzei_tt5_article_category_separator( $terms )['attrs']['separator'], 'Card and 404 categories must not use commas.' );
 $terms['attrs']['term'] = 'post_tag';
 $assert( $terms === techzei_tt5_article_category_separator( $terms ), 'Other terms must remain unchanged.' );
 $share = techzei_tt5_article_components_group( '<div><nav class="tz-share-links"></nav></div>', array( 'attrs' => array( 'className' => 'tz-article-share-top' ) ) );
@@ -64,7 +81,10 @@ unset( $GLOBALS['fixture_meta'][100] );
 $assert( $image === techzei_tt5_article_components_image( $image, array() ), 'No credit should be invented.' );
 $GLOBALS['caption'] = 'Actual caption';
 $assert( false !== strpos( techzei_tt5_article_components_image( $image, array() ), 'Actual caption' ), 'Caption missing.' );
-$assert( array( 12, 13, 14, 15 ) === techzei_tt5_article_components_more_ids( 10 ), 'Related, duplicate or private picks leaked.' );
+$assert( array( 12, 13, 14, 15, 18 ) === techzei_tt5_article_components_more_ids( 10 ), 'Related, duplicate or private picks leaked.' );
+$GLOBALS['fixture_meta'][10]['_techzei_more_read_ids'] = array( 12, 13, 14, 15 );
+$assert( array() === techzei_tt5_article_components_more_ids( 10 ), 'Incomplete five-item list must be omitted.' );
+$GLOBALS['fixture_meta'][10]['_techzei_more_read_ids'][] = 18;
 $content = '<p>One</p><p>Two</p><p>Three</p>';
 $assert( 1 === substr_count( techzei_tt5_article_components_content( $content ), 'class="tz-article-more-read"' ), 'More Read must be inserted once.' );
 $assert( array( 11 ) === techzei_tt5_article_components_exclude_related( array( 11, 12 ), 10 ), 'Related stories must not repeat More Read.' );

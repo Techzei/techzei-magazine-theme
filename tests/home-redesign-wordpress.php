@@ -71,6 +71,11 @@ try {
 	$popular_a = $make_post( 1 );
 	$popular_b = $make_post( 2 );
 	$stale_review = $make_post( -200000, array( $categories['reviews'] ) );
+	$stale_guide = $make_post( -200001, array( $categories['buying-guides'] ) );
+	$checked_guide = $make_post( -200002, array( $categories['buying-guides'] ) );
+	if ( function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
+		update_post_meta( $checked_guide, '_techzei_editorial_checked_date', current_datetime()->format( 'Y-m-d' ) );
+	}
 	$review_fixtures = array();
 	for ( $i = 3; $i < 65; ++$i ) {
 		$ids = array();
@@ -101,6 +106,14 @@ try {
 		$query->set( 'post__in', $allowed ? $allowed : array( 0 ) );
 	};
 	add_action( 'pre_get_posts', $scope, 99 );
+	if ( function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
+		$eligible = techzei_tt5_home_v2_ids( 1, array(), array( 'buying-guides' ), array( $stale_guide, $checked_guide ), false, '', true );
+		$assert( array( $checked_guide ) === $eligible, 'Fresh filtering must skip unchecked candidates before allocation.' );
+		$assert( '' !== techzei_tt5_home_v2_checked_label( $checked_guide ), 'An older checked story needs an Updated label.' );
+		$assert( '' === techzei_tt5_home_v2_checked_label( $stale_guide ), 'Unchecked stories must not receive a label.' );
+		$assert( false !== strpos( techzei_tt5_home_v2_card( $checked_guide, 'text' ), 'tz-v2-checked' ), 'Checked label must appear in card copy.' );
+		$assert( false === strpos( techzei_tt5_home_v2_card( $lead, 'text' ), 'tz-v2-checked' ), 'Fresh stories must not receive an Updated label.' );
+	}
 	// Editorial selections use the same published, unlocked, image-backed rules.
 	update_post_meta( $old_sticky, '_techzei_home_lead', '1' );
 	update_post_meta( $draft, '_techzei_home_lead', '1' );
@@ -188,13 +201,15 @@ try {
 		remove_action( 'wp_head', $head_mutation, 0 );
 		$GLOBALS['wp_query'] = $old_query;
 	}
-	$assert( false !== strpos( $rendered, 'tz-v2-grid--more' ) && false !== strpos( $rendered, 'Next stories' ), 'Rendered homepage must retain its feed and pagination after wp_head.' );
+	$assert( false !== strpos( $rendered, 'tz-v2-grid--more' ) && false !== strpos( $rendered, 'Load more stories' ), 'Rendered homepage must retain its feed and pagination after wp_head.' );
 	$dom = new DOMDocument();
 	$previous_errors = libxml_use_internal_errors( true );
 	$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $rendered );
 	libxml_clear_errors();
 	libxml_use_internal_errors( $previous_errors );
 	$xpath = new DOMXPath( $dom );
+	$next_links = $xpath->query( '//*[@data-tz-more-next]' );
+	$assert( 1 === $next_links->length && false !== strpos( $next_links->item( 0 )->getAttribute( 'href' ), 'tz_home_page=2' ), 'Load more must expose a crawlable page URL.' );
 	$class = static function ( $name ) { return 'contains(concat(" ", normalize-space(@class), " "), " ' . $name . ' ")'; };
 	foreach ( array( 'tz-v2-mosaic', 'tz-v2-lead', 'tz-v2-mini-rail', 'tz-v2-most-read', 'tz-v2-guides', 'tz-v2-grid--phones', 'tz-v2-grid--reviews', 'tz-v2-grid--tech', 'tz-v2-grid--topics' ) as $region ) {
 		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );

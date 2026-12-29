@@ -43,6 +43,8 @@
 	background: var(--tz-ds-card);
 }
 .tz-home-v2 .tz-v2-most-read { grid-area: read; }
+.tz-home-v2 .tz-v2-checked { margin: 0; font: 600 .875rem/1.4 var(--tz-ds-sans); }
+.tz-home-v2 .tz-ds-card--portrait .tz-v2-checked { color: #fff; }
 .tz-home-v2 .tz-v2-most-read h2, .tz-home-v2 .tz-v2-sidebar-module h2 {
 	margin: 0 0 .75rem;
 	font: 700 1.25rem/1.2 var(--tz-ds-sans);
@@ -104,7 +106,11 @@
 	color: var(--tz-ds-link);
 	font: 700 1rem/1.4 var(--tz-ds-sans);
 	text-underline-offset: .2em;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
 }
+.tz-home-v2 .tz-v2-pagination [aria-disabled="true"] { opacity: .65; cursor: progress; }
 .tz-home-v2 .tz-v2-grid--phones, .tz-home-v2 .tz-v2-grid--more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tz-home-v2 .tz-v2-grid--reviews, .tz-home-v2 .tz-v2-grid--topics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tz-home-v2 .tz-v2-grid--tech { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -118,6 +124,17 @@
 .tz-home-v2 .tz-v2-sidebar-list li { padding: .6rem 0; border-top: 1px solid var(--tz-ds-border); }
 .tz-home-v2 .tz-v2-review-list .tz-ds-card { box-shadow: none; border: 0; }
 .tz-home-v2 .tz-v2-review-list .tz-ds-title { font-size: .95rem; }
+
+/* Stay below the header and inside the mosaic; never cover later sections. */
+@media (min-width: 1024px) {
+	.tz-home-v2 .tz-v2-most-read {
+		position: sticky;
+		top: calc(var(--tz-sticky-clearance, 0px) + 1rem);
+		align-self: start;
+		max-height: calc(100vh - var(--tz-sticky-clearance, 0px) - 2rem);
+		overflow-y: auto;
+	}
+}
 
 @media (max-width: 1023px) {
 	.tz-home-v2 .tz-v2-mosaic {
