@@ -156,6 +156,12 @@ function techzei_tt5_prime_editorial_posts( $posts ) {
 	}
 }
 
+/** Read candidate term IDs from WordPress's primed relationship cache. */
+function techzei_tt5_cached_post_term_ids( $post_id, $taxonomy ) {
+	$terms = get_the_terms( $post_id, $taxonomy );
+	return ! $terms || is_wp_error( $terms ) ? array() : array_map( 'absint', wp_list_pluck( $terms, 'term_id' ) );
+}
+
 /** Return post objects in a requested order, querying only uncached IDs. */
 function techzei_tt5_editorial_posts_by_ids( $ids ) {
 	$ids = techzei_tt5_normalize_editorial_ids( $ids, 18 );
@@ -829,10 +835,8 @@ function techzei_tt5_related_story_ids( $post_id, $limit ) {
 		$category_lookup = array_fill_keys( $category_ids, true );
 		$ranked = array();
 		foreach ( $candidate_query->posts as $candidate ) {
-			$candidate_tags = wp_get_post_terms( $candidate->ID, 'post_tag', array( 'fields' => 'ids' ) );
-			$candidate_categories = wp_get_post_terms( $candidate->ID, 'category', array( 'fields' => 'ids' ) );
-			$candidate_tags = is_wp_error( $candidate_tags ) ? array() : $candidate_tags;
-			$candidate_categories = is_wp_error( $candidate_categories ) ? array() : $candidate_categories;
+			$candidate_tags = techzei_tt5_cached_post_term_ids( $candidate->ID, 'post_tag' );
+			$candidate_categories = techzei_tt5_cached_post_term_ids( $candidate->ID, 'category' );
 			$shared_tags = count( array_intersect( $candidate_tags, array_keys( $tag_lookup ) ) );
 			$shared_categories = count( array_intersect( $candidate_categories, array_keys( $category_lookup ) ) );
 			$depth = 0;
@@ -1024,10 +1028,8 @@ function techzei_tt5_more_in_topic_ids( $post_id, $topic_ids, $tag_ids, $limit, 
 	$tag_lookup   = array_fill_keys( $tag_ids, true );
 	$ranked       = array();
 	foreach ( $query->posts as $candidate ) {
-		$candidate_tags = wp_get_post_terms( $candidate->ID, 'post_tag', array( 'fields' => 'ids' ) );
-		$candidate_cats = wp_get_post_terms( $candidate->ID, 'category', array( 'fields' => 'ids' ) );
-		$candidate_tags = is_wp_error( $candidate_tags ) ? array() : $candidate_tags;
-		$candidate_cats = is_wp_error( $candidate_cats ) ? array() : $candidate_cats;
+		$candidate_tags = techzei_tt5_cached_post_term_ids( $candidate->ID, 'post_tag' );
+		$candidate_cats = techzei_tt5_cached_post_term_ids( $candidate->ID, 'category' );
 		$exact_topic_score = 0;
 		$near_topic_score = 0;
 		$specificity      = 0;

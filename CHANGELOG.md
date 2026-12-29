@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.5
+
+- Reuse WordPress's primed term relationships when ranking related stories and sidebar topics.
+- Add rendered TOC regression coverage and a local-only taxonomy benchmark.
+
 ## 3.8.1 - 2026-12-29
 
 - Avoid WordPress's global `more` and `page` variables when rendering the homepage feed.
