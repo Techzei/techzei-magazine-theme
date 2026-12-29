@@ -16,10 +16,15 @@ Enable features independently with `techzei_tt5_experience_dark_mode`,
   and `[techzei_newsletter placement="footer"]` in the footer card, retaining
   existing navigation and legal links. Both render nothing without a callable
   returned by `techzei_tt5_newsletter_provider`. The callable receives a valid
-  email and must return `subscribed`, `already_subscribed`, or `error`; exceptions
+  email and must return `pending`, `subscribed`, `already_subscribed`, or `error`; exceptions
   become a generic error. Connect a real provider server-side, including consent,
   double opt-in where required, rate limiting/abuse protection and privacy policy
-  configuration. The theme does not store emails. Exclude signup-result pages from
+  configuration. The theme does not store emails. When configured, it serves a
+  fallback `/newsletter/` page and adds a Quick Links entry. Use
+  `[techzei_newsletter placement="rail"]` for a sidebar form. Forms require
+  consent and use a honeypot and short-lived IP-hash throttle. Successful and
+  duplicate requests show the same message to avoid revealing list membership.
+  Exclude signup-result pages from
   full-page caching and check nonce validity on cached pages. Test real delivery,
   invalid input and duplicate signup in staging before enabling publicly.
 * Place `[techzei_sponsored_slot position="below-hero"]` only below the hero,

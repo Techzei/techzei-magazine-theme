@@ -57,6 +57,11 @@ html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share
 .tz-newsletter-signup button { background: #344d62; color: #fff; border: 1px solid #344d62; }
 .tz-newsletter-privacy, .tz-newsletter-message { font-size: .875rem; }
 .tz-newsletter-message { min-height: 2.9em; margin-block: .5rem 0; }
+.tz-newsletter-signup .tz-newsletter-consent { display: flex; align-items: center; gap: .5rem; }
+.tz-newsletter-signup .tz-newsletter-consent input { flex: none; }
+.tz-newsletter-signup .tz-newsletter-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tz-newsletter-page { padding-block: clamp(2rem, 5vw, 5rem); }
+.tz-quick-links-newsletter { white-space: nowrap; }
 .tz-sponsored-slot { display: grid; grid-template-rows: auto 1fr; gap: .5rem; }
 .tz-sponsored-label { color: var(--tz-ink, #171716); font: 700 .875rem/1.4 system-ui, sans-serif; }
 .tz-sponsored-slot--below-hero .tz-sponsored-space { min-height: clamp(90px, 12vw, 250px); }

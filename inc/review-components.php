@@ -20,6 +20,36 @@ function techzei_tt5_review_component_score_filter( $score, $post_id ) {
 }
 add_filter( 'techzei_tt5_home_v2_review_score', 'techzei_tt5_review_component_score_filter', 100, 2 );
 
+/** An optional editorial score; leaving it blank never invents a rating. */
+function techzei_tt5_review_score_box_register() {
+	add_meta_box( 'techzei-review-score', __( 'Review score', 'techzei-magazine-theme' ), 'techzei_tt5_review_score_box', 'post', 'side' );
+}
+add_action( 'add_meta_boxes_post', 'techzei_tt5_review_score_box_register' );
+
+function techzei_tt5_review_score_box( $post ) {
+	$score = techzei_tt5_review_component_score_value( get_post_meta( $post->ID, '_techzei_review_score', true ) );
+	wp_nonce_field( 'techzei_review_score_' . $post->ID, 'techzei_review_score_nonce' );
+	?>
+	<p><label for="techzei-review-score-value"><?php esc_html_e( 'Editorial score (0–10)', 'techzei-magazine-theme' ); ?></label></p>
+	<input type="number" id="techzei-review-score-value" name="techzei_review_score" min="0" max="10" step="0.1" value="<?php echo esc_attr( null === $score ? '' : $score ); ?>">
+	<p><?php esc_html_e( 'Leave blank for non-reviews or unrated stories. Used on review cards and verdicts.', 'techzei-magazine-theme' ); ?></p>
+	<?php
+}
+
+/** Ignore invalid submissions rather than erasing a previously approved score. */
+function techzei_tt5_review_score_save( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ||
+		! isset( $_POST['techzei_review_score_nonce'], $_POST['techzei_review_score'] ) ||
+		! is_string( $_POST['techzei_review_score_nonce'] ) || ! is_string( $_POST['techzei_review_score'] ) ||
+		! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['techzei_review_score_nonce'] ) ), 'techzei_review_score_' . $post_id ) ) { return; }
+	$raw = trim( wp_unslash( $_POST['techzei_review_score'] ) );
+	if ( '' === $raw ) { delete_post_meta( $post_id, '_techzei_review_score' ); return; }
+	if ( ! preg_match( '/^(?:\d+)(?:\.\d)?$/D', $raw ) ) { return; }
+	$score = techzei_tt5_review_component_score_value( $raw );
+	if ( null !== $score ) { update_post_meta( $post_id, '_techzei_review_score', number_format( $score, 1, '.', '' ) ); }
+}
+add_action( 'save_post_post', 'techzei_tt5_review_score_save' );
+
 /** [techzei_review_verdict verdict="..." for="..." skip="..."] */
 function techzei_tt5_review_verdict_shortcode( $atts ) {
 	$atts = shortcode_atts( array( 'verdict' => '', 'for' => '', 'skip' => '' ), $atts, 'techzei_review_verdict' );

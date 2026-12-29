@@ -6,6 +6,15 @@ $GLOBALS['shortcodes'] = array();
 $GLOBALS['score'] = '8.5';
 function add_filter( $name, $callback, $priority, $args ) { $GLOBALS['filters'][ $name ][] = $callback; }
 function add_shortcode( $name, $callback ) { $GLOBALS['shortcodes'][ $name ] = $callback; }
+function add_action( $name, $callback ) {}
+function wp_is_post_revision( $id ) { return false; }
+function wp_is_post_autosave( $id ) { return false; }
+function current_user_can( $cap, $id ) { return $GLOBALS['can_edit'] ?? true; }
+function wp_unslash( $value ) { return $value; }
+function sanitize_text_field( $value ) { return $value; }
+function wp_verify_nonce( $nonce, $action ) { return 'valid' === $nonce; }
+function update_post_meta( $id, $key, $value ) { $GLOBALS['saved'] = $value; }
+function delete_post_meta( $id, $key ) { $GLOBALS['saved'] = null; }
 function apply_filters( $name, $value, ...$args ) {
 	foreach ( $GLOBALS['filters'][ $name ] ?? array() as $callback ) { $value = $callback( $value, ...$args ); }
 	return $value;
@@ -22,6 +31,25 @@ function esc_url( $text, $protocols ) { return esc_attr( $text ); }
 function number_format_i18n( $number, $decimals ) { return number_format( $number, $decimals ); }
 require dirname( __DIR__ ) . '/inc/review-components.php';
 $assert = static function ( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } };
+$_POST = array( 'techzei_review_score_nonce' => 'valid', 'techzei_review_score' => '8.5' );
+techzei_tt5_review_score_save( 42 );
+$assert( '8.5' === $GLOBALS['saved'], 'Editorial score not saved.' );
+foreach ( array( '11', '-1', '8.55', 'bad' ) as $invalid ) {
+	$_POST['techzei_review_score'] = $invalid;
+	techzei_tt5_review_score_save( 42 );
+	$assert( '8.5' === $GLOBALS['saved'], 'Invalid score overwrote saved score.' );
+}
+$_POST['techzei_review_score'] = '';
+$_POST['techzei_review_score_nonce'] = 'invalid';
+techzei_tt5_review_score_save( 42 );
+$assert( '8.5' === $GLOBALS['saved'], 'Invalid nonce cleared score.' );
+$_POST['techzei_review_score_nonce'] = 'valid';
+$GLOBALS['can_edit'] = false;
+techzei_tt5_review_score_save( 42 );
+$assert( '8.5' === $GLOBALS['saved'], 'Unauthorized edit cleared score.' );
+$GLOBALS['can_edit'] = true;
+techzei_tt5_review_score_save( 42 );
+$assert( null === $GLOBALS['saved'], 'Blank score was not cleared.' );
 $assert( 3 === count( $GLOBALS['shortcodes'] ), 'Shortcodes not registered.' );
 $assert( 8.5 === apply_filters( 'techzei_tt5_home_v2_review_score', null, 42 ), 'Shared score missing.' );
 $assert( 9 === techzei_tt5_review_component_score_filter( 9, 42 ), 'Existing score provider must win.' );

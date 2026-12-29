@@ -5,6 +5,12 @@ define( 'ABSPATH', __DIR__ );
 $GLOBALS['tz_filters'] = array();
 function apply_filters( $name, $default ) { return $GLOBALS['tz_filters'][ $name ] ?? $default; }
 function add_action( $a, $b, $c = 10 ) {}
+function add_filter( $a, $b, $c = 10 ) {}
+function is_404() { return $GLOBALS['is_404'] ?? true; }
+function status_header( $status ) { $GLOBALS['status'] = $status; }
+function remove_action( $hook, $callback ) { $GLOBALS['removed'] = $callback; }
+function get_theme_file_path( $path ) { return $path; }
+function home_url( $path ) { return 'https://example.test' . $path; }
 function add_shortcode( $a, $b ) {}
 function shortcode_atts( $defaults, $atts ) { return array_merge( $defaults, array_intersect_key( (array) $atts, $defaults ) ); }
 function __( $s, $d ) { return $s; }
@@ -31,9 +37,22 @@ $GLOBALS['tz_filters']['techzei_tt5_newsletter_provider'] = static function () {
 tz_test( false !== strpos( techzei_tt5_experience_newsletter( array( 'placement' => 'footer' ) ), 'tz-newsletter-signup--footer' ), 'Footer form missing.' );
 tz_test( false !== strpos( techzei_tt5_experience_newsletter( array() ), 'Your email is sent to our newsletter provider' ), 'Privacy explanation missing when policy URL exists.' );
 tz_test( 'invalid' === techzei_tt5_experience_signup_result( 'bad', static function () { throw new RuntimeException(); } ), 'Invalid email reached provider.' );
-foreach ( array( 'subscribed', 'already_subscribed', 'error' ) as $state ) {
-	tz_test( $state === techzei_tt5_experience_signup_result( 'reader@example.test', static function () use ( $state ) { return $state; } ), 'Provider result mismatch.' );
+foreach ( array( 'pending', 'subscribed', 'already_subscribed', 'error' ) as $state ) {
+	$expected = 'error' === $state ? 'error' : 'pending';
+	tz_test( $expected === techzei_tt5_experience_signup_result( 'reader@example.test', static function () use ( $state ) { return $state; } ), 'Provider result mismatch.' );
 }
+tz_test( false !== strpos( techzei_tt5_experience_newsletter( array() ), 'name="consent"' ), 'Consent control missing.' );
+tz_test( false !== strpos( techzei_tt5_experience_newsletter( array( 'placement' => 'rail' ) ), 'tz-newsletter-signup--rail' ), 'Rail form missing.' );
+$GLOBALS['wp'] = (object) array( 'request' => 'newsletter' );
+$GLOBALS['wp_query'] = (object) array( 'is_404' => true, 'is_page' => false );
+$GLOBALS['is_404'] = false;
+techzei_tt5_newsletter_page_route();
+tz_test( empty( $GLOBALS['techzei_newsletter_page'] ), 'Existing pages must take precedence.' );
+$GLOBALS['is_404'] = true;
+techzei_tt5_newsletter_page_route();
+tz_test( 200 === $GLOBALS['status'] && ! $GLOBALS['wp_query']->is_404 && $GLOBALS['wp_query']->is_page && 'templates/newsletter.php' === techzei_tt5_newsletter_page_template( 'default' ), 'Configured fallback route missing.' );
+unset( $GLOBALS['tz_filters']['techzei_tt5_newsletter_provider'] );
+tz_test( ! techzei_tt5_newsletter_available(), 'Unconfigured newsletter must remain hidden.' );
 tz_test( 'error' === techzei_tt5_experience_signup_result( 'reader@example.test', static function () { throw new RuntimeException( 'secret' ); } ), 'Provider exception must be masked.' );
 $GLOBALS['tz_filters']['techzei_tt5_experience_sponsored'] = true;
 foreach ( array( 'below-hero', 'in-feed' ) as $position ) {
