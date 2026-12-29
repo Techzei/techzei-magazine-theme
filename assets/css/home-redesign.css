@@ -71,9 +71,9 @@
 }
 .tz-home-v2 .tz-v2-most-read li img {
 	display: block;
-	flex: 0 0 2.75rem;
-	width: 2.75rem;
-	height: 2.25rem;
+	flex: 0 0 4rem;
+	width: 4rem;
+	height: 3rem;
 	object-fit: cover;
 	border-radius: .3rem;
 }

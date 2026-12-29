@@ -41,12 +41,8 @@ try {
 	if ( 3 !== substr_count( $html, 'tz-ds-card--horizontal' ) || false === strpos( $html, 'tz-archive-v2-header' ) ) {
 		throw new RuntimeException( 'Archive did not render the expected three cards and header.' );
 	}
-	if ( 1 !== substr_count( $html, 'tz-archive-lead' ) || false === strpos( $html, esc_html( sprintf( __( 'Latest stories in %s.', 'techzei-magazine-theme' ), get_queried_object()->name ) ) ) ) {
-		throw new RuntimeException( 'Lead marker or category description fallback missing.' );
-	}
-	$description = array( 'attrs' => array( 'className' => 'tz-archive-v2-description' ) );
-	if ( '<p>Editorial description</p>' !== techzei_tt5_archive_description( '<p>Editorial description</p>', $description ) || '' !== techzei_tt5_archive_description( '', array( 'attrs' => array() ) ) ) {
-		throw new RuntimeException( 'Description override escaped its intended scope.' );
+	if ( 1 !== substr_count( $html, 'tz-archive-lead' ) || false !== strpos( $html, esc_html( sprintf( __( 'Latest stories in %s.', 'techzei-magazine-theme' ), get_queried_object()->name ) ) ) ) {
+		throw new RuntimeException( 'Lead marker missing or description invented.' );
 	}
 	$tags = new WP_HTML_Tag_Processor( $html );
 	$images = array();

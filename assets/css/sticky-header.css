@@ -126,7 +126,7 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 
 /* #42 supplies dark tokens before paint. Use its scheme, not a second mode. */
 html[data-tz-theme="dark"] .tz-header-bar .wp-block-site-logo img {
-	background: #f7f5f0;
+	background: transparent;
 	border-radius: .25rem;
 }
 

@@ -34,7 +34,9 @@ html[data-tz-theme="dark"] .tz-code :is(pre, code) { background-color: var(--tz-
 html[data-tz-theme="dark"] .tz-article-content :is(.tz-legacy-alert, .tz-legacy-attention) { background: var(--tz-surface); color: var(--tz-ink); }
 html[data-tz-theme="dark"] .tz-article-content :is(.tz-legacy-alert, .tz-legacy-attention) strong { color: var(--tz-link); }
 html[data-tz-theme="dark"] :is(input, select, textarea) { background-color: var(--tz-surface); color: var(--tz-ink); border-color: var(--tz-line); }
-html[data-tz-theme="dark"] .custom-logo { background: #f7f5f0; border-radius: .25rem; }
+html[data-tz-theme="dark"] .custom-logo { background: transparent; }
+html[data-tz-theme="dark"] .tz-article-content :where(p, li, dd, figcaption):not(.has-text-color) { color: var(--tz-ds-reading); }
+html[data-tz-theme="dark"] .tz-back-to-top { color: var(--tz-ink); border-color: var(--tz-line); }
 /* External SVG topic icons render currentColor as black in their own document. */
 html[data-tz-theme="dark"] :is(.tz-topic-nav, .tz-discovery-sidebar) :is(.tz-topic-phone, .tz-topic-laptop, .tz-topic-console, .tz-topic-processor, .tz-topic-camera, .tz-topic-smart-display) > .wp-block-navigation-item__content::before { filter: invert(1); }
 html[data-tz-theme="dark"] :is(table, th, td) { border-color: var(--tz-line); }

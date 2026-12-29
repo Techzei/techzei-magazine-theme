@@ -26,6 +26,7 @@ function esc_attr( $s ) { return esc_html( $s ); }
 function esc_url( $s ) { return esc_attr( $s ); }
 function wp_parse_url( $s ) { return parse_url( $s ); }
 function wp_kses_post( $s ) { return $s; }
+function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function get_post_thumbnail_id( $id ) { return 10 === $id ? 100 : 0; }
 function wp_get_attachment_caption( $id ) { return $GLOBALS['caption']; }
 function get_permalink( $id ) { return "https://example.test/$id"; }
@@ -45,12 +46,20 @@ $assert( 1 === substr_count( techzei_tt5_article_components_group( $role_html, $
 $GLOBALS['author_role'] = '';
 $assert( '<div>date</div>' === techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Unchanged dates must not show updated.' );
 $GLOBALS['modified'] = 101;
-$assert( false !== strpos( techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Last updated' ), 'Changed date missing.' );
+$assert( '<div>date</div>' === techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Routine saves must not imply editorial updates.' );
+$terms = array( 'blockName' => 'core/post-terms', 'attrs' => array( 'term' => 'category', 'className' => 'tz-article-category' ) );
+$assert( ' ' === techzei_tt5_article_category_separator( $terms )['attrs']['separator'], 'Category pills must not use commas.' );
+$terms['attrs']['term'] = 'post_tag';
+$assert( $terms === techzei_tt5_article_category_separator( $terms ), 'Other terms must remain unchanged.' );
 $share = techzei_tt5_article_components_group( '<div><nav class="tz-share-links"></nav></div>', array( 'attrs' => array( 'className' => 'tz-article-share-top' ) ) );
 $assert( false !== strpos( $share, 'data-copy-url="https://example.test/10"' ), 'Copy URL missing.' );
 $GLOBALS['caption'] = '';
 $image = '<figure><img></figure>';
 $assert( false !== strpos( techzei_tt5_article_components_image( $image, array() ), 'Photographer supplied' ), 'Explicit credit missing.' );
+$captioned = '<figure><img><figcaption>Photo: Photographer supplied</figcaption></figure>';
+$assert( $captioned === techzei_tt5_article_components_image( $captioned, array() ), 'Existing credit must not repeat.' );
+$captioned = '<figure><img><figcaption>Actual caption</figcaption></figure>';
+$assert( 1 === substr_count( techzei_tt5_article_components_image( $captioned, array() ), '<figcaption>' ), 'Existing caption must be preserved.' );
 unset( $GLOBALS['fixture_meta'][100] );
 $assert( $image === techzei_tt5_article_components_image( $image, array() ), 'No credit should be invented.' );
 $GLOBALS['caption'] = 'Actual caption';

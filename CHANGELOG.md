@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.14
+
+- Register Quick Links and use topic archive destinations.
+- Refine archive cards, article captions and category labels.
+- Improve dark-mode reading contrast and homepage thumbnail sizing.
+
 ## 3.8.13
 
 - Refine archive layouts, homepage discovery cards, and optional article and review components.

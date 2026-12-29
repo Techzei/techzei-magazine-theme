@@ -22,23 +22,23 @@ function techzei_tt5_archive_design_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'techzei_tt5_archive_design_assets', 9 );
 
-/** Keep category headers useful even when the term has no description. */
-function techzei_tt5_archive_description( $html, $parsed ) {
-	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
-	if ( ! is_category() || ! in_array( 'tz-archive-v2-description', $classes, true ) || '' !== trim( wp_strip_all_tags( $html ) ) ) {
-		return $html;
-	}
-	$term = get_queried_object();
-	if ( ! $term instanceof WP_Term ) { return $html; }
-	return '<p class="wp-block-term-description tz-archive-v2-description">' . esc_html( sprintf( __( 'Latest stories in %s.', 'techzei-magazine-theme' ), $term->name ) ) . '</p>';
-}
-add_filter( 'render_block_core/term-description', 'techzei_tt5_archive_description', 10, 2 );
+// Leave the term-description block to WordPress. An empty description is not
+// editorial copy and should not be replaced with a generated description.
 
 /** Label only the archive template's eyebrow, not ordinary paragraphs. */
 function techzei_tt5_archive_label( $html, $parsed ) {
 	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
-	if ( ! is_category() || ! in_array( 'tz-archive-v2-label', $classes, true ) ) { return $html; }
-	return '<p class="tz-archive-v2-label">' . esc_html__( 'Category', 'techzei-magazine-theme' ) . '</p>';
+	if ( ! is_archive() || ! in_array( 'tz-archive-v2-label', $classes, true ) ) { return $html; }
+	if ( is_category() ) {
+		$label = __( 'Category', 'techzei-magazine-theme' );
+	} elseif ( is_tag() ) {
+		$label = __( 'Tag', 'techzei-magazine-theme' );
+	} elseif ( is_author() ) {
+		$label = __( 'Author', 'techzei-magazine-theme' );
+	} else {
+		$label = __( 'Archive', 'techzei-magazine-theme' );
+	}
+	return '<p class="tz-archive-v2-label">' . esc_html( $label ) . '</p>';
 }
 add_filter( 'render_block_core/paragraph', 'techzei_tt5_archive_label', 10, 2 );
 

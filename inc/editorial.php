@@ -430,6 +430,9 @@ function techzei_tt5_visible_breadcrumbs() {
 		}
 	} elseif ( is_author() && get_queried_object() instanceof WP_User ) {
 		$items[] = '<span aria-current="page">' . esc_html( get_queried_object()->display_name ) . '</span>';
+	} elseif ( is_category() ) {
+		// The category archive already labels its type separately.
+		$items[] = '<span aria-current="page">' . esc_html( single_cat_title( '', false ) ) . '</span>';
 	} else {
 		$items[] = '<span aria-current="page">' . esc_html( wp_strip_all_tags( get_the_archive_title() ) ) . '</span>';
 	}

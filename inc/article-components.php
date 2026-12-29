@@ -14,6 +14,16 @@ function techzei_tt5_article_components_append( $html, $addition, $closing = '</
 	return false === $pos ? $html : substr_replace( $html, $addition, $pos, 0 );
 }
 
+/** Separate category pills with layout, not WordPress's default comma. */
+function techzei_tt5_article_category_separator( $block ) {
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( is_singular( 'post' ) && 'core/post-terms' === ( $block['blockName'] ?? '' ) && 'category' === ( $block['attrs']['term'] ?? '' ) && in_array( 'tz-article-category', $classes, true ) ) {
+		$block['attrs']['separator'] = ' ';
+	}
+	return $block;
+}
+add_filter( 'render_block_data', 'techzei_tt5_article_category_separator' );
+
 function techzei_tt5_article_components_group( $html, $block ) {
 	$id = get_queried_object_id();
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
@@ -26,15 +36,8 @@ function techzei_tt5_article_components_group( $html, $block ) {
 		}
 	}
 	if ( ! techzei_tt5_article_components_enabled( $id ) ) { return $html; }
-	if ( in_array( 'tz-meta', $classes, true ) ) {
-		$published = (int) get_post_time( 'U', true, $id );
-		$modified = (int) get_post_modified_time( 'U', true, $id );
-		if ( $published && $modified > $published ) {
-			$date = get_post_modified_time( get_option( 'date_format' ), false, $id );
-			$iso = get_post_modified_time( DATE_W3C, false, $id );
-			$html = techzei_tt5_article_components_append( $html, '<span class="tz-article-updated">' . esc_html__( 'Last updated', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( $iso ) . '">' . esc_html( $date ) . '</time></span>' );
-		}
-	}
+	// A WordPress modification timestamp can reflect a routine save. Keep the
+	// published date; do not imply a substantive editorial update from it.
 	if ( ( in_array( 'tz-article-share-top', $classes, true ) || in_array( 'tz-article-share-rail', $classes, true ) ) && false !== strpos( $html, 'tz-share-links' ) ) {
 		$html = techzei_tt5_article_components_append( $html, '<button type="button" class="tz-article-copy-link" data-copy-url="' . esc_url( get_permalink( $id ) ) . '">' . esc_html__( 'Copy link', 'techzei-magazine-theme' ) . '</button><span class="tz-article-copy-status" role="status" aria-live="polite"></span>' );
 	}
@@ -90,6 +93,9 @@ function techzei_tt5_article_components_image( $html, $block, $instance = null )
 	$caption = trim( (string) wp_get_attachment_caption( $attachment ) );
 	$credit_html = $credit ? '<span class="tz-article-image-credit">' . esc_html__( 'Credit:', 'techzei-magazine-theme' ) . ' ' . esc_html( $credit ) . '</span>' : '';
 	if ( false !== strpos( $html, '</figcaption>' ) ) {
+		// The rendered caption may already contain the explicit credit.
+		preg_match( '~<figcaption\b[^>]*>(.*?)</figcaption>~is', $html, $match );
+		if ( $credit && isset( $match[1] ) && false !== strpos( html_entity_decode( wp_strip_all_tags( $match[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $credit ) ) { return $html; }
 		return $credit_html ? techzei_tt5_article_components_append( $html, $credit_html, '</figcaption>' ) : $html;
 	}
 	if ( ! $caption && ! $credit_html ) { return $html; }
