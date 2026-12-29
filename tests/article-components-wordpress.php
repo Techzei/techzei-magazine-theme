@@ -11,6 +11,10 @@ $query = $GLOBALS['wp_query'];
 $main = $GLOBALS['wp_the_query'];
 $neighbors = array();
 try {
+	// WordPress initializes a backdated insert's modified date to its publish
+	// date. Perform a real update so this fixture represents an older edit.
+	$updated = wp_update_post( array( 'ID' => $id, 'post_title' => 'Updated article components fixture' ), true );
+	if ( is_wp_error( $updated ) || ! $updated ) { throw new RuntimeException( 'Fixture update failed.' ); }
 	foreach ( array( '2001-06-14 12:00:00', '2001-06-16 12:00:00' ) as $date ) {
 		$neighbor = wp_insert_post( array( 'post_title' => 'Article navigation fixture ' . $date, 'post_status' => 'publish', 'post_date' => $date ), true );
 		if ( is_wp_error( $neighbor ) || ! $neighbor ) { throw new RuntimeException( 'Navigation fixture creation failed.' ); }
