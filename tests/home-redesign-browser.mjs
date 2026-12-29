@@ -42,7 +42,7 @@ try {
 				font: parseFloat(getComputedStyle(el).fontSize),
 				thumb: el.querySelector('img').getBoundingClientRect().width,
 			}));
-			assert.ok(picks.font <= 16 && picks.thumb <= 44, `${label}: compact picks typography and thumbnail`);
+			assert.ok(picks.font <= 16 && picks.thumb >= 48 && picks.thumb <= 64, `${label}: compact picks typography and thumbnail`);
 			const { lead, 'mini-rail': rail, 'most-read': read, guides } = layout.regions;
 			if (width < 768) assert.ok(lead.bottom <= rail.y && rail.bottom <= read.y && read.bottom <= guides.y, `${label}: stack order`);
 			else if (width < 1024) assert.ok(rail.right <= lead.x && lead.bottom <= read.y && read.bottom <= guides.y, `${label}: tablet mosaic`);
