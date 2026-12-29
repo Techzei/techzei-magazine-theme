@@ -112,6 +112,20 @@
 	.tz-home-v2 .tz-v2-mini-rail { grid-column: 1; grid-row: 2; }
 	.tz-home-v2 .tz-v2-most-read { grid-column: 1; grid-row: 3; }
 	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero { min-height: 0; }
+	/* Keep text out of busy screenshots on phones. */
+	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero {
+		aspect-ratio: auto;
+		background: var(--tz-ds-card);
+		color: var(--tz-ds-ink);
+	}
+	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero .tz-ds-image {
+		position: relative;
+		z-index: auto;
+		aspect-ratio: 16 / 9;
+	}
+	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero::before { display: none; }
+	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero :is(.tz-ds-meta, .tz-ds-category) { color: var(--tz-ds-meta); }
+	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero a:focus-visible { outline-color: var(--tz-ds-focus); }
 	.tz-home-v2 .tz-v2-guide-row,
 	.tz-home-v2 .tz-v2-grid,
 	.tz-home-v2 .tz-v2-grid--phones,

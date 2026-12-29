@@ -62,9 +62,11 @@ try {
 		$posts[] = (int) $id;
 		return (int) $id;
 	};
-	$lead = $make_post( 0 );
+	$old_sticky = $make_post( 0 );
+	$lead = $make_post( 70 );
 	// The selection query checks thumbnail metadata, not attachment rendering.
 	update_post_meta( $lead, '_thumbnail_id', 1 );
+	update_post_meta( $old_sticky, '_thumbnail_id', 1 );
 	$popular_a = $make_post( 1 );
 	$popular_b = $make_post( 2 );
 	for ( $i = 3; $i < 65; ++$i ) {
@@ -78,7 +80,7 @@ try {
 	$draft = $make_post( 100, array(), 'draft' );
 	$private = $make_post( 101, array(), 'private' );
 	$locked = $make_post( 102, array(), 'publish', 'fixture-password' );
-	update_option( 'sticky_posts', array( $lead, $popular_a ) );
+	update_option( 'sticky_posts', array( $old_sticky, $popular_a ) );
 
 	// Restrict only the queries under test to our own posts. Preserve preferred
 	// post__in ordering and exclusions rather than replacing them with the scope.
@@ -97,7 +99,7 @@ try {
 	};
 	add_filter( 'techzei_tt5_home_v2_most_read_ids', $popular_filter );
 	$sections = techzei_tt5_home_v2_sections();
-	$assert( array( $lead ) === $sections['lead'], 'Sticky image post must lead.' );
+	$assert( array( $lead ) === $sections['lead'], 'Latest image post must lead instead of an old sticky.' );
 	$assert( __( 'Most read', 'techzei-magazine-theme' ) === $sections['read_label'], 'Filtered popular results must use the Most read label.' );
 	$assert( array( $popular_b, $popular_a ) === $sections['read'], 'Popular IDs must retain order and exclude duplicates, lead and inaccessible posts.' );
 	$used = array();

@@ -95,7 +95,9 @@ function techzei_tt5_home_v2_sections() {
 		return $ids;
 	};
 	$sticky = (array) get_option( 'sticky_posts', array() );
-	$lead = $take( 1, array(), (array) apply_filters( 'techzei_tt5_home_v2_lead_ids', $sticky ), true );
+	// Sticky posts can remain pinned for months. Use the latest image story by
+	// default; an explicit editorial filter can still nominate a lead.
+	$lead = $take( 1, array(), (array) apply_filters( 'techzei_tt5_home_v2_lead_ids', array() ), true );
 	if ( ! $lead ) {
 		$lead = $take( 1, array(), array(), true );
 	}

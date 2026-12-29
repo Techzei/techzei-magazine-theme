@@ -41,6 +41,17 @@ try {
 			try {
 				await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}\n${styles.join('\n')}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
 				await page.locator('.tz-home-v2').waitFor();
+				const hero = await page.locator('.tz-v2-lead .tz-ds-card--hero').evaluate(el => ({
+					image: getComputedStyle(el.querySelector('.tz-ds-image')).position,
+					background: getComputedStyle(el).backgroundColor,
+					overlay: getComputedStyle(el, '::before').display,
+				}));
+				if (width < 768) {
+					assert.equal(hero.image, 'relative', `${label}: mobile caption must not overlay the image`);
+					assert.equal(hero.overlay, 'none');
+				} else {
+					assert.equal(hero.image, 'absolute', `${label}: desktop hero overlay remains intact`);
+				}
 				const layout = await page.evaluate(mods => {
 					const bounds = el => {
 						const r = el.getBoundingClientRect();
