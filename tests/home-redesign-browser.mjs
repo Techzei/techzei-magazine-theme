@@ -1,0 +1,118 @@
+/** Run with Node, Playwright and Chromium: node tests/home-redesign-browser.mjs */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+// Load the shipped styles, not a replica of their responsive rules. Fail if either
+// asset is missing. No WordPress instance, network images or screenshot baseline needed.
+const styles = await Promise.all(['design-system.css', 'home-redesign.css'].map(
+	file => readFile(new URL(`../assets/css/${file}`, import.meta.url), 'utf8'),
+));
+const modifiers = ['phones', 'reviews', 'tech', 'more', 'topics'];
+const image = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="640" height="400"%3E%3Crect width="640" height="400" fill="%23537f9f"/%3E%3C/svg%3E';
+let nextId = 0;
+function card(kind = 'vertical') {
+	const id = ++nextId;
+	return `<article class="tz-ds-card tz-ds-card--${kind} tz-category--phones">
+		<div class="tz-ds-image"><img src='${image}' alt=""></div>
+		<div class="tz-ds-copy"><span class="tz-ds-category">Phones</span>
+		<h3 class="tz-ds-title"><a href="#story-${id}">${id}: A detailed headline about a new device and its software ${id % 2 ? 'with a particularly long descriptive title' : ''}</a></h3>
+		<p class="tz-ds-meta">29 Dec 2026</p></div></article>`;
+}
+const markup = `<main class="tz-home-v2">
+	<div class="tz-v2-mosaic">
+		<div class="tz-v2-lead">${card('hero')}</div>
+		<div class="tz-v2-mini-rail">${card('mini')}${card('mini')}</div>
+		<aside class="tz-v2-most-read"><h2>Most read</h2><ol><li><a href="#read-1">A story</a></li><li><a href="#read-2">Another story</a></li></ol></aside>
+	</div>
+	<div class="tz-v2-guide-row">${card('horizontal')}${card('horizontal')}</div>
+	${modifiers.map(mod => `<section class="tz-v2-section">
+		<header class="tz-v2-section-head"><h2>${mod}</h2><a href="#${mod}">More ${mod}</a></header>
+		<div class="tz-v2-grid tz-v2-grid--${mod}">${Array.from({ length: 5 }, () => card()).join('')}</div>
+	</section>`).join('')}
+</main>`;
+
+const browser = await chromium.launch({ headless: true });
+try {
+	for (const width of [320, 360, 768, 1024, 1440]) {
+		for (const scheme of ['light', 'dark']) {
+			const label = `${width}px ${scheme}`;
+			const page = await browser.newPage({ viewport: { width, height: 900 } });
+			try {
+				await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}\n${styles.join('\n')}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
+				await page.locator('.tz-home-v2').waitFor();
+				const layout = await page.evaluate(mods => {
+					const bounds = el => {
+						const r = el.getBoundingClientRect();
+						return { x: r.x, y: r.y, right: r.right, width: r.width, height: r.height };
+					};
+					return {
+						pageWidth: document.documentElement.scrollWidth,
+						mosaic: Object.fromEntries(['lead', 'mini-rail', 'most-read'].map(name => [name, bounds(document.querySelector(`.tz-v2-${name}`))])),
+						regions: [...document.querySelectorAll('.tz-home-v2, .tz-v2-mosaic, .tz-v2-mini-rail, .tz-v2-lead, .tz-v2-most-read, .tz-v2-guide-row, .tz-v2-section, .tz-v2-section-head, .tz-v2-grid, .tz-ds-card, .tz-ds-title a')].map(bounds),
+						grids: mods.map(mod => {
+							const grid = document.querySelector(`.tz-v2-grid--${mod}`);
+							return grid && { display: getComputedStyle(grid).display, cards: [...grid.querySelectorAll('.tz-ds-card')].map(bounds) };
+						}),
+					};
+				}, modifiers);
+				assert.ok(layout.pageWidth <= width + 1, `${label}: page horizontal overflow (${layout.pageWidth})`);
+				const { lead, 'mini-rail': rail, 'most-read': read } = layout.mosaic;
+				if (width < 768) {
+					assert.ok(lead.y < rail.y && rail.y < read.y, `${label}: mobile mosaic order`);
+				} else if (width < 1024) {
+					assert.ok(Math.abs(lead.y - rail.y) < 2 && read.y > Math.max(lead.y, rail.y), `${label}: tablet mosaic placement`);
+				} else {
+					assert.ok(rail.x < lead.x && lead.x < read.x && Math.abs(lead.y - read.y) < 2, `${label}: desktop mosaic placement`);
+				}
+				for (const r of layout.regions) {
+					assert.ok(r.width > 0 && r.height > 0 && r.x >= -1 && r.right <= width + 1, `${label}: hidden or off-screen region ${JSON.stringify(r)}`);
+				}
+				for (const [index, grid] of layout.grids.entries()) {
+					assert.ok(grid, `${label}: missing ${modifiers[index]} grid`);
+					assert.equal(grid.display, 'grid', `${label}: ${modifiers[index]} must use grid layout`);
+					assert.equal(grid.cards.length, 5);
+					const desktopColumns = { phones: 2, reviews: 5, tech: 4, more: 2, topics: 5 };
+					const expectedColumns = width < 768 ? 1 : width < 1024 ? (modifiers[index] === 'more' ? 2 : 2) : desktopColumns[modifiers[index]];
+					const firstRow = grid.cards.filter(c => Math.abs(c.y - grid.cards[0].y) < 2);
+					assert.equal(firstRow.length, expectedColumns, `${label}: ${modifiers[index]} column count`);
+					// On wide screens cards should share a row; at narrow widths they
+					// must remain within the viewport and never overlap each other.
+					if (width >= 1024) assert.ok(grid.cards.some(c => Math.abs(c.y - grid.cards[0].y) < 2 && c.x > grid.cards[0].x + 1), `${label}: ${modifiers[index]} failed to form columns`);
+					for (let i = 0; i < grid.cards.length; i++) {
+						for (const b of grid.cards.slice(i + 1)) {
+							const a = grid.cards[i];
+							const overlapX = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+							const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+							assert.ok(overlapX <= 1 || overlapY <= 1, `${label}: overlapping ${modifiers[index]} cards`);
+						}
+					}
+				}
+				const links = await page.locator('.tz-home-v2 a').evaluateAll(els => els.map(el => el.getAttribute('href')));
+				const cards = await page.locator('.tz-ds-card').evaluateAll(els => els.map(el => ({
+					titles: el.querySelectorAll('.tz-ds-title a').length,
+					links: el.querySelectorAll('a').length,
+				})));
+				assert.ok(cards.every(c => c.titles === 1 && c.links === 1), `${label}: duplicate or missing story link`);
+				// Exercise the actual tab sequence, including links in section headers.
+				for (const href of links) {
+					await page.keyboard.press('Tab');
+					const focused = await page.evaluate(() => {
+						const el = document.activeElement;
+						return { href: el?.getAttribute('href'), visible: el?.matches(':focus-visible'), outline: el && getComputedStyle(el).outlineStyle };
+					});
+					assert.equal(focused.href, href, `${label}: unexpected tab order`);
+					assert.ok(focused.visible, `${label}: keyboard focus not visible on ${href}`);
+					if (href.startsWith('#story-')) assert.notEqual(focused.outline, 'none', `${label}: missing card focus outline`);
+				}
+				await page.keyboard.press('Enter');
+				assert.equal(await page.evaluate(() => location.hash), links.at(-1), `${label}: keyboard activation`);
+			} finally {
+				await page.close();
+			}
+		}
+	}
+	console.log('Homepage redesign: responsive layout and keyboard checks passed.');
+} finally {
+	await browser.close();
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.0 - 2026-12-29
+
+- Publish the responsive editorial homepage: lead mosaic, buying guides, phones, reviews, technology and topic sections.
+- Allocate each story once and paginate the remaining More Stories feed.
+- Add reusable editorial cards, design tokens and responsive/WordPress regression coverage.
+- Use optional ranked readership data for Most Read, with clearly labelled editorial fallbacks.
+- Retain the previous homepage as a rollback option through the `techzei_tt5_home_v2_enabled` filter.
+
 ## 3.7.11 - 2026-12-26
 
 - Match homepage Query Loop child blocks by the active template's query IDs, including saved Site Editor overrides.

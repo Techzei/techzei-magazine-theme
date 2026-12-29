@@ -51,6 +51,7 @@ rsync -a --delete \
 	--exclude 'tests/***' \
 	--exclude 'docs/***' \
 	--exclude 'scripts/fixtures/***' \
+	--exclude 'scripts/audit-design.mjs' \
 	--exclude 'scripts/test-theme.php' \
 	--exclude 'scripts/validate-settings.php' \
 	--exclude 'scripts/validate-theme.php' \

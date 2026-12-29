@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "techzei/editorial-card",
+  "title": "Techzei Editorial Card",
+  "category": "theme",
+  "icon": "index-card",
+  "description": "A reusable story or topic card for editorial layouts.",
+  "textdomain": "techzei-magazine-theme",
+  "attributes": {
+    "variant": { "type": "string", "default": "horizontal", "enum": ["mini", "hero", "text", "horizontal", "portrait", "vertical", "topic"] },
+    "postId": { "type": "integer", "default": 0 },
+    "termId": { "type": "integer", "default": 0 },
+    "score": { "type": "number" }
+  },
+  "usesContext": ["postId"],
+  "supports": { "html": false },
+  "editorScript": "file:./editor.js",
+  "style": "file:../../assets/css/design-system.css",
+  "render": "file:./render.php"
+}

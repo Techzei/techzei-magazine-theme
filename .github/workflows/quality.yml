@@ -53,6 +53,14 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/homepage-wordpress.php
+      - name: Render editorial cards
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/editorial-card-wordpress.php
+      - name: Check homepage redesign query allocation
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/home-redesign-wordpress.php
 
   validate:
     name: Validate theme and fixtures
@@ -136,6 +144,8 @@ jobs:
           node tests/article-chrome-browser.mjs
           node tests/editorial-blocks-browser.mjs
           node tests/story-cards-browser.mjs
+          node tests/design-system-browser.mjs
+          node tests/home-redesign-browser.mjs
 
       - name: Upload browser diagnostics on failure
         if: failure()

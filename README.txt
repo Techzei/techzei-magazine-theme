@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.7.11
+Stable tag: 3.8.0
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,12 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.8.0 ==
+
+* Introduce the responsive editorial homepage with a lead mosaic, topic sections, and a deduplicated More Stories feed.
+* Add reusable editorial cards, topic colours, and responsive layout tests.
+* Use ranked analytics when supplied; otherwise label the sidebar Editor’s picks or More stories.
 
 == Version 3.7.11 ==
 

@@ -16,6 +16,9 @@ require get_theme_file_path( 'inc/authors.php' );
 require get_theme_file_path( 'inc/legacy-shortcodes.php' );
 require get_theme_file_path( 'inc/code-blocks.php' );
 require get_theme_file_path( 'inc/seo.php' );
+require get_theme_file_path( 'inc/design-system.php' );
+require get_theme_file_path( 'inc/editorial-card.php' );
+require get_theme_file_path( 'inc/home-redesign.php' );
 
 /**
  * Add the body contract used to hide the optional article discovery rail on

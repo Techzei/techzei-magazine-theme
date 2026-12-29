@@ -8,7 +8,7 @@ A lightweight WordPress block child theme for editorial publications, built for 
 
 ## Features
 
-- **Editorial homepage:** Lead coverage, supporting stories, trending headlines and a discovery sidebar.
+- **Editorial homepage:** A lead mosaic, buying guides, phones, reviews, technology and topic sections. Stories are allocated once, with a paginated More Stories feed.
 - **Article layouts:** Choose a sidebar or a centered, no-sidebar layout per post. Breadcrumbs, sharing, related stories and native comments are supported.
 - **Author portfolios:** Portraits, biographies, published-work statistics, selected articles and topic/year filters.
 - **Reading tools:** Automatic tables of contents for guides, editable callouts, syntax highlighting with copy controls and a floating back-to-top button.

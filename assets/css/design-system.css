@@ -1,0 +1,115 @@
+/* Editorial component tokens. Dark is opt-in until the site-wide toggle ships. */
+:root, [data-tz-scheme="light"] {
+	--tz-ds-paper: #f7f5f0;
+	--tz-ds-card: #fff;
+	--tz-ds-ink: #171716;
+	--tz-ds-reading: #575555;
+	--tz-ds-meta: #625f59;
+	--tz-ds-border: #d8d3ca;
+	--tz-ds-link: #344d62;
+	--tz-ds-accent: #25a7b5;
+	--tz-ds-success: #24643b;
+	--tz-ds-error: #a52b29;
+	--tz-ds-focus: #344d62;
+	--tz-ds-overlay: linear-gradient(0deg, rgba(12, 16, 22, .94), rgba(12, 16, 22, .48) 55%, rgba(12, 16, 22, .08));
+}
+[data-tz-scheme="dark"] {
+	--tz-ds-paper: #111923;
+	--tz-ds-card: #202b37;
+	--tz-ds-ink: #f5f5f2;
+	--tz-ds-reading: #d7d9dd;
+	--tz-ds-meta: #b7bec7;
+	--tz-ds-border: #43505e;
+	--tz-ds-link: #c0dcef;
+	--tz-ds-accent: #66d0dc;
+	--tz-ds-success: #8cdb9e;
+	--tz-ds-error: #ffaaa5;
+	--tz-ds-focus: #9bdff0;
+}
+:root {
+	--tz-ds-container: 1240px;
+	--tz-ds-serif: Georgia, serif;
+	--tz-ds-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--tz-ds-hero-type: clamp(2rem, 4vw, 4rem);
+	--tz-ds-section-type: clamp(1.75rem, 3vw, 2rem);
+	--tz-ds-card-type: clamp(1.125rem, 1.6vw, 1.25rem);
+	--tz-ds-mini-type: 1rem;
+	--tz-ds-body-type: 1.125rem;
+	--tz-ds-meta-type: .8125rem;
+	--tz-ds-label-type: .6875rem;
+	--tz-ds-space-1: .375rem;
+	--tz-ds-space-2: .75rem;
+	--tz-ds-space-3: 1rem;
+	--tz-ds-space-4: 1.5rem;
+	--tz-ds-space-5: 2.5rem;
+	--tz-ds-radius: 12px;
+	--tz-ds-shadow: 0 2px 10px rgba(23, 23, 22, .07);
+	--tz-ds-shadow-raised: 0 6px 20px rgba(23, 23, 22, .12);
+	--tz-ds-dot-other: #627b90;
+	--tz-ds-dot-phones: #25a7b5;
+	--tz-ds-dot-apple: #8a6a9e;
+	--tz-ds-dot-android: #79a84c;
+	--tz-ds-dot-reviews: #e17a61;
+	--tz-ds-dot-how-to: #bd8743;
+	--tz-ds-dot-ai: #7a72bb;
+	--tz-ds-dot-computing: #537f9f;
+	--tz-ds-dot-news: #c15d69;
+	--tz-ds-dot-india: #be813d;
+}
+.tz-category--phones { --tz-ds-dot: var(--tz-ds-dot-phones); }
+.tz-category--apple { --tz-ds-dot: var(--tz-ds-dot-apple); }
+.tz-category--android { --tz-ds-dot: var(--tz-ds-dot-android); }
+.tz-category--reviews { --tz-ds-dot: var(--tz-ds-dot-reviews); }
+.tz-category--how-to { --tz-ds-dot: var(--tz-ds-dot-how-to); }
+.tz-category--ai { --tz-ds-dot: var(--tz-ds-dot-ai); }
+.tz-category--computing { --tz-ds-dot: var(--tz-ds-dot-computing); }
+.tz-category--news { --tz-ds-dot: var(--tz-ds-dot-news); }
+.tz-category--india { --tz-ds-dot: var(--tz-ds-dot-india); }
+
+.tz-ds-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--tz-ds-border);
+	border-radius: var(--tz-ds-radius);
+	background: var(--tz-ds-card);
+	color: var(--tz-ds-ink);
+	font-family: var(--tz-ds-sans);
+	box-shadow: var(--tz-ds-shadow);
+}
+.tz-ds-card *, .tz-ds-card *::before, .tz-ds-card *::after { box-sizing: border-box; }
+.tz-ds-image { overflow: hidden; aspect-ratio: 16 / 10; background: var(--tz-ds-border); }
+.tz-ds-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tz-ds-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--tz-ds-space-1); min-width: 0; padding: var(--tz-ds-space-3); }
+.tz-ds-category { display: inline-flex; align-items: center; gap: .45em; color: var(--tz-ds-ink); font-size: var(--tz-ds-label-type); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.tz-ds-category::before { width: .65em; height: .65em; flex: none; border-radius: 50%; background: var(--tz-ds-dot, var(--tz-ds-dot-other)); content: ""; }
+.tz-ds-title { margin: 0; color: inherit; font-family: var(--tz-ds-sans); font-size: var(--tz-ds-card-type); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+.tz-ds-title a, .tz-ds-card--topic a { color: inherit; text-decoration: none; }
+.tz-ds-card:not(.tz-ds-card--topic) .tz-ds-title a { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.tz-ds-title a:hover, .tz-ds-card--topic a:hover .tz-ds-title { text-decoration: underline; text-underline-offset: .16em; }
+.tz-ds-card a:focus-visible { outline: 3px solid var(--tz-ds-focus); outline-offset: 3px; }
+.tz-ds-meta, .tz-ds-description { margin: 0; color: var(--tz-ds-meta); font-size: var(--tz-ds-meta-type); line-height: 1.45; }
+.tz-ds-score { display: inline-block; padding: .25em .6em; border: 1px solid currentColor; border-radius: 2rem; color: var(--tz-ds-link); font-size: var(--tz-ds-meta-type); font-weight: 700; }
+.tz-ds-card--mini, .tz-ds-card--horizontal { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
+.tz-ds-card--mini:not(:has(.tz-ds-image)), .tz-ds-card--horizontal:not(:has(.tz-ds-image)) { grid-template-columns: 1fr; }
+.tz-ds-card--mini .tz-ds-image, .tz-ds-card--horizontal .tz-ds-image { aspect-ratio: 4 / 3; align-self: start; }
+.tz-ds-card--mini .tz-ds-copy { padding: var(--tz-ds-space-2); }
+.tz-ds-card--mini .tz-ds-title { font-size: var(--tz-ds-mini-type); }
+.tz-ds-card--hero, .tz-ds-card--portrait { justify-content: end; isolation: isolate; background: #202b37; color: #fff; }
+.tz-ds-card--hero { aspect-ratio: 5 / 3; }
+.tz-ds-card--portrait { aspect-ratio: 2 / 3.5; }
+.tz-ds-card--hero .tz-ds-image, .tz-ds-card--portrait .tz-ds-image { position: absolute; z-index: -2; inset: 0; aspect-ratio: auto; }
+.tz-ds-card--hero::before, .tz-ds-card--portrait::before { position: absolute; z-index: -1; inset: 0; background: var(--tz-ds-overlay); content: ""; }
+.tz-ds-card--hero .tz-ds-copy, .tz-ds-card--portrait .tz-ds-copy { flex: none; }
+.tz-ds-card--hero .tz-ds-title { font-family: var(--tz-ds-serif); font-size: var(--tz-ds-hero-type); }
+.tz-ds-card--hero .tz-ds-meta, .tz-ds-card--portrait .tz-ds-meta, .tz-ds-card--hero .tz-ds-category, .tz-ds-card--portrait .tz-ds-category, .tz-ds-card--hero .tz-ds-score, .tz-ds-card--portrait .tz-ds-score { color: #fff; }
+.tz-ds-card--hero a:focus-visible, .tz-ds-card--portrait a:focus-visible { outline-color: #fff; }
+.tz-ds-card--topic a { display: flex; flex-direction: column; gap: var(--tz-ds-space-2); height: 100%; padding: var(--tz-ds-space-4); border-inline-start: 5px solid var(--tz-ds-dot, var(--tz-ds-dot-other)); }
+@media (max-width: 480px) {
+	.tz-ds-card--horizontal .tz-ds-copy, .tz-ds-card--mini .tz-ds-copy { padding: var(--tz-ds-space-2); }
+	.tz-ds-card--hero { aspect-ratio: 4 / 3; }
+	.tz-ds-card--hero .tz-ds-title { font-size: clamp(1.5rem, 7vw, 2rem); }
+}

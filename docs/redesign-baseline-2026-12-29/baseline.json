@@ -1,0 +1,3005 @@
+{
+  "capturedAt": "2026-12-29T09:01:02.419Z",
+  "results": [
+    {
+      "name": "home",
+      "width": 360,
+      "url": "https://techzei.com/",
+      "status": 200,
+      "cls": 0.0006337448559670781,
+      "lcp": 2696,
+      "title": "Techzei",
+      "canonical": "https://techzei.com/",
+      "description": "Techzei is an online publication which publishes carefully crafted and curated articles from the world of evolving technology and gadgets.",
+      "ogUrl": "https://techzei.com/",
+      "schemaScripts": 1,
+      "breadcrumbs": 0,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "home",
+      "width": 768,
+      "url": "https://techzei.com/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2248,
+      "title": "Techzei",
+      "canonical": "https://techzei.com/",
+      "description": "Techzei is an online publication which publishes carefully crafted and curated articles from the world of evolving technology and gadgets.",
+      "ogUrl": "https://techzei.com/",
+      "schemaScripts": 1,
+      "breadcrumbs": 0,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "home",
+      "width": 1024,
+      "url": "https://techzei.com/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2096,
+      "title": "Techzei",
+      "canonical": "https://techzei.com/",
+      "description": "Techzei is an online publication which publishes carefully crafted and curated articles from the world of evolving technology and gadgets.",
+      "ogUrl": "https://techzei.com/",
+      "schemaScripts": 1,
+      "breadcrumbs": 0,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "home",
+      "width": 1440,
+      "url": "https://techzei.com/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2040,
+      "title": "Techzei",
+      "canonical": "https://techzei.com/",
+      "description": "Techzei is an online publication which publishes carefully crafted and curated articles from the world of evolving technology and gadgets.",
+      "ogUrl": "https://techzei.com/",
+      "schemaScripts": 1,
+      "breadcrumbs": 0,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "720",
+          "height": "540"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "phones",
+      "width": 360,
+      "url": "https://techzei.com/topics/phones/",
+      "status": 200,
+      "cls": 0.0006337448559670781,
+      "lcp": 1840,
+      "title": "Phones | Techzei",
+      "canonical": "https://techzei.com/topics/phones/",
+      "description": null,
+      "ogUrl": "https://techzei.com/topics/phones/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "phones",
+      "width": 768,
+      "url": "https://techzei.com/topics/phones/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2404,
+      "title": "Phones | Techzei",
+      "canonical": "https://techzei.com/topics/phones/",
+      "description": null,
+      "ogUrl": "https://techzei.com/topics/phones/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "phones",
+      "width": 1024,
+      "url": "https://techzei.com/topics/phones/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 4656,
+      "title": "Phones | Techzei",
+      "canonical": "https://techzei.com/topics/phones/",
+      "description": null,
+      "ogUrl": "https://techzei.com/topics/phones/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "phones",
+      "width": 1440,
+      "url": "https://techzei.com/topics/phones/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 1892,
+      "title": "Phones | Techzei",
+      "canonical": "https://techzei.com/topics/phones/",
+      "description": null,
+      "ogUrl": "https://techzei.com/topics/phones/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 1,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "width": 360,
+      "url": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "status": 200,
+      "cls": 0.0006337448559670781,
+      "lcp": 5460,
+      "title": "iPhone Duo vs Galaxy Z Fold8 Ultra: Which Foldable Should You Buy? - Techzei",
+      "canonical": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "description": "iPhone Duo vs Galaxy Z Fold8 Ultra compared for India buyers — price, screens, cameras, and which foldable makes more sense.",
+      "ogUrl": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "width": 768,
+      "url": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 3752,
+      "title": "iPhone Duo vs Galaxy Z Fold8 Ultra: Which Foldable Should You Buy? - Techzei",
+      "canonical": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "description": "iPhone Duo vs Galaxy Z Fold8 Ultra compared for India buyers — price, screens, cameras, and which foldable makes more sense.",
+      "ogUrl": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "width": 1024,
+      "url": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 6684,
+      "title": "iPhone Duo vs Galaxy Z Fold8 Ultra: Which Foldable Should You Buy? - Techzei",
+      "canonical": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "description": "iPhone Duo vs Galaxy Z Fold8 Ultra compared for India buyers — price, screens, cameras, and which foldable makes more sense.",
+      "ogUrl": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "width": 1440,
+      "url": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 9176,
+      "title": "iPhone Duo vs Galaxy Z Fold8 Ultra: Which Foldable Should You Buy? - Techzei",
+      "canonical": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "description": "iPhone Duo vs Galaxy Z Fold8 Ultra compared for India buyers — price, screens, cameras, and which foldable makes more sense.",
+      "ogUrl": "https://techzei.com/iphone-duo-vs-galaxy-z-fold8-ultra-which-foldable-should-you-buy/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "guide",
+      "width": 360,
+      "url": "https://techzei.com/best-earbuds-under-5000-india/",
+      "status": 200,
+      "cls": 0.0006337448559670781,
+      "lcp": 1932,
+      "title": "Best Earbuds Under ₹5,000 in India (October 2026) - Techzei",
+      "canonical": "https://techzei.com/best-earbuds-under-5000-india/",
+      "description": "Best earbuds under 5000 in India: OnePlus Nord Buds 4, CMF Buds Pro 2, realme Buds Air 7, JBL and Sony picks with ANC, calls and prices as of 14 Oct 2026.",
+      "ogUrl": "https://techzei.com/best-earbuds-under-5000-india/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "guide",
+      "width": 768,
+      "url": "https://techzei.com/best-earbuds-under-5000-india/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2592,
+      "title": "Best Earbuds Under ₹5,000 in India (October 2026) - Techzei",
+      "canonical": "https://techzei.com/best-earbuds-under-5000-india/",
+      "description": "Best earbuds under 5000 in India: OnePlus Nord Buds 4, CMF Buds Pro 2, realme Buds Air 7, JBL and Sony picks with ANC, calls and prices as of 14 Oct 2026.",
+      "ogUrl": "https://techzei.com/best-earbuds-under-5000-india/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "guide",
+      "width": 1024,
+      "url": "https://techzei.com/best-earbuds-under-5000-india/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2740,
+      "title": "Best Earbuds Under ₹5,000 in India (October 2026) - Techzei",
+      "canonical": "https://techzei.com/best-earbuds-under-5000-india/",
+      "description": "Best earbuds under 5000 in India: OnePlus Nord Buds 4, CMF Buds Pro 2, realme Buds Air 7, JBL and Sony picks with ANC, calls and prices as of 14 Oct 2026.",
+      "ogUrl": "https://techzei.com/best-earbuds-under-5000-india/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "guide",
+      "width": 1440,
+      "url": "https://techzei.com/best-earbuds-under-5000-india/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 4096,
+      "title": "Best Earbuds Under ₹5,000 in India (October 2026) - Techzei",
+      "canonical": "https://techzei.com/best-earbuds-under-5000-india/",
+      "description": "Best earbuds under 5000 in India: OnePlus Nord Buds 4, CMF Buds Pro 2, realme Buds Air 7, JBL and Sony picks with ANC, calls and prices as of 14 Oct 2026.",
+      "ogUrl": "https://techzei.com/best-earbuds-under-5000-india/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": null,
+          "height": null
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "howto",
+      "width": 360,
+      "url": "https://techzei.com/microsoft-account-passwordless/",
+      "status": 200,
+      "cls": 0.0006156378600823046,
+      "lcp": 2624,
+      "title": "How to Remove Your Microsoft Account Password (Go Passwordless)",
+      "canonical": "https://techzei.com/microsoft-account-passwordless/",
+      "description": "How to remove your Microsoft account password and go passwordless with Authenticator, passkeys and Windows Hello, without locking yourself out.",
+      "ogUrl": "https://techzei.com/microsoft-account-passwordless/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "1200",
+          "height": "789"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "520",
+          "height": "162"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "400",
+          "height": "299"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1098",
+          "height": "229"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "300",
+          "height": "231"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1200",
+          "height": "837"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "315"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "howto",
+      "width": 768,
+      "url": "https://techzei.com/microsoft-account-passwordless/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2472,
+      "title": "How to Remove Your Microsoft Account Password (Go Passwordless)",
+      "canonical": "https://techzei.com/microsoft-account-passwordless/",
+      "description": "How to remove your Microsoft account password and go passwordless with Authenticator, passkeys and Windows Hello, without locking yourself out.",
+      "ogUrl": "https://techzei.com/microsoft-account-passwordless/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "1200",
+          "height": "789"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "520",
+          "height": "162"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "400",
+          "height": "299"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1098",
+          "height": "229"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "300",
+          "height": "231"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1200",
+          "height": "837"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "315"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "howto",
+      "width": 1024,
+      "url": "https://techzei.com/microsoft-account-passwordless/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2596,
+      "title": "How to Remove Your Microsoft Account Password (Go Passwordless)",
+      "canonical": "https://techzei.com/microsoft-account-passwordless/",
+      "description": "How to remove your Microsoft account password and go passwordless with Authenticator, passkeys and Windows Hello, without locking yourself out.",
+      "ogUrl": "https://techzei.com/microsoft-account-passwordless/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "1200",
+          "height": "789"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "520",
+          "height": "162"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "400",
+          "height": "299"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1098",
+          "height": "229"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "300",
+          "height": "231"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1200",
+          "height": "837"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "315"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    },
+    {
+      "name": "howto",
+      "width": 1440,
+      "url": "https://techzei.com/microsoft-account-passwordless/",
+      "status": 200,
+      "cls": 0,
+      "lcp": 2648,
+      "title": "How to Remove Your Microsoft Account Password (Go Passwordless)",
+      "canonical": "https://techzei.com/microsoft-account-passwordless/",
+      "description": "How to remove your Microsoft account password and go passwordless with Authenticator, passkeys and Windows Hello, without locking yourself out.",
+      "ogUrl": "https://techzei.com/microsoft-account-passwordless/",
+      "schemaScripts": 1,
+      "breadcrumbs": 1,
+      "pagination": 0,
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "260",
+          "height": "70"
+        },
+        {
+          "loaded": true,
+          "loading": "eager",
+          "width": "1440",
+          "height": "810"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "1200",
+          "height": "789"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "520",
+          "height": "162"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "400",
+          "height": "299"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1098",
+          "height": "229"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "300",
+          "height": "231"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "1200",
+          "height": "837"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "48",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": false,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "315"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "560",
+          "height": "360"
+        },
+        {
+          "loaded": true,
+          "loading": "lazy",
+          "width": "180",
+          "height": "48"
+        },
+        {
+          "loaded": true,
+          "loading": "auto",
+          "width": "6",
+          "height": "5"
+        }
+      ]
+    }
+  ]
+}

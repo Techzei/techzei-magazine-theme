@@ -1,0 +1,147 @@
+<?php
+/**
+ * Query-level homepage v2 integration test. Run only on a disposable local site:
+ * TECHZEI_WP_TEST_ROOT=/path/to/wordpress php tests/home-redesign-wordpress.php
+ * Define TECHZEI_HOME_TEST_SITE=true in its wp-config.php.
+ *
+ * @package Techzei_TT5
+ */
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+$root = getenv( 'TECHZEI_WP_TEST_ROOT' );
+if ( ! $root || ! is_file( $root . '/wp-load.php' ) ) {
+	fwrite( STDERR, "Set TECHZEI_WP_TEST_ROOT to a disposable WordPress installation.\n" );
+	exit( 2 );
+}
+require rtrim( $root, '/\\' ) . '/wp-load.php';
+if ( 'local' !== wp_get_environment_type() || ! defined( 'TECHZEI_HOME_TEST_SITE' ) || true !== TECHZEI_HOME_TEST_SITE || ! function_exists( 'techzei_tt5_home_v2_sections' ) || ! function_exists( 'techzei_tt5_home_v2_more_query' ) ) {
+	fwrite( STDERR, "Requires a marked local disposable site with the Techzei theme active.\n" );
+	exit( 2 );
+}
+
+$posts = array();
+$terms = array();
+$old_sticky = get_option( 'sticky_posts', array() );
+$old_get = $_GET;
+$scope = null;
+$popular_filter = null;
+$assert = static function ( $condition, $message ) {
+	if ( ! $condition ) {
+		throw new RuntimeException( $message );
+	}
+};
+
+try {
+	// Real slugs are required by the production queries. Never rename or delete
+	// existing terms; only remove terms created by this test.
+	$categories = array();
+	foreach ( array( 'phones', 'india', 'buying-guides', 'reviews', 'ai' ) as $slug ) {
+		$term = get_term_by( 'slug', $slug, 'category' );
+		if ( $term ) {
+			$categories[ $slug ] = (int) $term->term_id;
+			continue;
+		}
+		$created = wp_insert_term( 'Home test ' . $slug . ' ' . wp_generate_uuid4(), 'category', array( 'slug' => $slug ) );
+		if ( is_wp_error( $created ) ) {
+			throw new RuntimeException( $created->get_error_message() );
+		}
+		$terms[] = (int) $created['term_id'];
+		$categories[ $slug ] = (int) $created['term_id'];
+	}
+	$make_post = static function ( $index, $category_ids = array(), $status = 'publish', $password = '' ) use ( &$posts ) {
+		$date = gmdate( 'Y-m-d H:i:s', strtotime( '2020-01-01 00:00:00 UTC' ) + $index * 60 );
+		$id = wp_insert_post( array(
+			'post_type' => 'post', 'post_status' => $status, 'post_title' => 'Home v2 fixture ' . wp_generate_uuid4(),
+			'post_content' => 'Disposable integration fixture.', 'post_date' => $date,
+			'post_date_gmt' => get_gmt_from_date( $date ), 'post_category' => $category_ids, 'post_password' => $password,
+		), true );
+		if ( is_wp_error( $id ) || ! $id ) {
+			throw new RuntimeException( is_wp_error( $id ) ? $id->get_error_message() : 'Post creation failed.' );
+		}
+		$posts[] = (int) $id;
+		return (int) $id;
+	};
+	$lead = $make_post( 0 );
+	// The selection query checks thumbnail metadata, not attachment rendering.
+	update_post_meta( $lead, '_thumbnail_id', 1 );
+	$popular_a = $make_post( 1 );
+	$popular_b = $make_post( 2 );
+	for ( $i = 3; $i < 65; ++$i ) {
+		$ids = array();
+		if ( $i < 15 ) { $ids[] = $categories['buying-guides']; }
+		if ( $i >= 8 && $i < 30 ) { $ids[] = $categories['phones']; $ids[] = $categories['india']; }
+		if ( $i >= 20 && $i < 40 ) { $ids[] = $categories['reviews']; }
+		if ( $i >= 30 && $i < 50 ) { $ids[] = $categories['ai']; }
+		$make_post( $i, $ids );
+	}
+	$draft = $make_post( 100, array(), 'draft' );
+	$private = $make_post( 101, array(), 'private' );
+	$locked = $make_post( 102, array(), 'publish', 'fixture-password' );
+	update_option( 'sticky_posts', array( $lead, $popular_a ) );
+
+	// Restrict only the queries under test to our own posts. Preserve preferred
+	// post__in ordering and exclusions rather than replacing them with the scope.
+	$scope = static function ( $query ) use ( &$posts ) {
+		if ( 'post' !== $query->get( 'post_type' ) || 'ids' !== $query->get( 'fields' ) ) {
+			return;
+		}
+		$preferred = $query->get( 'post__in' );
+		$allowed = $preferred ? array_values( array_intersect( $preferred, $posts ) ) : $posts;
+		$allowed = array_values( array_diff( $allowed, (array) $query->get( 'post__not_in' ) ) );
+		$query->set( 'post__in', $allowed ? $allowed : array( 0 ) );
+	};
+	add_action( 'pre_get_posts', $scope, 99 );
+	$popular_filter = static function () use ( $lead, $popular_b, $popular_a, $draft, $private, $locked ) {
+		return array( $lead, $draft, $private, $locked, $popular_b, $popular_b, $popular_a );
+	};
+	add_filter( 'techzei_tt5_home_v2_most_read_ids', $popular_filter );
+	$sections = techzei_tt5_home_v2_sections();
+	$assert( array( $lead ) === $sections['lead'], 'Sticky image post must lead.' );
+	$assert( __( 'Most read', 'techzei-magazine-theme' ) === $sections['read_label'], 'Filtered popular results must use the Most read label.' );
+	$assert( array( $popular_b, $popular_a ) === $sections['read'], 'Popular IDs must retain order and exclude duplicates, lead and inaccessible posts.' );
+	$used = array();
+	foreach ( array( 'lead', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
+		$assert( ! empty( $sections[ $key ] ), "Expected nonempty $key section." );
+		foreach ( $sections[ $key ] as $id ) {
+			$assert( in_array( $id, $posts, true ) && ! in_array( $id, array( $draft, $private, $locked ), true ), "Unexpected post in $key." );
+			$assert( ! in_array( $id, $used, true ), "Duplicate post $id across section allocations." );
+			$used[] = $id;
+		}
+	}
+	$assert( $used === $sections['used'], 'Exclusion list must match all allocated cards.' );
+	$assert( $sections === techzei_tt5_home_v2_sections(), 'Section allocation must be stable within the request.' );
+
+	$all_more = array();
+	$pages = techzei_tt5_home_v2_more_query( $used, 1 )->max_num_pages;
+	$assert( $pages >= 2, 'Fixture must span multiple More Stories pages.' );
+	for ( $page = 1; $page <= $pages; ++$page ) {
+		$_GET['tz_home_page'] = (string) $page;
+		$assert( $page === techzei_tt5_home_v2_page(), 'Page parameter not respected.' );
+		$query = techzei_tt5_home_v2_more_query( $used, $page );
+		$assert( count( $query->posts ) > 0 && count( $query->posts ) <= 12, 'Invalid More Stories page size.' );
+		foreach ( $query->posts as $id ) {
+			$id = (int) $id;
+			$assert( in_array( $id, $posts, true ) && ! in_array( $id, array_merge( $used, $all_more, array( $draft, $private, $locked ) ), true ), 'More Stories repeats or exposes an ineligible post.' );
+			$all_more[] = $id;
+		}
+	}
+	$expected = array_values( array_diff( $posts, $used, array( $draft, $private, $locked ) ) );
+	$actual_sorted = $all_more;
+	sort( $expected );
+	sort( $actual_sorted );
+	$assert( $expected === $actual_sorted, 'Pagination must cover every remaining eligible fixture exactly once.' );
+	$assert( $all_more === array_reverse( $expected ), 'More Stories must remain in descending date order.' );
+	foreach ( array( '0', '-1', 'bad', array( '2' ) ) as $invalid ) {
+		$_GET['tz_home_page'] = $invalid;
+		$assert( 1 === techzei_tt5_home_v2_page(), 'Invalid page must fall back to 1.' );
+	}
+	echo "Homepage v2 WordPress query integration checks passed.\n";
+} finally {
+	if ( $scope ) { remove_action( 'pre_get_posts', $scope, 99 ); }
+	if ( $popular_filter ) { remove_filter( 'techzei_tt5_home_v2_most_read_ids', $popular_filter ); }
+	$_GET = $old_get;
+	update_option( 'sticky_posts', $old_sticky );
+	foreach ( $posts as $id ) { wp_delete_post( $id, true ); }
+	foreach ( $terms as $id ) { wp_delete_term( $id, 'category' ); }
+}
