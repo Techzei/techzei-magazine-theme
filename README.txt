@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.8.15
+Stable tag: 3.8.16
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,11 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.8.16 ==
+
+* Improve homepage rail thumbnails and add a text-only buying-guide row.
+* Align archive breadcrumbs, compact archive cards and standardize category pagination.
 
 == Version 3.8.15 ==
 

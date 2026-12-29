@@ -199,6 +199,9 @@ try {
 	foreach ( array( 'tz-v2-mosaic', 'tz-v2-lead', 'tz-v2-mini-rail', 'tz-v2-most-read', 'tz-v2-guides', 'tz-v2-grid--phones', 'tz-v2-grid--reviews', 'tz-v2-grid--tech', 'tz-v2-grid--topics' ) as $region ) {
 		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );
 	}
+	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-mosaic' ) . ']//*[' . $class( 'tz-v2-guides' ) . ']' )->length, 'Text cards must sit below the mosaic.' );
+	$assert( count( $sections['guides'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--text' ) . ']' )->length, 'Guide row must render text cards.' );
+	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//img' )->length, 'Text cards must not request thumbnails.' );
 	$links = $xpath->query( '//main//h3[' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
 	$seen_urls = array();
 	foreach ( $links as $link ) {

@@ -256,7 +256,10 @@ function techzei_tt5_home_v2_read_list( $sections ) {
 function techzei_tt5_home_v2_card( $id, $variant ) {
 	$attributes = array( 'postId' => $id, 'variant' => $variant );
 	if ( 'hero' === $variant ) { $attributes['imageSizes'] = techzei_tt5_home_v2_hero_sizes(); }
-	if ( 'mini' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 32vw, (max-width: 1023px) 12vw, 90px'; }
+	if ( 'mini' === $variant ) {
+		$attributes['imageSizes'] = '(max-width: 767px) 96px, (max-width: 1023px) 28vw, 220px';
+		$attributes['imageLoading'] = 'eager';
+	}
 	if ( 'horizontal' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 36vw, (max-width: 1023px) 18vw, 220px'; }
 	if ( 'portrait' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 220px'; }
 	if ( 'portrait' === $variant ) {

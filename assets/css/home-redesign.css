@@ -13,7 +13,7 @@
 .tz-home-v2 .tz-v2-mosaic {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2.8fr) minmax(0, 1.2fr);
-	grid-template-areas: "rail lead read" "guides guides read";
+	grid-template-areas: "rail lead read";
 	align-items: stretch;
 	gap: var(--tz-v2-gap);
 }
@@ -31,7 +31,8 @@
 	border-radius: var(--tz-ds-radius, 12px);
 	background: var(--tz-ds-card);
 }
-.tz-home-v2 .tz-v2-mini-rail .tz-ds-card { border: 0; border-radius: 0; box-shadow: none; }
+.tz-home-v2 .tz-v2-mini-rail .tz-ds-card { display: block; border: 0; border-radius: 0; box-shadow: none; }
+.tz-home-v2 .tz-v2-mini-rail .tz-ds-image { width: 100%; aspect-ratio: 16 / 9; }
 .tz-home-v2 .tz-v2-mini-rail .tz-ds-copy { padding: .5rem; }
 .tz-home-v2 .tz-v2-mini-rail .tz-ds-title { font-size: .95rem; }
 .tz-home-v2 .tz-v2-most-read, .tz-home-v2 .tz-v2-sidebar-module {
@@ -78,9 +79,8 @@
 	border-radius: .3rem;
 }
 .tz-home-v2 .tz-v2-most-read a, .tz-home-v2 .tz-v2-sidebar-list a { color: var(--tz-ds-link); overflow-wrap: anywhere; }
-.tz-home-v2 .tz-v2-guides { grid-area: guides; }
+.tz-home-v2 .tz-v2-guides .tz-ds-card--text { border: 0; border-inline-start: 2px solid var(--tz-ds-border); border-radius: 0; box-shadow: none; }
 .tz-home-v2 .tz-v2-section { min-width: 0; margin-block-start: clamp(2rem, 4vw, 3.5rem); }
-.tz-home-v2 .tz-v2-mosaic .tz-v2-guides { margin: 0; }
 .tz-home-v2 .tz-v2-guide-row, .tz-home-v2 .tz-v2-grid {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -122,15 +122,17 @@
 @media (max-width: 1023px) {
 	.tz-home-v2 .tz-v2-mosaic {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
-		grid-template-areas: "rail lead" "read read" "guides guides";
+		grid-template-areas: "rail lead" "read read";
 	}
 	.tz-home-v2 .tz-v2-grid--tech, .tz-home-v2 .tz-v2-grid--reviews, .tz-home-v2 .tz-v2-grid--topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
 	.tz-home-v2 .tz-v2-mosaic {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: "lead" "rail" "read" "guides";
+		grid-template-areas: "lead" "rail" "read";
 	}
+	.tz-home-v2 .tz-v2-mini-rail .tz-ds-card:has(.tz-ds-image) { display: grid; grid-template-columns: 96px minmax(0, 1fr); }
+	.tz-home-v2 .tz-v2-mini-rail .tz-ds-image { aspect-ratio: 4 / 3; }
 	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero { min-height: 0; aspect-ratio: auto; background: var(--tz-ds-card); color: var(--tz-ds-ink); }
 	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero .tz-ds-image { position: relative; z-index: auto; aspect-ratio: 16 / 9; }
 	.tz-home-v2 .tz-v2-lead .tz-ds-card--hero::before { display: none; }

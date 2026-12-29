@@ -14,6 +14,13 @@ function techzei_tt5_archive_sticky_order( $orderby, $query ) {
 }
 add_filter( 'posts_orderby', 'techzei_tt5_archive_sticky_order', 20, 2 );
 
+/** Match the shipped archive template without changing search or author queries. */
+function techzei_tt5_archive_page_size( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ( ! $query->is_category() && ! $query->is_tag() ) ) { return; }
+	$query->set( 'posts_per_page', 10 );
+}
+add_action( 'pre_get_posts', 'techzei_tt5_archive_page_size', 20 );
+
 /** Load the tokens and card styles before the archive overrides. */
 function techzei_tt5_archive_design_assets() {
 	if ( ! is_archive() ) { return; }
@@ -85,7 +92,7 @@ function techzei_tt5_archive_card_images( $html, $parsed, $block ) {
 	} else {
 		$tags->set_attribute( 'loading', 'lazy' );
 		$tags->remove_attribute( 'fetchpriority' );
-		$tags->set_attribute( 'sizes', '(max-width: 1300px) 36vw, 446px' );
+		$tags->set_attribute( 'sizes', '(max-width: 600px) 35vw, (max-width: 959px) 36vw, 220px' );
 	}
 	$html = $tags->get_updated_html();
 	if ( $lead ) {

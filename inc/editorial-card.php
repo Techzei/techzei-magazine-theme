@@ -60,6 +60,9 @@ function techzei_tt5_render_editorial_card( $attributes, $block ) {
 			}
 		}
 		$image_attributes = array( 'alt' => '', 'loading' => 'hero' === $variant ? 'eager' : 'lazy', 'decoding' => 'async' );
+		if ( 'mini' === $variant && 'eager' === ( $attributes['imageLoading'] ?? '' ) ) {
+			$image_attributes['loading'] = 'eager';
+		}
 		if ( ! empty( $attributes['imageSizes'] ) ) {
 			$image_attributes['sizes'] = $attributes['imageSizes'];
 		} elseif ( 'mini' === $variant ) {

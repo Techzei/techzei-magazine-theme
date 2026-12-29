@@ -7,6 +7,7 @@
 }
 .tz-archive-v2 > :is(.tz-breadcrumbs-part, .tz-archive-v2-header, .tz-archive-v2-feed) { width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box; }
 .tz-archive-v2 .tz-breadcrumbs-part { margin: 0 0 var(--tz-ds-space-4); }
+.tz-archive-v2 .tz-breadcrumbs-part .tz-breadcrumbs { width: 100%; max-width: none; margin: 0; }
 .tz-archive-v2-header { margin: 0 0 var(--tz-ds-space-4); padding-bottom: var(--tz-ds-space-4); border-bottom: 1px solid var(--tz-ds-border); }
 .tz-archive-v2-label { display: flex; align-items: center; gap: .5em; margin: 0 0 var(--tz-ds-space-2); font: 700 var(--tz-ds-label-type)/1.4 var(--tz-ds-sans); letter-spacing: .1em; text-transform: uppercase; }
 .tz-archive-v2-label::before { width: .75em; height: .75em; border-radius: 50%; background: var(--tz-ds-dot, var(--tz-ds-dot-other)); content: ""; }
@@ -21,7 +22,8 @@ body.category-how-to .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-archive-v2 .tz-archive-v2-stories { display: grid; gap: var(--tz-ds-space-3); margin: 0; padding: 0; list-style: none; }
 .tz-archive-v2-stories > li { margin: 0; min-width: 0; }
 .tz-archive-v2-stories .tz-ds-card { height: 100%; }
-.tz-archive-v2-stories .tz-ds-copy { align-self: center; padding: var(--tz-ds-space-3); }
+.tz-archive-v2-stories .tz-ds-copy { align-self: center; padding: var(--tz-ds-space-2); }
+.tz-archive-v2-stories .tz-ds-card:not(.tz-archive-lead) .tz-ds-image { aspect-ratio: 4 / 3; }
 .tz-archive-v2-stories .tz-ds-category { line-height: 1.4; }
 .tz-archive-v2 .tz-archive-lead:has(.tz-ds-image) { grid-template-columns: minmax(0, 55%) minmax(0, 1fr); align-items: center; }
 .tz-archive-lead .tz-ds-image { aspect-ratio: 16 / 9; }
@@ -31,8 +33,17 @@ body.category-how-to .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-archive-v2-pagination :is(a, .page-numbers.current) { padding: .4rem .65rem; border-radius: .35rem; }
 .tz-archive-v2-pagination .page-numbers.current { font-weight: 700; border: 1px solid var(--tz-ds-border); }
 .tz-archive-v2-pagination a:focus-visible { outline: 3px solid var(--tz-ds-focus); outline-offset: 3px; }
+@media (min-width: 960px) {
+	.tz-archive-v2 .tz-archive-v2-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.tz-archive-v2-stories > li:has(.tz-archive-lead) { grid-column: 1 / -1; }
+	.tz-archive-v2-stories .tz-archive-lead .tz-ds-copy { padding: var(--tz-ds-space-4); }
+}
+@media (min-width: 601px) and (max-width: 959px) {
+	.tz-archive-v2 .tz-archive-v2-stories { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 600px) {
 	.tz-archive-v2 .tz-archive-lead:has(.tz-ds-image) { grid-template-columns: minmax(0, 1fr); }
 	.tz-archive-v2-stories { gap: var(--tz-ds-space-2); }
 	.tz-archive-v2-stories .tz-ds-copy { padding: var(--tz-ds-space-2); }
+	.tz-archive-v2 .tz-archive-v2-stories .tz-ds-card:not(.tz-archive-lead) { grid-template-columns: minmax(0, 35%) minmax(0, 1fr); }
 }

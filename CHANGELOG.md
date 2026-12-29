@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.16
+
+- Fix hero rail image proportions and move buying guides into a text-only row (#55).
+- Align archive breadcrumbs and compact archive cards; use ten posts per category or tag page (#54).
+
 ## 3.8.15
 
 - Add opt-in AdSense placements, preview mode, consent hooks and setup documentation.

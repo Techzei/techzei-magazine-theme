@@ -7,7 +7,7 @@ const css = (await Promise.all(['design-system.css', 'home-redesign.css'].map(
 	file => readFile(new URL(`../assets/css/${file}`, import.meta.url), 'utf8'),
 ))).join('\n');
 let id = 0;
-const image = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="640" height="400"/%3E';
+const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#314e68"/><circle cx="420" cy="180" r="110" fill="#78b7c4"/><rect x="70" y="90" width="220" height="190" rx="18" fill="#a3c7d2"/></svg>')}`;
 function card(kind) {
 	const n = ++id;
 	return `<article class="tz-ds-card tz-ds-card--${kind}">${kind === 'text' || kind === 'topic' ? '' : `<div class="tz-ds-image"><img src='${image}' alt=""></div>`}
@@ -18,7 +18,7 @@ const groups = { phones: ['horizontal', 6], reviews: ['portrait', 5], tech: ['ve
 const markup = `<main class="tz-home-v2"><div class="tz-v2-mosaic">
 	<div class="tz-v2-lead">${card('hero')}</div><div class="tz-v2-mini-rail">${cards('mini', 3)}</div>
 	<aside class="tz-v2-most-read"><h2>Editor’s picks</h2><ol>${Array.from({ length: 8 }, (_, i) => `<li><a href="#read-${i}"><img src='${image}' alt="" loading="lazy"><span>How to Get a Grok Email Address for Your Grok Bot ${i}</span></a></li>`).join('')}</ol></aside>
-	<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('mini', 3)}</div></section></div>
+	</div><section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('text', 3)}</div></section>
 	${Object.entries(groups).map(([key, [kind, count]]) => `<section class="tz-v2-section"><div class="tz-v2-section-head"><h2>${key}</h2><a href="#${key}">View all</a></div><div class="tz-v2-grid tz-v2-grid--${key}">${cards(kind, count)}</div></section>`).join('')}
 </main>`;
 const browser = await chromium.launch({ headless: true });
@@ -26,7 +26,10 @@ try {
 	for (const width of [360, 768, 1024, 1440]) for (const scheme of ['light', 'dark']) {
 		const page = await browser.newPage({ viewport: { width, height: 900 } });
 		try {
-			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}a{font-size:24px}${css}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
+			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}${css}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
+			if (process.env.TECHZEI_SCREENSHOT_DIR && [360, 1440].includes(width)) {
+				await page.screenshot({ path: `${process.env.TECHZEI_SCREENSHOT_DIR}/techzei-55-${width}-${scheme}.png` });
+			}
 			const layout = await page.evaluate(() => {
 				const rect = el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; };
 				return { width: document.documentElement.scrollWidth,
@@ -37,7 +40,12 @@ try {
 			const label = `${width}px ${scheme}`;
 			assert.ok(layout.width <= width, `${label}: page overflow`);
 			assert.equal(await page.locator('.tz-v2-most-read li a img').count(), 8, `${label}: pick thumbnails`);
-			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-image img').count(), 3, `${label}: guide thumbnails`);
+			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-card--text').count(), 3, `${label}: text cards`);
+			assert.equal(await page.locator('.tz-v2-guide-row img').count(), 0, `${label}: text row has no images`);
+			const railImage = await page.locator('.tz-v2-mini-rail .tz-ds-image').first().evaluate(el => {
+				const r = el.getBoundingClientRect(); return { width: r.width, ratio: r.width / r.height };
+			});
+			assert.ok(railImage.width >= 90 && Math.abs(railImage.ratio - (width < 768 ? 4 / 3 : 16 / 9)) < .05, `${label}: rail thumbnail proportions ${JSON.stringify(railImage)}`);
 			const picks = await page.locator('.tz-v2-most-read li a').first().evaluate(el => ({
 				font: parseFloat(getComputedStyle(el).fontSize),
 				thumb: el.querySelector('img').getBoundingClientRect().width,
