@@ -25,6 +25,17 @@ function techzei_tt5_setup() {
 }
 add_action( 'after_setup_theme', 'techzei_tt5_setup' );
 
+/** Only show an editorially written standfirst, not an auto-generated intro. */
+function techzei_tt5_article_deck( $html, $block, $instance ) {
+	$classes = isset( $block['attrs']['className'] ) ? explode( ' ', $block['attrs']['className'] ) : array();
+	if ( ! in_array( 'tz-article-deck', $classes, true ) ) {
+		return $html;
+	}
+	$post_id = isset( $instance->context['postId'] ) ? absint( $instance->context['postId'] ) : get_the_ID();
+	return $post_id && has_excerpt( $post_id ) ? $html : '';
+}
+add_filter( 'render_block_core/post-excerpt', 'techzei_tt5_article_deck', 10, 3 );
+
 /**
  * Return the labels used by the progressive header and ticker enhancements.
  *

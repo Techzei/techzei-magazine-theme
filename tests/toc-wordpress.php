@@ -63,6 +63,14 @@ try {
 	libxml_use_internal_errors( $previous );
 	$xpath = new DOMXPath( $dom );
 	$items = techzei_tt5_article_toc_heading_items( $id );
+	$toc_items = techzei_tt5_article_toc_items( $id );
+	if ( array( 2, 2, 2 ) !== wp_list_pluck( $toc_items, 'level' ) ) {
+		$failures[] = 'Visible TOC must contain only authored H2 headings.';
+	}
+	$navigation = techzei_tt5_article_toc();
+	if ( false !== strpos( $navigation, 'href="#can-i-use-this-offline"' ) ) {
+		$failures[] = 'H3 leaked into visible navigation.';
+	}
 	if ( 1 !== $xpath->query( '//h2[text()="Generated section"]' )->length ) {
 		$failures[] = 'Synced block was not rendered.';
 	}

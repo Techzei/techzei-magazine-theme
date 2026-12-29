@@ -23,7 +23,14 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"tz-review-verdict-score"} -->
-<p class="tz-review-verdict-score"><strong><?php esc_html_e( 'Score', 'techzei-magazine-theme' ); ?>:</strong> <span aria-label="<?php esc_attr_e( 'Score out of five', 'techzei-magazine-theme' ); ?>">—/5</span></p>
+<p class="tz-review-verdict-score"><strong><?php esc_html_e( 'Score', 'techzei-magazine-theme' ); ?>:</strong> <span><?php esc_html_e( 'Not rated', 'techzei-magazine-theme' ); ?> /10</span></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong><?php esc_html_e( 'Buy it if:', 'techzei-magazine-theme' ); ?></strong> <?php esc_html_e( 'Describe the reader it suits.', 'techzei-magazine-theme' ); ?></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><strong><?php esc_html_e( 'Skip it if:', 'techzei-magazine-theme' ); ?></strong> <?php esc_html_e( 'Describe the better alternative or limitation.', 'techzei-magazine-theme' ); ?></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

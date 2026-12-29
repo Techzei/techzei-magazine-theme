@@ -7,6 +7,50 @@
 	color: var(--wp--preset--color--contrast, #171716);
 }
 
+/* Editable review and buying-guide patterns share the publication palette. */
+.tz-article-deck {
+	max-width: 62ch;
+	margin: .8rem auto 1rem;
+	color: var(--tz-muted);
+	font-family: var(--wp--preset--font-family--system, system-ui, sans-serif);
+	font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+	line-height: 1.5;
+}
+.tz-article-deck .wp-block-post-excerpt__excerpt { margin: 0; }
+.tz-article-head > .tz-article-deck { order: 2; }
+.tz-article-head > .tz-meta { order: 3; }
+.tz-article-head > .tz-section-kicker { order: 4; }
+.tz-review-verdict,
+.tz-price-guide,
+.tz-review-pros-cons {
+	margin-block: 1.75rem;
+	font-family: var(--wp--preset--font-family--system, system-ui, sans-serif);
+	color: var(--tz-ink);
+}
+.tz-review-verdict,
+.tz-price-guide,
+.tz-review-pros-cons > .wp-block-group {
+	padding: clamp(1rem, 2.5vw, 1.5rem);
+	border: 1px solid var(--tz-line);
+	border-radius: var(--tz-card-radius, .35rem);
+	background: var(--tz-surface);
+}
+.tz-review-verdict { border-inline-start: 4px solid var(--tz-accent); }
+.tz-review-verdict-score,
+.tz-price-guide-price { font-weight: 700; }
+.tz-review-pros-cons {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: .85rem;
+}
+.tz-review-pros-cons > .tz-review-pros { border-block-start: 3px solid var(--tz-accent); }
+.tz-review-pros-cons > .tz-review-cons { border-block-start: 3px solid var(--tz-muted); }
+.tz-price-guide-date,
+.tz-price-guide-disclosure { font-size: .875rem; line-height: 1.5; color: var(--tz-muted); }
+@media (max-width: 600px) {
+	.tz-review-pros-cons { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Keep internal and external prose links equally recognizable. */
 .tz-article-content :where(p, li, dd, td, blockquote) a:not(.wp-element-button):not(.wp-block-button__link):not(.tz-legacy-button):not(:has(img)) {
 	text-decoration: underline;
@@ -90,6 +134,14 @@
 	column-gap: .45rem;
 	margin: .55rem 0;
 	line-height: 1.25;
+}
+
+@media (min-width: 901px) {
+	.tz-article-toc-part .tz-article-toc ol {
+		columns: 2;
+		column-gap: 2rem;
+	}
+	.tz-article-toc-part .tz-article-toc li { break-inside: avoid; }
 }
 
 /* A long guide can have dozens of headings. Keep the article opening short on

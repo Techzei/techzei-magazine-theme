@@ -564,33 +564,22 @@ function techzei_tt5_article_toc_heading_items( $post_id ) {
 }
 
 /**
- * Return the headings shown in the TOC, keeping FAQ answers out of long lists.
+ * Return only H2 sections for the visible TOC.
  *
- * FAQ question headings remain in the document and retain their generated IDs;
- * readers can still reach the FAQ section from the TOC and use direct links to
- * individual questions. Only H3 questions below a clearly labelled FAQ H2 are
- * omitted. Other heading structures are left untouched.
+ * H3s still participate in ID generation and assignment, including outside FAQ
+ * sections, so existing deep links and duplicate-ID suffixes remain stable.
  *
  * @param int $post_id Post ID.
  * @return array
  */
 function techzei_tt5_article_toc_items( $post_id ) {
-	$items           = techzei_tt5_article_toc_heading_items( $post_id );
-	$toc_items       = array();
-	$in_faq_section  = false;
-	$faq_section_ids = array( 'faq', 'faqs', 'frequently-asked-questions' );
+	$items     = techzei_tt5_article_toc_heading_items( $post_id );
+	$toc_items = array();
 
 	foreach ( $items as $item ) {
 		if ( 2 === $item['level'] ) {
-			$section_id      = sanitize_title( remove_accents( $item['label'] ) );
-			$in_faq_section = in_array( $section_id, $faq_section_ids, true );
+			$toc_items[] = $item;
 		}
-
-		if ( $in_faq_section && 3 === $item['level'] ) {
-			continue;
-		}
-
-		$toc_items[] = $item;
 	}
 
 	return $toc_items;

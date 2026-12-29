@@ -65,6 +65,11 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/toc-wordpress.php
+      - name: Check article standfirst rendering
+
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/article-deck-wordpress.php
       - name: Check taxonomy lookup equivalence on disposable WordPress
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
@@ -118,6 +123,7 @@ jobs:
         run: |
           php scripts/validate-settings.php
           php tests/editorial-static.php
+          php tests/review-patterns.php
           php tests/protected-content-fixture.php
           php tests/share-urls-fixture.php
           php tests/code-blocks-static.php

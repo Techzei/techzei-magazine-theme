@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.6
+
+- Add optional editorial standfirsts and keep article navigation focused on H2 sections while preserving heading links.
+- Add editable review pros/cons and price-guide patterns with a /10 verdict scale, checked-date and disclosure fields.
+
 ## 3.8.5
 
 - Reuse WordPress's primed term relationships when ranking related stories and sidebar topics.

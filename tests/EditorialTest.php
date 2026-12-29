@@ -305,7 +305,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$content  = '<h2>Repeat</h2><h3 id="manual">Repeat</h3><h2 id="manual">Café setup</h2><h3 id="bad id">⚙</h3>';
 		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
 		$this->go_to( get_permalink( $post_id ) );
-		$items = techzei_tt5_article_toc_items( $post_id );
+		$items = techzei_tt5_article_toc_heading_items( $post_id );
 		$ids   = wp_list_pluck( $items, 'id' );
 
 		$this->assertCount( count( $ids ), array_unique( $ids ) );
@@ -318,7 +318,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 		$this->assertSame( $ids, $matches[1] );
 	}
 
-	public function test_toc_omits_faq_questions_but_preserves_their_heading_ids() {
+	public function test_toc_shows_only_h2_but_preserves_all_heading_ids() {
 		$category = self::factory()->category->create( array( 'name' => 'How To', 'slug' => 'how-to' ) );
 		$content  = '<h2>Setup</h2><h3>Prepare the device</h3><h2 id="faq">Frequently Asked Questions</h2><h3 id="faq-question-one">Can I use this offline?</h3><h3>How long does it take?</h3><h2>Next steps</h2><h3>Keep your recovery method current</h3>';
 		$post_id  = self::factory()->post->create( array( 'post_category' => array( $category ), 'post_content' => $content ) );
@@ -330,7 +330,7 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 			$toc_items     = techzei_tt5_article_toc_items( $post_id );
 			$heading_items = techzei_tt5_article_toc_heading_items( $post_id );
 			$this->assertSame(
-				array( 'Setup', 'Prepare the device', 'Frequently Asked Questions', 'Next steps', 'Keep your recovery method current' ),
+				array( 'Setup', 'Frequently Asked Questions', 'Next steps' ),
 				wp_list_pluck( $toc_items, 'label' )
 			);
 			$this->assertCount( 7, $heading_items );
@@ -340,6 +340,13 @@ class Techzei_Editorial_Test extends WP_UnitTestCase {
 			$this->assertSame( wp_list_pluck( $heading_items, 'id' ), $matches[1] );
 			$this->assertStringContainsString( 'id="faq-question-one"', $rendered );
 			$this->assertStringContainsString( 'id="how-long-does-it-take"', $rendered );
+			$this->assertStringContainsString( 'id="prepare-the-device"', $rendered );
+			$this->assertStringContainsString( 'id="keep-your-recovery-method-current"', $rendered );
+			$navigation = techzei_tt5_article_toc();
+			$this->assertStringContainsString( 'href="#faq"', $navigation );
+			$this->assertStringNotContainsString( 'href="#prepare-the-device"', $navigation );
+			$this->assertStringNotContainsString( 'href="#faq-question-one"', $navigation );
+			$this->assertStringNotContainsString( 'href="#keep-your-recovery-method-current"', $navigation );
 		} finally {
 			wp_reset_postdata();
 		}
