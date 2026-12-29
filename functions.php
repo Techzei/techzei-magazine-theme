@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require get_theme_file_path( 'inc/setup.php' );
 require get_theme_file_path( 'inc/settings.php' );
 require get_theme_file_path( 'inc/editorial.php' );
+require get_theme_file_path( 'inc/article-components.php' );
+require get_theme_file_path( 'inc/review-components.php' );
 require get_theme_file_path( 'inc/authors.php' );
 require get_theme_file_path( 'inc/legacy-shortcodes.php' );
 require get_theme_file_path( 'inc/code-blocks.php' );
@@ -19,6 +21,8 @@ require get_theme_file_path( 'inc/seo.php' );
 require get_theme_file_path( 'inc/design-system.php' );
 require get_theme_file_path( 'inc/editorial-card.php' );
 require get_theme_file_path( 'inc/home-redesign.php' );
+require get_theme_file_path( 'inc/archive.php' );
+require get_theme_file_path( 'inc/experience-controls.php' );
 
 /**
  * Add the body contract used to hide the optional article discovery rail on

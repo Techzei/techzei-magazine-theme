@@ -1,0 +1,31 @@
+<?php
+/** Static archive contract checks. Run: php tests/archive-refresh.php */
+$root = dirname( __DIR__ );
+$css = file_get_contents( $root . '/assets/css/archive.css' );
+$archive = file_get_contents( $root . '/templates/archive.html' );
+$failures = array();
+
+foreach ( array(
+	'archive.html' => array( '"type":"archive"', 'wp:term-description', 'wp:techzei/editorial-card {"variant":"horizontal"}', '"inherit":true', 'wp:query-pagination', 'wp:query-no-results' ),
+	'archive.css' => array( '.tz-archive-v2-header', '.tz-archive-v2-stories', '--tz-ds-dot', '--tz-ds-ink', 'max-width: 600px', ':focus-visible' ),
+) as $file => $markers ) {
+	$source = array( 'archive.css' => $css, 'archive.html' => $archive )[ $file ];
+	foreach ( $markers as $marker ) {
+		if ( false === strpos( $source, $marker ) ) {
+			$failures[] = "{$file}: missing {$marker}";
+		}
+	}
+}
+if ( is_file( $root . '/category.php' ) ) {
+	$failures[] = 'A PHP category override must not bypass the block template hierarchy.';
+}
+if ( false !== strpos( $archive, 'techzei-magazine/archive-styles' ) || is_file( $root . '/patterns/archive-styles.php' ) ) {
+	$failures[] = 'Archive CSS must be enqueued, not injected through a pattern.';
+}
+if ( $failures ) {
+	foreach ( $failures as $failure ) {
+		fwrite( STDERR, "FAIL: {$failure}\n" );
+	}
+	exit( 1 );
+}
+fwrite( STDOUT, "Archive static checks passed.\n" );

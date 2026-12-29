@@ -67,7 +67,7 @@ foreach ( array( 'topic-nav.html', 'discovery-sidebar.html' ) as $topic_part ) {
 }
 
 // Every shipped story card keeps its image decorative and the title link primary.
-foreach ( array( '404.html', 'archive.html', 'author.html', 'front-page.html', 'home.html', 'index.html', 'search.html' ) as $template ) {
+foreach ( array( '404.html', 'author.html', 'front-page.html', 'home.html', 'index.html', 'search.html' ) as $template ) {
 	$template_content = techzei_quality_read( $root . '/templates/' . $template, $failures );
 	preg_match_all( '/<!--\s*wp:post-featured-image\s+(\{[^\n]*?\})\s*\/-->/u', $template_content, $image_blocks );
 	techzei_quality_assert( ! empty( $image_blocks[1] ), $template . ' should include a story-card image block.', $failures );
@@ -76,6 +76,10 @@ foreach ( array( '404.html', 'archive.html', 'author.html', 'front-page.html', '
 		techzei_quality_assert( is_array( $attributes ) && array_key_exists( 'isLink', $attributes ) && false === $attributes['isLink'], $template . ' contains a linked story image that duplicates the headline tab stop.', $failures );
 	}
 }
+
+// The archive uses the shared server-rendered card, whose image is decorative.
+$archive = techzei_quality_read( $root . '/templates/archive.html', $failures );
+techzei_quality_assert( false !== strpos( $archive, 'wp:techzei/editorial-card' ), 'Archive should use the shared editorial card.', $failures );
 
 $valid_fixture = techzei_quality_read( __DIR__ . '/fixtures/blocks/valid-nested.html', $failures );
 techzei_quality_assert( empty( techzei_validate_block_markup( $valid_fixture, 'valid fixture' ) ), 'Valid nested block fixture was rejected.', $failures );

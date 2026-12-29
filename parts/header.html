@@ -1,43 +1,70 @@
-	<!-- wp:group {"align":"wide","className":"tz-shell tz-masthead","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<!-- wp:group {"align":"full","className":"tz-header-bar","layout":{"type":"default"}} -->
+<div class="wp-block-group alignfull tz-header-bar">
+	<!-- wp:group {"align":"wide","className":"tz-shell tz-masthead","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 	<div class="wp-block-group alignwide tz-shell tz-masthead">
 		<!-- wp:group {"className":"tz-brand","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 		<div class="wp-block-group tz-brand">
-			<!-- wp:site-logo {"width":260,"shouldSyncIcon":false} /-->
+			<!-- wp:site-logo {"width":140,"shouldSyncIcon":false} /-->
 			<!-- wp:site-title {"level":0} /-->
-			<!-- wp:site-tagline {"fontSize":"small"} /-->
 		</div>
 		<!-- /wp:group -->
-		<!-- wp:group {"className":"tz-search-controls","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"}} -->
+		<!-- wp:navigation {"overlayMenu":"never","ariaLabel":"Primary","className":"tz-header-primary","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+			<!-- wp:navigation-link {"label":"Home","url":"/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"News","url":"/topics/news/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Buying Guides","url":"/topics/buying-guides/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Apple","url":"/topics/apple/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Android","url":"/topics/android/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Reviews","url":"/topics/review/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"How To","url":"/topics/how-to/","kind":"custom"} /-->
+		<!-- /wp:navigation -->
+		<!-- wp:group {"className":"tz-search-controls","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 		<div class="wp-block-group tz-search-controls">
 			<!-- wp:html -->
+			<div class="tz-header-social" aria-label="Social links">
+				<a href="https://x.com/techzei" aria-label="X">𝕏</a>
+				<a href="https://www.youtube.com/@techzei" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3z" class="tz-icon-cutout"/></svg></a>
+				<a href="/feed/" aria-label="RSS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9" class="tz-icon-stroke"/><circle cx="5" cy="19" r="2"/></svg></a>
+			</div>
+			<button type="button" class="tz-scheme-toggle tz-mode-toggle" data-tz-scheme-toggle hidden aria-label="Dark mode" aria-pressed="false">◐</button>
 			<button class="tz-search-toggle" type="button" aria-controls="tz-header-search" aria-expanded="false" aria-label="Open search" data-tz-search-toggle>
-				<span class="screen-reader-text">Open search</span>
 				<svg class="tz-search-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
 				<svg class="tz-search-close-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+				<span class="tz-search-label">Search</span>
 			</button>
 			<!-- /wp:html -->
 			<!-- wp:search {"label":"Search Techzei","showLabel":false,"placeholder":"Search Techzei…","buttonText":"Search","buttonPosition":"button-inside","buttonUseIcon":true,"anchor":"tz-header-search","className":"tz-header-search"} /-->
+			<!-- wp:html -->
+			<details class="tz-header-search-fallback">
+				<summary>Search</summary>
+				<form role="search" method="get" action="/">
+					<label>Search Techzei <input type="search" name="s" required></label>
+					<button type="submit">Search</button>
+				</form>
+			</details>
+			<details class="tz-header-mobile-menu">
+				<summary>Menu</summary>
+				<nav aria-label="Mobile primary">
+					<a href="/">Home</a>
+					<a href="/topics/news/">News</a>
+					<a href="/topics/buying-guides/">Buying Guides</a>
+					<a href="/topics/apple/">Apple</a>
+					<a href="/topics/android/">Android</a>
+					<a href="/topics/review/">Reviews</a>
+					<a href="/topics/how-to/">How To</a>
+				</nav>
+			</details>
+			<!-- /wp:html -->
 		</div>
 		<!-- /wp:group -->
 	</div>
 	<!-- /wp:group -->
-	<!-- wp:group {"align":"full","className":"tz-nav-wrap","layout":{"type":"constrained"}} -->
-	<div class="wp-block-group alignfull tz-nav-wrap">
-	<!-- wp:navigation {"overlayMenu":"mobile","overlayBackgroundColor":"contrast","overlayTextColor":"base","ariaLabel":"Primary","align":"wide","className":"tz-shell","layout":{"type":"flex","justifyContent":"center","flexWrap":"wrap"}} -->
-		<!-- wp:navigation-link {"label":"Home","url":"/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"News","url":"/topics/news/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"Apple","url":"/topics/apple/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"Android","url":"/topics/android/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"Reviews","url":"/topics/review/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"How To","url":"/topics/how-to/","kind":"custom"} /-->
-		<!-- wp:navigation-link {"label":"Events","url":"/events/","kind":"custom"} /-->
-		<!-- /wp:navigation -->
-	</div>
-	<!-- /wp:group -->
-	<!-- wp:group {"align":"full","className":"tz-reading-progress-wrapper","layout":{"type":"default"}} -->
-	<div class="wp-block-group alignfull tz-reading-progress-wrapper">
-		<!-- wp:html -->
-		<div class="tz-reading-progress" data-tz-reading-progress aria-hidden="true"><span data-tz-reading-progress-bar></span></div>
-		<!-- /wp:html -->
-	</div>
-	<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"quick-links"} /-->
+<!-- wp:group {"align":"full","className":"tz-reading-progress-wrapper","layout":{"type":"default"}} -->
+<div class="wp-block-group alignfull tz-reading-progress-wrapper">
+	<!-- wp:html -->
+	<div class="tz-reading-progress" data-tz-reading-progress aria-hidden="true"><span data-tz-reading-progress-bar></span></div>
+	<!-- /wp:html -->
+</div>
+<!-- /wp:group -->

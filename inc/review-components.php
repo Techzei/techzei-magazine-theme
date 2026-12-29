@@ -1,0 +1,74 @@
+<?php
+/**
+ * Opt-in review shortcodes. Require after the theme bootstrap or from a site plugin.
+ *
+ * Store a numeric 0–10 score in _techzei_review_score on the post. The existing
+ * techzei_tt5_home_v2_review_score filter is shared with cards and sidebars.
+ * An existing provider's non-null value takes precedence over this metadata.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/** Return a valid score or null; zero is a valid score. */
+function techzei_tt5_review_component_score_value( $value ) {
+	return is_numeric( $value ) && is_finite( (float) $value ) && (float) $value >= 0 && (float) $value <= 10 ? (float) $value : null;
+}
+
+/** Supply the shared score only when another provider has not supplied one. */
+function techzei_tt5_review_component_score_filter( $score, $post_id ) {
+	if ( null !== $score ) { return $score; }
+	return techzei_tt5_review_component_score_value( get_post_meta( absint( $post_id ), '_techzei_review_score', true ) );
+}
+add_filter( 'techzei_tt5_home_v2_review_score', 'techzei_tt5_review_component_score_filter', 100, 2 );
+
+/** [techzei_review_verdict verdict="..." for="..." skip="..."] */
+function techzei_tt5_review_verdict_shortcode( $atts ) {
+	$atts = shortcode_atts( array( 'verdict' => '', 'for' => '', 'skip' => '' ), $atts, 'techzei_review_verdict' );
+	$verdict = trim( (string) $atts['verdict'] );
+	$id = get_the_ID();
+	$score = $id ? techzei_tt5_review_component_score_value( apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ) : null;
+	if ( '' === $verdict || null === $score ) { return ''; }
+	$html = '<section class="tz-review-verdict"><h2>' . esc_html__( 'Our verdict', 'techzei-magazine-theme' ) . '</h2>';
+	$html .= '<p class="tz-review-verdict-score"><span class="tz-review-score-badge">' . esc_html( number_format_i18n( $score, 1 ) . '/10' ) . '</span></p>';
+	$html .= '<p>' . esc_html( $verdict ) . '</p>';
+	foreach ( array( 'for' => __( 'Buy it if', 'techzei-magazine-theme' ), 'skip' => __( 'Skip it if', 'techzei-magazine-theme' ) ) as $key => $label ) {
+		if ( '' !== trim( (string) $atts[ $key ] ) ) {
+			$html .= '<p><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $atts[ $key ] ) . '</p>';
+		}
+	}
+	return $html . '</section>';
+}
+add_shortcode( 'techzei_review_verdict', 'techzei_tt5_review_verdict_shortcode' );
+
+/** [techzei_review_pros_cons pros="Fast|Bright" cons="Heavy|Expensive"] */
+function techzei_tt5_review_pros_cons_shortcode( $atts ) {
+	$atts = shortcode_atts( array( 'pros' => '', 'cons' => '' ), $atts, 'techzei_review_pros_cons' );
+	$lists = array();
+	foreach ( array( 'pros', 'cons' ) as $key ) {
+		$lists[ $key ] = array_values( array_filter( array_map( 'trim', explode( '|', (string) $atts[ $key ] ) ), static function ( $item ) { return '' !== $item; } ) );
+	}
+	if ( ! $lists['pros'] || ! $lists['cons'] ) { return ''; }
+	$html = '<div class="tz-review-pros-cons">';
+	foreach ( array( 'pros' => __( 'Pros', 'techzei-magazine-theme' ), 'cons' => __( 'Cons', 'techzei-magazine-theme' ) ) as $key => $label ) {
+		$html .= '<section class="tz-review-' . esc_attr( $key ) . '"><h3>' . esc_html( $label ) . '</h3><ul>';
+		foreach ( $lists[ $key ] as $item ) { $html .= '<li>' . esc_html( $item ) . '</li>'; }
+		$html .= '</ul></section>';
+	}
+	return $html . '</div>';
+}
+add_shortcode( 'techzei_review_pros_cons', 'techzei_tt5_review_pros_cons_shortcode' );
+
+/** [techzei_price_guide product="..." price="..." retailer="..." url="https://..." checked="2026-12-29" disclosure="..."] */
+function techzei_tt5_price_guide_shortcode( $atts ) {
+	$atts = shortcode_atts( array( 'product' => '', 'price' => '', 'retailer' => '', 'url' => '', 'checked' => '', 'disclosure' => '' ), $atts, 'techzei_price_guide' );
+	foreach ( $atts as $value ) { if ( '' === trim( (string) $value ) ) { return ''; } }
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', $atts['checked'], $date ) || ! checkdate( (int) $date[2], (int) $date[3], (int) $date[1] ) ) { return ''; }
+	$url = parse_url( $atts['url'] );
+	if ( ! is_array( $url ) || ! in_array( strtolower( $url['scheme'] ?? '' ), array( 'http', 'https' ), true ) || empty( $url['host'] ) || isset( $url['user'] ) || isset( $url['pass'] ) ) { return ''; }
+	$link = esc_url( $atts['url'], array( 'http', 'https' ) );
+	if ( ! $link ) { return ''; }
+	return '<section class="tz-price-guide"><h3>' . esc_html( $atts['product'] ) . '</h3><p class="tz-price-guide-price">' . esc_html( $atts['price'] ) .
+		' · <a href="' . $link . '" rel="sponsored nofollow noopener">' . esc_html( $atts['retailer'] ) . '</a></p><p class="tz-price-guide-date">' .
+		esc_html__( 'Price checked on:', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( $atts['checked'] ) . '">' . esc_html( $atts['checked'] ) .
+		'</time></p><p class="tz-price-guide-disclosure">' . esc_html( $atts['disclosure'] ) . '</p></section>';
+}
+add_shortcode( 'techzei_price_guide', 'techzei_tt5_price_guide_shortcode' );

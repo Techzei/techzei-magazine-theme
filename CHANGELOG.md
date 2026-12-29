@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.8
+
+- Refresh the sticky header, Quick Links, homepage mosaic and topic archives.
+- Add article and review components, persistent dark mode and opt-in newsletter and sponsored placements.
+- Extend responsive and rendered WordPress regression checks; document staging and rollback gates.
+
 ## 3.8.7
 
 - Add a responsive homepage discovery sidebar with distinct latest-review, reading and follow modules.

@@ -15,6 +15,10 @@ const templateFiles = [
 
 for (const file of templateFiles) {
 	const template = await readFile(new URL(`../templates/${file}`, import.meta.url), 'utf8');
+	if (file === 'archive.html') {
+		assert.match(template, /wp:techzei\/editorial-card/, 'Archive uses the shared card renderer');
+		continue; // Its single-link semantics are covered by design-system-browser.
+	}
 	const imageBlocks = [...template.matchAll(/<!--\s*wp:post-featured-image\s+(\{[^\n]*?\})\s*\/-->/g)];
 	assert.ok(imageBlocks.length, `${file} should have a story image block`);
 	for (const [, rawAttributes] of imageBlocks) {

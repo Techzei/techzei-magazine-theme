@@ -1,0 +1,111 @@
+<?php
+/** Optional article enhancements. Require from the theme bootstrap or a site plugin. */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/** Disabled unless explicitly enabled for this post or by an integration. */
+function techzei_tt5_article_components_enabled( $id ) {
+	return $id && is_singular( 'post' ) && (int) get_queried_object_id() === (int) $id &&
+		(bool) apply_filters( 'techzei_tt5_article_components_enabled', '1' === get_post_meta( $id, '_techzei_article_components', true ), $id );
+}
+
+/** Insert inside the final wrapper without rewriting the block's HTML. */
+function techzei_tt5_article_components_append( $html, $addition, $closing = '</div>' ) {
+	$pos = strrpos( $html, $closing );
+	return false === $pos ? $html : substr_replace( $html, $addition, $pos, 0 );
+}
+
+function techzei_tt5_article_components_group( $html, $block ) {
+	$id = get_queried_object_id();
+	if ( ! techzei_tt5_article_components_enabled( $id ) ) { return $html; }
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( in_array( 'tz-meta', $classes, true ) ) {
+		$published = (int) get_post_time( 'U', true, $id );
+		$modified = (int) get_post_modified_time( 'U', true, $id );
+		if ( $published && $modified > $published ) {
+			$date = get_post_modified_time( get_option( 'date_format' ), false, $id );
+			$iso = get_post_modified_time( DATE_W3C, false, $id );
+			$html = techzei_tt5_article_components_append( $html, '<span class="tz-article-updated">' . esc_html__( 'Last updated', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( $iso ) . '">' . esc_html( $date ) . '</time></span>' );
+		}
+	}
+	if ( ( in_array( 'tz-article-share-top', $classes, true ) || in_array( 'tz-article-share-rail', $classes, true ) ) && false !== strpos( $html, 'tz-share-links' ) ) {
+		$html = techzei_tt5_article_components_append( $html, '<button type="button" class="tz-article-copy-link" data-copy-url="' . esc_url( get_permalink( $id ) ) . '">' . esc_html__( 'Copy link', 'techzei-magazine-theme' ) . '</button><span class="tz-article-copy-status" role="status" aria-live="polite"></span>' );
+	}
+	return $html;
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_article_components_group', 20, 2 );
+
+/** Only show an actual attachment caption or explicitly supplied credit. */
+function techzei_tt5_article_components_image( $html, $block, $instance = null ) {
+	$id = $instance->context['postId'] ?? get_queried_object_id();
+	if ( ! techzei_tt5_article_components_enabled( $id ) || ! $html ) { return $html; }
+	$attachment = get_post_thumbnail_id( $id );
+	if ( ! $attachment ) { return $html; }
+	$credit = get_post_meta( $attachment, '_techzei_image_credit', true );
+	$credit = is_string( $credit ) ? trim( $credit ) : '';
+	$caption = trim( (string) wp_get_attachment_caption( $attachment ) );
+	$credit_html = $credit ? '<span class="tz-article-image-credit">' . esc_html__( 'Credit:', 'techzei-magazine-theme' ) . ' ' . esc_html( $credit ) . '</span>' : '';
+	if ( false !== strpos( $html, '</figcaption>' ) ) {
+		return $credit_html ? techzei_tt5_article_components_append( $html, $credit_html, '</figcaption>' ) : $html;
+	}
+	if ( ! $caption && ! $credit_html ) { return $html; }
+	$caption_html = '<figcaption class="wp-element-caption">' . ( $caption ? wp_kses_post( $caption ) : '' ) . $credit_html . '</figcaption>';
+	return techzei_tt5_article_components_append( $html, $caption_html, '</figure>' );
+}
+add_filter( 'render_block_core/post-featured-image', 'techzei_tt5_article_components_image', 20, 3 );
+
+/** Explicit editorial picks only; exclude the same related IDs used at the end. */
+function techzei_tt5_article_components_more_ids( $id ) {
+	$picks = get_post_meta( $id, '_techzei_more_read_ids', true );
+	if ( ! is_array( $picks ) || ! $picks ) { return array(); }
+	$exclude = array( (int) $id );
+	if ( function_exists( 'techzei_tt5_get_editorial_setting' ) && techzei_tt5_get_editorial_setting( 'articles.related_stories', true ) && function_exists( 'techzei_tt5_related_story_ids' ) ) {
+		$limit = min( 6, max( 2, absint( techzei_tt5_get_editorial_setting( 'articles.related_count', 3 ) ) ) );
+		$exclude = array_merge( $exclude, techzei_tt5_related_story_ids( $id, $limit ) );
+	}
+	$ids = array();
+	foreach ( $picks as $pick ) {
+		if ( ! is_scalar( $pick ) || ! ctype_digit( (string) $pick ) ) { continue; }
+		$pick = (int) $pick;
+		if ( ! $pick || in_array( $pick, $exclude, true ) || in_array( $pick, $ids, true ) ) { continue; }
+		$post = get_post( $pick );
+		if ( ! $post || 'post' !== $post->post_type || 'publish' !== $post->post_status || $post->post_password ) { continue; }
+		$ids[] = $pick;
+		if ( count( $ids ) === 5 ) { break; }
+	}
+	return count( $ids ) >= 4 ? $ids : array();
+}
+
+function techzei_tt5_article_components_content( $html ) {
+	$id = get_queried_object_id();
+	if ( ! techzei_tt5_article_components_enabled( $id ) || (int) get_the_ID() !== (int) $id || false !== strpos( $html, 'class="tz-article-more-read"' ) ) { return $html; }
+	// Insert only at a paragraph boundary; short or non-prose posts remain unchanged.
+	if ( ! preg_match_all( '~</p>\s*(?=<p\b)~i', $html, $matches, PREG_OFFSET_CAPTURE ) || count( $matches[0] ) < 2 ) { return $html; }
+	$ids = techzei_tt5_article_components_more_ids( $id );
+	if ( ! $ids ) { return $html; }
+	$GLOBALS['techzei_tt5_article_more_read_ids'][ $id ] = $ids;
+	$box = '<section class="tz-article-more-read" aria-label="' . esc_attr__( 'More to read', 'techzei-magazine-theme' ) . '"><h2>' . esc_html__( 'More to read', 'techzei-magazine-theme' ) . '</h2><ul>';
+	foreach ( $ids as $pick ) {
+		$thumb_id = get_post_thumbnail_id( $pick );
+		$src = $thumb_id ? wp_get_attachment_image_src( $thumb_id, 'techzei-feed' ) : false;
+		$thumb = $src && ! empty( $src[3] ) ? get_the_post_thumbnail( $pick, 'techzei-feed', array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '88px' ) ) : '';
+		$box .= '<li><a href="' . esc_url( get_permalink( $pick ) ) . '">' . $thumb . '<span>' . esc_html( get_the_title( $pick ) ) . '</span></a></li>';
+	}
+	$box .= '</ul></section>';
+	$offset = $matches[0][1][1] + strlen( $matches[0][1][0] );
+	return substr_replace( $html, $box, $offset, 0 );
+}
+add_filter( 'render_block_core/post-content', 'techzei_tt5_article_components_content', 20 );
+
+/** Guard against a later related-story filter changing its selection. */
+function techzei_tt5_article_components_exclude_related( $ids, $post_id ) {
+	$reserved = $GLOBALS['techzei_tt5_article_more_read_ids'][ $post_id ] ?? array();
+	return $reserved ? array_values( array_diff( $ids, $reserved ) ) : $ids;
+}
+add_filter( 'techzei_tt5_related_story_ids', 'techzei_tt5_article_components_exclude_related', PHP_INT_MAX, 2 );
+
+function techzei_tt5_article_components_script() {
+	if ( techzei_tt5_article_components_enabled( get_queried_object_id() ) ) {
+		wp_enqueue_script( 'techzei-article-components', get_theme_file_uri( 'assets/js/article-components.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/article-components.js' ) ), true );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'techzei_tt5_article_components_script' );

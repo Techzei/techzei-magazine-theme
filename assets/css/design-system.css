@@ -50,6 +50,7 @@
 	--tz-ds-dot-apple: #8a6a9e;
 	--tz-ds-dot-android: #79a84c;
 	--tz-ds-dot-reviews: #e17a61;
+	--tz-ds-dot-buying-guides: #b36b48;
 	--tz-ds-dot-how-to: #bd8743;
 	--tz-ds-dot-ai: #7a72bb;
 	--tz-ds-dot-computing: #537f9f;
@@ -60,6 +61,7 @@
 .tz-category--apple { --tz-ds-dot: var(--tz-ds-dot-apple); }
 .tz-category--android { --tz-ds-dot: var(--tz-ds-dot-android); }
 .tz-category--reviews { --tz-ds-dot: var(--tz-ds-dot-reviews); }
+.tz-category--buying-guides { --tz-ds-dot: var(--tz-ds-dot-buying-guides); }
 .tz-category--how-to { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-category--ai { --tz-ds-dot: var(--tz-ds-dot-ai); }
 .tz-category--computing { --tz-ds-dot: var(--tz-ds-dot-computing); }

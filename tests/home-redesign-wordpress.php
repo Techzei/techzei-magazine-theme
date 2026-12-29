@@ -175,6 +175,24 @@ try {
 		$GLOBALS['wp_query'] = $old_query;
 	}
 	$assert( false !== strpos( $rendered, 'tz-v2-grid--more' ) && false !== strpos( $rendered, 'Next stories' ), 'Rendered homepage must retain its feed and pagination after wp_head.' );
+	$dom = new DOMDocument();
+	$previous_errors = libxml_use_internal_errors( true );
+	$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $rendered );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $previous_errors );
+	$xpath = new DOMXPath( $dom );
+	$class = static function ( $name ) { return 'contains(concat(" ", normalize-space(@class), " "), " ' . $name . ' ")'; };
+	foreach ( array( 'tz-v2-mosaic', 'tz-v2-lead', 'tz-v2-mini-rail', 'tz-v2-most-read', 'tz-v2-guides', 'tz-v2-grid--phones', 'tz-v2-grid--reviews', 'tz-v2-grid--tech', 'tz-v2-grid--topics' ) as $region ) {
+		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );
+	}
+	$links = $xpath->query( '//main//h3[' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
+	$seen_urls = array();
+	foreach ( $links as $link ) {
+		$url = $link->getAttribute( 'href' );
+		$assert( ! isset( $seen_urls[ $url ] ), 'Rendered story repeated: ' . $url );
+		$seen_urls[ $url ] = true;
+	}
+	$assert( count( $seen_urls ) > 20, 'Expected rendered story links from multiple sections.' );
 	echo "Homepage v2 WordPress query integration checks passed.\n";
 } finally {
 	if ( $scope ) { remove_action( 'pre_get_posts', $scope, 99 ); }

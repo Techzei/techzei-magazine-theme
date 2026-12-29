@@ -1,7 +1,7 @@
 # Editorial design system
 
-The `techzei/editorial-card` block is an opt-in foundation. Existing templates are
-unchanged until a later migration. Insert it in the Site Editor, set a post ID,
+The `techzei/editorial-card` block is used by the homepage and archive templates.
+Insert it in the Site Editor, set a post ID,
 or use the enclosing Query Loop's `postId` context. For topic tiles, set a
 category ID. An optional score is explicitly out of 10; no score is inferred.
 Unpublished and password-protected posts are not exposed by the card renderer.
@@ -9,9 +9,8 @@ Unpublished and password-protected posts are not exposed by the card renderer.
 ## Tokens
 
 `assets/css/design-system.css` owns the component tokens. The block stylesheet
-loads with the block, not across the current site. Set `data-tz-scheme="dark"`
-on a containing element to preview dark cards; the site-wide toggle is a
-separate workstream.
+loads with the block. The header dark-mode toggle sets `data-tz-scheme` on the
+document; the same attribute can preview dark cards on a containing element.
 
 | Token family | Purpose |
 | --- | --- |

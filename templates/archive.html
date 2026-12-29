@@ -1,62 +1,35 @@
 <!-- wp:template-part {"slug":"header","tagName":"header","className":"tz-sticky-header"} /-->
 <!-- wp:template-part {"slug":"topic-nav"} /-->
 
-<!-- wp:group {"tagName":"main","align":"wide","className":"tz-shell tz-archive-main","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|60"}}},"layout":{"type":"default"}} -->
-<main class="wp-block-group alignwide tz-shell tz-archive-main" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--60)">
+<!-- wp:group {"tagName":"main","className":"tz-archive-v2","layout":{"type":"default"}} -->
+<main class="wp-block-group tz-archive-v2">
 	<!-- wp:template-part {"slug":"breadcrumbs"} /-->
-	<!-- wp:group {"className":"tz-rule tz-listing-header tz-archive-header","layout":{"type":"constrained"}} -->
-	<div class="wp-block-group tz-rule tz-listing-header tz-archive-header">
-		<!-- wp:paragraph {"className":"tz-section-kicker tz-archive-label"} -->
-		<p class="tz-section-kicker tz-archive-label">Archive</p>
+	<!-- wp:group {"className":"tz-archive-v2-header","layout":{"type":"default"}} -->
+	<div class="wp-block-group tz-archive-v2-header">
+		<!-- wp:paragraph {"className":"tz-archive-v2-label"} -->
+		<p class="tz-archive-v2-label">Topic archive</p>
 		<!-- /wp:paragraph -->
-		<!-- wp:query-title {"type":"archive","showPrefix":false,"className":"tz-page-title tz-archive-title"} /-->
-		<!-- wp:term-description {"className":"tz-archive-description"} /-->
+		<!-- wp:query-title {"type":"archive","showPrefix":false,"className":"tz-archive-v2-title"} /-->
+		<!-- wp:term-description {"className":"tz-archive-v2-description"} /-->
 	</div>
 	<!-- /wp:group -->
-
-	<!-- wp:columns {"className":"tz-content-grid","style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
-	<div class="wp-block-columns tz-content-grid" style="margin-top:var(--wp--preset--spacing--50)">
-		<!-- wp:column -->
-		<div class="wp-block-column">
-			<!-- wp:query {"queryId":22,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true},"className":"tz-feed"} -->
-			<div class="wp-block-query tz-feed">
-				<!-- wp:post-template -->
-					<!-- wp:group {"className":"tz-feed-card tz-story-card","layout":{"type":"default"}} -->
-					<div class="wp-block-group tz-feed-card tz-story-card">
-						<!-- wp:post-featured-image {"isLink":false,"aspectRatio":"3/2","sizeSlug":"techzei-feed","className":"tz-card-media"} /-->
-						<!-- wp:group {"className":"tz-card-body","layout":{"type":"constrained"}} -->
-						<div class="wp-block-group tz-card-body">
-							<!-- wp:post-terms {"term":"category","className":"tz-section-kicker tz-card-kicker"} /-->
-							<!-- wp:post-title {"isLink":true,"level":2,"className":"tz-card-title"} /-->
-							<!-- wp:post-excerpt {"moreText":"","className":"tz-card-excerpt"} /-->
-							<!-- wp:post-date {"className":"tz-meta tz-card-meta"} /-->
-						</div>
-						<!-- /wp:group -->
-					</div>
-					<!-- /wp:group -->
-				<!-- /wp:post-template -->
-				<!-- wp:query-pagination {"className":"tz-pagination","layout":{"type":"flex","justifyContent":"space-between"}} -->
-					<!-- wp:query-pagination-previous {"label":"Newer stories"} /-->
-					<!-- wp:query-pagination-numbers /-->
-					<!-- wp:query-pagination-next {"label":"Older stories"} /-->
-				<!-- /wp:query-pagination -->
-				<!-- wp:query-no-results -->
-					<!-- wp:paragraph {"className":"tz-empty-state"} -->
-					<p class="tz-empty-state">No stories were found in this topic yet. Try another topic or browse the latest stories.</p>
-					<!-- /wp:paragraph -->
-				<!-- /wp:query-no-results -->
-			</div>
-			<!-- /wp:query -->
-		</div>
-		<!-- /wp:column -->
-		<!-- wp:column -->
-		<div class="wp-block-column">
-			<!-- wp:template-part {"slug":"discovery-sidebar"} /-->
-		</div>
-		<!-- /wp:column -->
+	<!-- wp:query {"queryId":22,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true},"className":"tz-archive-v2-feed"} -->
+	<div class="wp-block-query tz-archive-v2-feed">
+		<!-- wp:post-template {"className":"tz-archive-v2-stories"} -->
+			<!-- wp:techzei/editorial-card {"variant":"horizontal"} /-->
+		<!-- /wp:post-template -->
+		<!-- wp:query-pagination {"className":"tz-archive-v2-pagination","layout":{"type":"flex","justifyContent":"space-between"}} -->
+			<!-- wp:query-pagination-previous {"label":"Newer stories"} /-->
+			<!-- wp:query-pagination-numbers /-->
+			<!-- wp:query-pagination-next {"label":"Older stories"} /-->
+		<!-- /wp:query-pagination -->
+		<!-- wp:query-no-results -->
+			<!-- wp:paragraph -->
+			<p>No stories were found in this archive yet.</p>
+			<!-- /wp:paragraph -->
+		<!-- /wp:query-no-results -->
 	</div>
-	<!-- /wp:columns -->
+	<!-- /wp:query -->
 </main>
 <!-- /wp:group -->
-
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

@@ -1,0 +1,160 @@
+/* Enqueue after style.css. The template-part wrapper must not itself stick:
+ * Quick Links and the reading progress row are siblings of the sticky bar. */
+.wp-site-blocks .tz-sticky-header,
+.tz-sticky-header {
+	display: contents !important;
+	position: static !important;
+	box-shadow: none !important;
+}
+
+.tz-header-bar {
+	position: sticky;
+	top: var(--tz-header-offset, 0px);
+	z-index: 30;
+	height: 56px;
+	margin: 0 !important;
+	background: var(--tz-paper, #f7f5f0);
+	color: var(--tz-ink, #171716);
+	border-bottom: 1px solid var(--tz-line, #d8d3ca);
+}
+body:has(.tz-header-bar) { --tz-sticky-header-height: 56px !important; }
+body.tz-sticky-desktop-off .tz-header-bar { position: static; }
+body.tz-sticky-desktop-off:has(.tz-header-bar) { --tz-sticky-header-height: 0px !important; }
+
+.tz-header-bar .tz-masthead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: nowrap !important;
+	gap: .65rem;
+	width: var(--tz-shell, calc(100% - 30px));
+	max-width: none;
+	height: 55px;
+	min-height: 0;
+	margin: 0 auto !important;
+}
+.tz-header-bar .tz-brand { flex: none; gap: 0; margin: 0; }
+.tz-header-bar .tz-brand .wp-block-site-logo { margin: 0; }
+.tz-header-bar .tz-brand .wp-block-site-logo img { display: block; width: auto; max-width: 120px; max-height: 36px; }
+.tz-header-bar .tz-brand .wp-block-site-title { margin: 0; font-size: 1.8rem; line-height: 1; }
+.tz-header-primary .wp-block-navigation__container { gap: .1rem; flex-wrap: nowrap; }
+.tz-header-primary .wp-block-navigation-item__content {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: .35rem .42rem;
+	color: inherit;
+	font-size: .7rem;
+	font-weight: 700;
+	letter-spacing: .07em;
+	text-decoration: none;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.tz-header-primary .wp-block-navigation-item__content:hover { text-decoration: underline; }
+.tz-header-bar .tz-search-controls { display: flex; flex: none; align-items: center; gap: .3rem; margin: 0; }
+.tz-header-social { display: flex; align-items: center; }
+.tz-header-social a, .tz-header-bar .tz-scheme-toggle, .tz-header-bar .tz-search-toggle,
+.tz-header-mobile-menu summary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .3rem;
+	min-width: 36px;
+	min-height: 44px;
+	padding: .25rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tz-header-social svg { width: 19px; height: 19px; fill: currentColor; }
+.tz-icon-cutout { fill: var(--tz-paper, #f7f5f0); }
+.tz-icon-stroke { fill: none; stroke: currentColor; stroke-width: 2; }
+.tz-header-bar [hidden] { display: none !important; }
+.tz-header-bar .tz-search-toggle { width: auto; height: 44px; flex: none; }
+.tz-header-bar .tz-search-toggle svg { flex: none; }
+.tz-header-bar .tz-search-label { font-size: .8rem; font-weight: 700; }
+.tz-header-bar .is-search-open .tz-search-icon { display: none; }
+.tz-header-bar .is-search-open .tz-search-close-icon { display: block; }
+.tz-header-bar .tz-masthead { position: relative; }
+.tz-header-bar .tz-header-search.wp-block-search { top: 55px; }
+.tz-header-mobile-menu { display: none; }
+.tz-header-search-fallback { display: none; }
+html:not(.tz-js) .tz-header-bar .tz-header-search-fallback { display: block; }
+html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: none; }
+.tz-header-search-fallback summary { cursor: pointer; }
+.tz-header-search-fallback form {
+	position: absolute;
+	top: 55px;
+	inset-inline-end: 0;
+	padding: .75rem;
+	background: var(--tz-paper, #f7f5f0);
+	border: 1px solid var(--tz-line, #d8d3ca);
+}
+.tz-header-bar :focus-visible, .tz-quick-links :focus-visible {
+	outline: 3px solid var(--tz-focus, #344d62);
+	outline-offset: 2px;
+}
+
+.tz-quick-links {
+	position: relative;
+	margin: 0 !important;
+	border-bottom: 1px solid var(--tz-line, #d8d3ca);
+	background: var(--tz-surface, #ebe7df);
+	color: var(--tz-ink, #171716);
+}
+.tz-quick-links .tz-quick-links-inner {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap !important;
+	gap: .8rem;
+	width: var(--tz-shell, calc(100% - 30px));
+	max-width: none;
+	min-width: 0;
+	min-height: 38px;
+	margin: 0 auto !important;
+	font-size: .78rem;
+}
+.tz-quick-links-label, .tz-quick-links-newsletter { flex: none; margin: 0; white-space: nowrap; }
+.tz-quick-links-label { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.tz-quick-links .tz-quick-links-list { flex: 1; min-width: 0; overflow-x: auto; padding: 4px; }
+.tz-quick-links-list .wp-block-navigation__container { flex-wrap: nowrap; gap: 1rem; white-space: nowrap; }
+.tz-quick-links a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+.tz-quick-links-newsletter { margin-inline-start: auto; font-weight: 700; }
+
+/* #42 supplies dark tokens before paint. Use its scheme, not a second mode. */
+html[data-tz-theme="dark"] .tz-header-bar .wp-block-site-logo img {
+	background: #f7f5f0;
+	border-radius: .25rem;
+}
+
+@media (max-width: 1100px) {
+	.tz-header-primary, .tz-header-social, .tz-search-label { display: none !important; }
+	.tz-header-mobile-menu { display: block; }
+	.tz-header-mobile-menu summary { list-style: none; font-size: .85rem; font-weight: 700; }
+	.tz-header-mobile-menu summary::-webkit-details-marker { display: none; }
+	.tz-header-mobile-menu[open] nav {
+		position: fixed;
+		inset: calc(var(--tz-header-offset, 0px) + 56px) 0 0;
+		display: flex;
+		flex-direction: column;
+		overflow-y: auto;
+		padding: 1rem max(15px, calc((100vw - 1220px) / 2));
+		background: var(--tz-paper, #f7f5f0);
+		border-top: 1px solid var(--tz-line, #d8d3ca);
+	}
+	.tz-header-mobile-menu nav a {
+		display: flex;
+		align-items: center;
+		min-height: 52px;
+		border-bottom: 1px solid var(--tz-line, #d8d3ca);
+		color: inherit;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	body.tz-sticky-mobile-off .tz-header-bar { position: static; }
+	body.tz-sticky-mobile-off:has(.tz-header-bar) { --tz-sticky-header-height: 0px !important; }
+	.tz-quick-links .tz-quick-links-inner { gap: .5rem; }
+}

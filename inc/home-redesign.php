@@ -44,7 +44,7 @@ function techzei_tt5_home_v2_hero_sizes() {
 }
 
 function techzei_tt5_home_v2_preload() {
-	if ( ! techzei_tt5_home_v2_active() ) { return; }
+	if ( ! techzei_tt5_home_v2_active() || 1 !== techzei_tt5_home_v2_page() ) { return; }
 	$sections = techzei_tt5_home_v2_sections();
 	$id = $sections['lead'] ? get_post_thumbnail_id( $sections['lead'][0] ) : 0;
 	$src = $id ? wp_get_attachment_image_src( $id, 'techzei-hero' ) : false;
@@ -109,6 +109,11 @@ function techzei_tt5_home_v2_sections() {
 	$popular = (array) apply_filters( 'techzei_tt5_home_v2_most_read_ids', array() );
 	$read = $popular ? $take( 5, array(), $popular ) : array();
 	$read_label = __( 'Most read', 'techzei-magazine-theme' );
+	$sticky = array_values( (array) get_option( 'sticky_posts', array() ) );
+	if ( ! $read && $sticky ) {
+		$read = $take( 5, array(), $sticky );
+		if ( $read ) { $read_label = __( 'Editor’s picks', 'techzei-magazine-theme' ); }
+	}
 	if ( ! $read ) {
 		$read = $take( 5 );
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
@@ -155,14 +160,12 @@ function techzei_tt5_home_v2_sidebar_review_card( $id ) {
 
 /** Render homepage-only discovery modules. Scores are supplied by the existing integration. */
 function techzei_tt5_home_v2_sidebar( $sections ) {
+	if ( empty( $sections['review_ids'] ) && ! techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) && ! techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
+		return;
+	}
 	?>
 	<aside class="tz-v2-sidebar" aria-label="<?php esc_attr_e( 'Homepage discovery', 'techzei-magazine-theme' ); ?>">
 		<div class="tz-v2-sidebar-inner">
-		<?php if ( $sections['read'] ) : ?>
-		<section class="tz-v2-sidebar-module"><h2><?php echo esc_html( $sections['read_label'] ); ?></h2><ol class="tz-v2-sidebar-list">
-			<?php foreach ( $sections['read'] as $id ) : ?><li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></li><?php endforeach; ?>
-		</ol></section>
-		<?php endif; ?>
 		<?php if ( $sections['review_ids'] ) : ?>
 		<section class="tz-v2-sidebar-module"><h2><?php esc_html_e( 'Latest reviews', 'techzei-magazine-theme' ); ?></h2><ul class="tz-v2-sidebar-list tz-v2-review-list">
 			<?php foreach ( $sections['review_ids'] as $id ) : ?>
@@ -185,6 +188,19 @@ function techzei_tt5_home_v2_sidebar( $sections ) {
 	<?php
 }
 
+/** Ranked discovery stays in the mosaic; fallback labels never imply analytics. */
+function techzei_tt5_home_v2_read_list( $sections ) {
+	if ( ! $sections['read'] ) { return; }
+	?>
+	<aside class="tz-v2-most-read" aria-labelledby="tz-v2-read-heading">
+		<h2 id="tz-v2-read-heading"><?php echo esc_html( $sections['read_label'] ); ?></h2>
+		<ol><?php foreach ( $sections['read'] as $id ) : ?>
+			<li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></li>
+		<?php endforeach; ?></ol>
+	</aside>
+	<?php
+}
+
 function techzei_tt5_home_v2_card( $id, $variant ) {
 	$attributes = array( 'postId' => $id, 'variant' => $variant );
 	if ( 'hero' === $variant ) { $attributes['imageSizes'] = techzei_tt5_home_v2_hero_sizes(); }
@@ -200,7 +216,20 @@ function techzei_tt5_home_v2_card( $id, $variant ) {
 
 function techzei_tt5_home_v2_topic( $slug ) {
 	$term = get_term_by( 'slug', $slug, 'category' );
-	return $term ? techzei_tt5_render_editorial_card( array( 'termId' => $term->term_id, 'variant' => 'topic' ), (object) array( 'context' => array() ) ) : '';
+	if ( ! $term && 'reviews' === $slug ) { $term = get_term_by( 'slug', 'review', 'category' ); }
+	if ( ! $term ) { return ''; }
+	$url = get_term_link( $term );
+	if ( is_wp_error( $url ) ) { return ''; }
+	$descriptions = array(
+		'phones' => __( 'Smartphones, launches and buying advice.', 'techzei-magazine-theme' ),
+		'apple' => __( 'iPhone, Mac and the Apple ecosystem.', 'techzei-magazine-theme' ),
+		'android' => __( 'Android devices, updates and apps.', 'techzei-magazine-theme' ),
+		'reviews' => __( 'Hands-on verdicts on the latest devices.', 'techzei-magazine-theme' ),
+		'how-to' => __( 'Practical tips and step-by-step guides.', 'techzei-magazine-theme' ),
+	);
+	return sprintf( '<article class="tz-ds-card tz-ds-card--topic tz-category--%1$s"><a href="%2$s"><span class="tz-ds-title">%3$s</span><span class="tz-ds-description">%4$s</span><span class="tz-ds-meta">%5$s</span></a></article>',
+		esc_attr( $slug ), esc_url( $url ), esc_html( $term->name ), esc_html( $descriptions[ $slug ] ?? '' ),
+		esc_html( sprintf( _n( '%s article', '%s articles', $term->count, 'techzei-magazine-theme' ), number_format_i18n( $term->count ) ) ) );
 }
 
 /** Render the remaining chronological feed without repeating any feature cards. */

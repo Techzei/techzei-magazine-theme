@@ -1,0 +1,49 @@
+/** Synthetic browser checks for #42; does not connect to a site or provider. */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+const [theme, tokens, css, script] = await Promise.all([
+	'../style.css', '../assets/css/design-system.css', '../assets/css/experience-controls.css', '../assets/js/experience-controls.js',
+].map(path => readFile(new URL(path, import.meta.url), 'utf8')));
+const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>${script}</script><style>${theme}\n${tokens}\n${css}</style></head><body>
+<header><button data-tz-scheme-toggle class="tz-scheme-toggle tz-mode-toggle" hidden aria-label="Dark mode" aria-pressed="false">◐</button></header>
+<main><article class="tz-ds-card"><h2 class="tz-ds-title"><a href="/story">Story</a></h2></article>
+<aside class="tz-sponsored-slot tz-sponsored-slot--below-hero"><span class="tz-sponsored-label">Sponsored</span><div class="tz-sponsored-space" aria-hidden="true"></div></aside>
+<section class="tz-newsletter-signup"><h2>Newsletter</h2><form><label>Email<input type="email" required></label><button>Subscribe</button></form><p class="tz-newsletter-message" role="status"></p></section></main>
+<footer>Footer</footer></body></html>`;
+const browser = await chromium.launch({ headless: true });
+try {
+	for (const width of [320, 768, 1440]) {
+		const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'dark' });
+		await context.route('https://example.test/**', route => route.fulfill({ contentType: 'text/html', body: html }));
+		const page = await context.newPage();
+		await page.goto('https://example.test/');
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
+		const toggle = page.locator('[data-tz-scheme-toggle]');
+		assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+		const metrics = () => page.evaluate(() => ({
+			overflow: document.documentElement.scrollWidth > innerWidth,
+			label: document.querySelector('.tz-sponsored-label').getBoundingClientRect().height,
+			space: document.querySelector('.tz-sponsored-space').getBoundingClientRect().height,
+			message: document.querySelector('.tz-newsletter-message').getBoundingClientRect().height,
+		}));
+		const before = await metrics();
+		assert.equal(before.overflow, false);
+		assert.ok(before.label > 0 && before.space >= 90);
+		await page.keyboard.press('Tab');
+		assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
+		await page.keyboard.press('Enter');
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
+		await page.goto('https://example.test/next');
+		assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+		await page.reload();
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
+		await page.locator('.tz-newsletter-message').evaluate(el => { el.textContent = 'You are subscribed.'; });
+		assert.equal((await metrics()).message, before.message);
+		await context.close();
+	}
+	console.log('Experience mode, reserved space and responsive checks passed.');
+} finally {
+	await browser.close();
+}

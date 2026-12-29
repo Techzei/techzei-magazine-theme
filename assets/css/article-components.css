@@ -1,0 +1,85 @@
+/* Article-only refresh. Keep content and existing block/shortcode behavior intact. */
+.tz-article-layout .tz-article-head { display: flex; flex-direction: column; align-items: center; }
+.tz-article-layout .tz-article-head > .tz-article-category { order: 0; }
+.tz-article-layout .tz-article-head > .tz-article-title { order: 1; }
+.tz-article-layout .tz-article-category a {
+	display: inline-block;
+	padding: .3rem .75rem;
+	border: 1px solid var(--tz-line);
+	border-radius: 2rem;
+	color: var(--tz-link);
+	font: 700 .75rem/1.3 system-ui, sans-serif;
+	text-decoration: none;
+}
+.tz-article-layout .tz-meta .wp-block-post-author { display: flex; align-items: center; gap: .55rem; }
+.tz-article-layout .tz-meta .wp-block-post-author__avatar img,
+.tz-article-layout .tz-meta .wp-block-post-author__avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; }
+.tz-article-layout .tz-article-share-top { margin: .75rem auto 1.5rem; }
+.tz-article-layout .tz-article-share-top .tz-share-links { justify-content: center; }
+.tz-article-copy-link {
+	border: 1px solid var(--tz-line);
+	border-radius: 2rem;
+	padding: .35rem .7rem;
+	background: var(--tz-surface);
+	color: var(--tz-link);
+	font: 600 .75rem/1.4 system-ui, sans-serif;
+	cursor: pointer;
+}
+.tz-article-copy-link:focus-visible { outline: 2px solid var(--tz-focus); outline-offset: 3px; }
+.tz-article-copy-status { display: block; font: .75rem/1.4 system-ui, sans-serif; }
+.tz-article-updated, .tz-article-image-credit { color: var(--tz-muted); }
+.tz-article-image-credit { display: block; }
+.tz-article-layout .tz-feature-image:has(figcaption) { aspect-ratio: auto; overflow: visible; }
+.tz-article-layout .tz-feature-image:has(figcaption) img { aspect-ratio: 16 / 9; object-fit: cover; }
+.tz-article-more-read { margin-block: 2rem; padding: 1rem; border: 1px solid var(--tz-line); border-radius: var(--tz-card-radius, .35rem); background: var(--tz-surface); }
+.tz-article-more-read h2 { margin: 0 0 .75rem; font: 700 1.25rem/1.3 system-ui, sans-serif; }
+.tz-article-more-read ul { list-style: none; padding: 0; margin: 0; }
+.tz-article-more-read li { margin: 0; padding: .5rem 0; border-top: 1px solid var(--tz-line); }
+.tz-article-more-read a { display: flex; align-items: center; gap: .75rem; }
+.tz-article-more-read img { width: 5.5rem; aspect-ratio: 4 / 3; object-fit: cover; flex: none; }
+.tz-article-layout .tz-article-share-rail { display: none; }
+@media (min-width: 1600px) {
+	.tz-article-layout .tz-article-share-rail:has(.tz-share-links) {
+		display: block;
+		position: sticky;
+		top: calc(var(--tz-sticky-clearance, 0px) + 1rem);
+		float: left;
+		width: 3.25rem;
+		margin-inline-start: -4.25rem;
+		z-index: 2;
+	}
+	.tz-article-share-rail .tz-share-links { flex-direction: column; align-items: center; }
+	.tz-article-share-rail .tz-share-label { display: none; }
+}
+.tz-article-layout :is(.tz-article-content h2, .tz-article-toc a) { scroll-margin-top: calc(var(--tz-sticky-clearance, 0px) + 1rem); }
+.tz-article-layout .tz-article-toc {
+	padding: .25rem 1rem;
+	border: 1px solid var(--tz-line);
+	border-radius: var(--tz-card-radius, .35rem);
+	background: var(--tz-surface);
+}
+.tz-article-content :is(blockquote, .wp-block-pullquote) {
+	border-inline-start: 4px solid var(--tz-accent);
+	padding-inline: 1.25rem;
+	font-family: var(--wp--preset--font-family--editorial, Georgia, serif);
+	font-size: 1.2em;
+}
+.tz-article-content :is(.tz-key-points, .tz-review-pros) li::marker { color: var(--tz-accent-ink); }
+.tz-article-content .tz-key-points { list-style: '✓  '; }
+.tz-review-verdict-score span, .tz-sidebar-review-score {
+	display: inline-block;
+	padding: .25em .65em;
+	border: 1px solid var(--tz-accent-ink);
+	border-radius: 2rem;
+	color: var(--tz-accent-ink);
+	font-weight: 700;
+}
+.tz-article-content .tz-price-guide { border-inline-start: 4px solid var(--tz-accent); }
+.tz-article-content .tz-review-pros { border-block-start: 3px solid var(--tz-accent); }
+.tz-article-content .tz-review-cons { border-block-start: 3px solid var(--tz-muted); }
+.tz-article-content .tz-review-pros-cons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.tz-article-content :is(.tz-review-verdict, .tz-review-pros, .tz-review-cons, .tz-price-guide) { padding: 1rem; background: var(--tz-surface); }
+.tz-article-content figure.wp-block-table { overflow-x: auto; }
+.tz-article-content .wp-block-table th { background: var(--tz-surface); }
+.tz-article-content table :is(th, td) { overflow-wrap: normal; }
+.tz-article-content pre { max-width: 100%; overflow-x: auto; }

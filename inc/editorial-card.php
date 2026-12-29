@@ -10,7 +10,7 @@ function techzei_tt5_card_category_key( $slug ) {
 	if ( 'review' === $slug ) {
 		$slug = 'reviews';
 	}
-	$keys = array( 'phones', 'apple', 'android', 'reviews', 'how-to', 'ai', 'computing', 'news', 'india' );
+	$keys = array( 'phones', 'apple', 'android', 'reviews', 'buying-guides', 'how-to', 'ai', 'computing', 'news', 'india' );
 	return in_array( $slug, $keys, true ) ? $slug : 'other';
 }
 

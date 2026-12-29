@@ -63,6 +63,25 @@ function techzei_tt5_enqueue_assets() {
 	$version = $theme->get( 'Version' );
 
 	wp_enqueue_style( 'techzei-magazine-theme', get_stylesheet_uri(), array(), $version );
+	if ( is_archive() ) {
+		wp_enqueue_style( 'techzei-archive', get_theme_file_uri( 'assets/css/archive.css' ), array( 'techzei-magazine-theme' ), (string) filemtime( get_theme_file_path( 'assets/css/archive.css' ) ) );
+	}
+	if ( is_singular( 'post' ) ) {
+		wp_enqueue_style( 'techzei-article-components', get_theme_file_uri( 'assets/css/article-components.css' ), array( 'techzei-magazine-theme' ), (string) filemtime( get_theme_file_path( 'assets/css/article-components.css' ) ) );
+	}
+	wp_enqueue_style(
+		'techzei-sticky-header',
+		get_theme_file_uri( 'assets/css/sticky-header.css' ),
+		array( 'techzei-magazine-theme' ),
+		(string) filemtime( get_theme_file_path( 'assets/css/sticky-header.css' ) )
+	);
+	wp_enqueue_script(
+		'techzei-sticky-header',
+		get_theme_file_uri( 'assets/js/sticky-header.js' ),
+		array( 'techzei-magazine-theme-navigation-fallback' ),
+		(string) filemtime( get_theme_file_path( 'assets/js/sticky-header.js' ) ),
+		array( 'in_footer' => true, 'strategy' => 'defer' )
+	);
 	wp_enqueue_style(
 		'techzei-magazine-theme-article',
 		get_stylesheet_directory_uri() . '/assets/css/article.css',

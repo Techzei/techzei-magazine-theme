@@ -26,7 +26,7 @@ function get_permalink( $id ) { return '/story/'; }
 require __DIR__ . '/../inc/editorial-card.php';
 $block = (object) array( 'context' => array( 'postId' => 1 ) );
 if ( isset( $argv[1] ) && 'check' === $argv[1] ) {
-	if ( '' !== techzei_tt5_render_editorial_card( array( 'postId' => 3 ), $block ) || '' !== techzei_tt5_render_editorial_card( array( 'postId' => 2 ), $block ) || '' !== techzei_tt5_render_editorial_card( array( 'variant' => 'topic' ), $block ) ) {
+	if ( 'buying-guides' !== techzei_tt5_card_category_key( 'buying-guides' ) || 'reviews' !== techzei_tt5_card_category_key( 'review' ) || 'other' !== techzei_tt5_card_category_key( 'unknown' ) || '' !== techzei_tt5_render_editorial_card( array( 'postId' => 3 ), $block ) || '' !== techzei_tt5_render_editorial_card( array( 'postId' => 2 ), $block ) || '' !== techzei_tt5_render_editorial_card( array( 'variant' => 'topic' ), $block ) ) {
 		exit( 1 );
 	}
 	echo "Card visibility checks passed.\n";
