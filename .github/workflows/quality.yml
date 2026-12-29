@@ -61,6 +61,10 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/home-redesign-wordpress.php
+      - name: Check rendered article TOC targets
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/toc-wordpress.php
 
   validate:
     name: Validate theme and fixtures
