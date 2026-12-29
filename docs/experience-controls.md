@@ -7,8 +7,8 @@ Enable features independently with `techzei_tt5_experience_dark_mode`,
 
 * Use the #47 header's `data-tz-scheme-toggle` button or place
   `[techzei_dark_mode]` in the header. The hidden
-  button is revealed by the early head script. System preference applies until
-  a visitor chooses a mode; localStorage persists it when available. Blocked
+  button is revealed by the early head script. Light is the default regardless
+  of system preference; localStorage persists an explicit choice when available. Blocked
   storage limits persistence to the current page. Allow the inline bootstrap
   under your CSP (e.g. a script hash) and ensure optimization plugins do not defer
   it. Explicitly coloured blocks and third-party widgets need separate visual QA.

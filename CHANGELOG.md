@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.9
+
+- Default to light mode regardless of system preference; retain explicit visitor choices.
+- Restore the dark-mode toggle in older saved header layouts and test both header variants.
+
 ## 3.8.8
 
 - Refresh the sticky header, Quick Links, homepage mosaic and topic archives.

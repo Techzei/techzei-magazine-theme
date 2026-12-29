@@ -19,9 +19,9 @@ try {
 		await context.route('https://example.test/**', route => route.fulfill({ contentType: 'text/html', body: html }));
 		const page = await context.newPage();
 		await page.goto('https://example.test/');
-		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
 		const toggle = page.locator('[data-tz-scheme-toggle]');
-		assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+		assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
 		const metrics = () => page.evaluate(() => ({
 			overflow: document.documentElement.scrollWidth > innerWidth,
 			label: document.querySelector('.tz-sponsored-label').getBoundingClientRect().height,
@@ -34,15 +34,25 @@ try {
 		await page.keyboard.press('Tab');
 		assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
 		await page.keyboard.press('Enter');
-		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
 		await page.goto('https://example.test/next');
-		assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+		assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
 		await page.reload();
-		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
+		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
 		await page.locator('.tz-newsletter-message').evaluate(el => { el.textContent = 'You are subscribed.'; });
 		assert.equal((await metrics()).message, before.message);
 		await context.close();
 	}
+	const legacy = await browser.newContext({ colorScheme: 'dark' });
+	await legacy.route('https://example.test/**', route => route.fulfill({ contentType: 'text/html', body: html.replace(/<header>.*?<\/header>/, '<header><div class="tz-search-controls"></div></header>') }));
+	const legacyPage = await legacy.newPage();
+	await legacyPage.goto('https://example.test/legacy');
+	const legacyToggle = legacyPage.locator('[data-tz-scheme-toggle]');
+	assert.equal(await legacyToggle.count(), 1);
+	assert.equal(await legacyToggle.getAttribute('aria-pressed'), 'false');
+	await legacyToggle.click();
+	assert.equal(await legacyPage.locator('html').getAttribute('data-tz-theme'), 'dark');
+	await legacy.close();
 	console.log('Experience mode, reserved space and responsive checks passed.');
 } finally {
 	await browser.close();
