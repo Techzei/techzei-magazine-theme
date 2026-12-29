@@ -146,16 +146,18 @@ function techzei_tt5_home_v2_sections() {
 		return $ids;
 	};
 	$mini = $take( 3 );
+	// Allow a fuller editorial rail without duplicating stories in other sections.
+	$read_limit = max( 1, min( 12, (int) apply_filters( 'techzei_tt5_home_v2_picks_count', 8 ) ) );
 	$popular = (array) apply_filters( 'techzei_tt5_home_v2_most_read_ids', array() );
-	$read = $popular ? $take( 5, array(), $popular ) : array();
+	$read = $popular ? $take( $read_limit, array(), $popular ) : array();
 	$read_label = __( 'Most read', 'techzei-magazine-theme' );
 	$sticky = array_values( (array) get_option( 'sticky_posts', array() ) );
 	if ( ! $read && $sticky ) {
-		$read = $take( 5, array(), $sticky );
+		$read = $take( $read_limit, array(), $sticky );
 		if ( $read ) { $read_label = __( 'Editor’s picks', 'techzei-magazine-theme' ); }
 	}
 	if ( ! $read ) {
-		$read = $take( 5 );
+		$read = $take( $read_limit );
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
 	}
 	$guides = $take( 3, array( 'buying-guides' ) );
