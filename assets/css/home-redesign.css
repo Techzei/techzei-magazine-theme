@@ -49,6 +49,8 @@
 .tz-home-v2 .tz-v2-most-read ol { margin: 0; padding-inline-start: 1.6rem; }
 .tz-home-v2 .tz-v2-most-read li { padding: .8rem 0; border-top: 1px solid var(--tz-ds-border); font-weight: 700; }
 .tz-home-v2 .tz-v2-most-read li::marker { color: var(--tz-ds-link); }
+.tz-home-v2 .tz-v2-most-read li a { display: flex; align-items: flex-start; gap: .6rem; }
+.tz-home-v2 .tz-v2-most-read li img { display: block; flex: 0 0 4.5rem; width: 4.5rem; height: 3rem; object-fit: cover; border-radius: .3rem; }
 .tz-home-v2 .tz-v2-most-read a, .tz-home-v2 .tz-v2-sidebar-list a { color: var(--tz-ds-link); overflow-wrap: anywhere; }
 .tz-home-v2 .tz-v2-guides { grid-area: guides; }
 .tz-home-v2 .tz-v2-section { min-width: 0; margin-block-start: clamp(2rem, 4vw, 3.5rem); }

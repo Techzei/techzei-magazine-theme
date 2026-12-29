@@ -17,8 +17,8 @@ const cards = (kind, count) => Array.from({ length: count }, () => card(kind)).j
 const groups = { phones: ['horizontal', 6], reviews: ['portrait', 5], tech: ['vertical', 8], topics: ['topic', 5], more: ['horizontal', 12] };
 const markup = `<main class="tz-home-v2"><div class="tz-v2-mosaic">
 	<div class="tz-v2-lead">${card('hero')}</div><div class="tz-v2-mini-rail">${cards('mini', 3)}</div>
-	<aside class="tz-v2-most-read"><h2>Most read</h2><ol>${Array.from({ length: 5 }, (_, i) => `<li><a href="#read-${i}">Popular story ${i}</a></li>`).join('')}</ol></aside>
-	<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('text', 3)}</div></section></div>
+	<aside class="tz-v2-most-read"><h2>Most read</h2><ol>${Array.from({ length: 5 }, (_, i) => `<li><a href="#read-${i}"><img src='${image}' alt="" loading="lazy"><span>Popular story ${i}</span></a></li>`).join('')}</ol></aside>
+	<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('mini', 3)}</div></section></div>
 	${Object.entries(groups).map(([key, [kind, count]]) => `<section class="tz-v2-section"><div class="tz-v2-section-head"><h2>${key}</h2><a href="#${key}">View all</a></div><div class="tz-v2-grid tz-v2-grid--${key}">${cards(kind, count)}</div></section>`).join('')}
 </main>`;
 const browser = await chromium.launch({ headless: true });
@@ -36,6 +36,8 @@ try {
 			});
 			const label = `${width}px ${scheme}`;
 			assert.ok(layout.width <= width, `${label}: page overflow`);
+			assert.equal(await page.locator('.tz-v2-most-read li a img').count(), 5, `${label}: pick thumbnails`);
+			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-image img').count(), 3, `${label}: guide thumbnails`);
 			const { lead, 'mini-rail': rail, 'most-read': read, guides } = layout.regions;
 			if (width < 768) assert.ok(lead.bottom <= rail.y && rail.bottom <= read.y && read.bottom <= guides.y, `${label}: stack order`);
 			else if (width < 1024) assert.ok(rail.right <= lead.x && lead.bottom <= read.y && read.bottom <= guides.y, `${label}: tablet mosaic`);

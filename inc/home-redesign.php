@@ -235,7 +235,14 @@ function techzei_tt5_home_v2_read_list( $sections ) {
 	<aside class="tz-v2-most-read" aria-labelledby="tz-v2-read-heading">
 		<h2 id="tz-v2-read-heading"><?php echo esc_html( $sections['read_label'] ); ?></h2>
 		<ol><?php foreach ( $sections['read'] as $id ) : ?>
-			<li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></li>
+			<li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php
+				$thumbnail_id = get_post_thumbnail_id( $id );
+				$metadata = $thumbnail_id ? wp_get_attachment_metadata( $thumbnail_id ) : array();
+				$size = ! empty( $metadata['sizes']['techzei-card-360'] ) ? 'techzei-card-360' : 'thumbnail';
+				if ( $thumbnail_id ) {
+					echo get_the_post_thumbnail( $id, $size, array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => '72px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				}
+			?><span><?php echo esc_html( get_the_title( $id ) ); ?></span></a></li>
 		<?php endforeach; ?></ol>
 	</aside>
 	<?php

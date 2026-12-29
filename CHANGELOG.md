@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.12
+
+- Add compact thumbnails to homepage discovery picks and buying-guide cards.
+- Preserve lazy loading for below-the-fold images.
+
 ## 3.8.11
 
 - Add an editorial lead override and refine homepage phone selection.
