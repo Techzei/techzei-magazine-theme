@@ -23,7 +23,6 @@ const markup = `<main class="tz-home-v2">
 	<div class="tz-v2-mosaic">
 		<div class="tz-v2-lead">${card('hero')}</div>
 		<div class="tz-v2-mini-rail">${card('mini')}${card('mini')}</div>
-		<aside class="tz-v2-most-read"><h2>Most read</h2><ol><li><a href="#read-1">A story</a></li><li><a href="#read-2">Another story</a></li></ol></aside>
 	</div>
 	<div class="tz-v2-guide-row">${card('horizontal')}${card('horizontal')}</div>
 	${modifiers.map(mod => `<section class="tz-v2-section">
@@ -59,7 +58,7 @@ try {
 					};
 					return {
 						pageWidth: document.documentElement.scrollWidth,
-						mosaic: Object.fromEntries(['lead', 'mini-rail', 'most-read'].map(name => [name, bounds(document.querySelector(`.tz-v2-${name}`))])),
+						mosaic: Object.fromEntries(['lead', 'mini-rail'].map(name => [name, bounds(document.querySelector(`.tz-v2-${name}`))])),
 						regions: [...document.querySelectorAll('.tz-home-v2, .tz-v2-mosaic, .tz-v2-mini-rail, .tz-v2-lead, .tz-v2-most-read, .tz-v2-guide-row, .tz-v2-section, .tz-v2-section-head, .tz-v2-grid, .tz-ds-card, .tz-ds-title a')].map(bounds),
 						grids: mods.map(mod => {
 							const grid = document.querySelector(`.tz-v2-grid--${mod}`);
@@ -68,13 +67,13 @@ try {
 					};
 				}, modifiers);
 				assert.ok(layout.pageWidth <= width + 1, `${label}: page horizontal overflow (${layout.pageWidth})`);
-				const { lead, 'mini-rail': rail, 'most-read': read } = layout.mosaic;
+				const { lead, 'mini-rail': rail } = layout.mosaic;
 				if (width < 768) {
-					assert.ok(lead.y < rail.y && rail.y < read.y, `${label}: mobile mosaic order`);
+					assert.ok(lead.y < rail.y, `${label}: mobile mosaic order`);
 				} else if (width < 1024) {
-					assert.ok(Math.abs(lead.y - rail.y) < 2 && read.y > Math.max(lead.y, rail.y), `${label}: tablet mosaic placement`);
+					assert.ok(Math.abs(lead.y - rail.y) < 2, `${label}: tablet mosaic placement`);
 				} else {
-					assert.ok(rail.x < lead.x && lead.x < read.x && Math.abs(lead.y - read.y) < 2, `${label}: desktop mosaic placement`);
+					assert.ok(rail.x < lead.x && Math.abs(lead.y - rail.y) < 2, `${label}: desktop mosaic placement`);
 				}
 				for (const r of layout.regions) {
 					assert.ok(r.width > 0 && r.height > 0 && r.x >= -1 && r.right <= width + 1, `${label}: hidden or off-screen region ${JSON.stringify(r)}`);
@@ -118,6 +117,15 @@ try {
 				}
 				await page.keyboard.press('Enter');
 				assert.equal(await page.evaluate(() => location.hash), links.at(-1), `${label}: keyboard activation`);
+				// Exercise the new sidebar independently of the legacy mosaic fixture.
+				await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;--tz-sticky-clearance:64px}${styles.join('\n')}</style></head><body data-tz-scheme="${scheme}"><main class="tz-home-v2"><div class="tz-v2-page-layout tz-v2-page-layout--sidebar"><div class="tz-v2-page-stories" style="min-height:2200px"><div class="tz-v2-mosaic"><div class="tz-v2-lead">${card('hero')}</div><div class="tz-v2-mini-rail">${card('mini')}</div></div></div><aside class="tz-v2-sidebar"><div class="tz-v2-sidebar-inner">${['Most read','Latest reviews','Follow Techzei','Newsletter'].map(t => `<section class="tz-v2-sidebar-module"><h2>${t}</h2><a href="#${t}">Link</a><div style="height:300px"></div></section>`).join('')}</div></aside></div></main>`);
+				const sidebar = await page.locator('.tz-v2-sidebar-inner').evaluate(el => ({ position: getComputedStyle(el).position, overflow: getComputedStyle(el).overflowY, height: el.clientHeight, scroll: el.scrollHeight, top: getComputedStyle(el).top, x: el.getBoundingClientRect().x, storiesRight: document.querySelector('.tz-v2-page-stories').getBoundingClientRect().right }));
+				if (width >= 1024) {
+					assert.equal(sidebar.position, 'sticky', label);
+					assert.equal(sidebar.top, '80px', label);
+					assert.equal(sidebar.overflow, 'auto', label);
+					assert.ok(sidebar.scroll > sidebar.height && sidebar.x >= sidebar.storiesRight, label);
+				} else assert.equal(sidebar.position, 'static', label);
 			} finally {
 				await page.close();
 			}

@@ -179,7 +179,7 @@ foreach ( array( 'article-sidebar.html', 'article-toc.html', 'article-toc-sideba
 }
 $article_sidebar = techzei_quality_read( $root . '/parts/article-sidebar.html', $failures );
 $follow_sidebar  = techzei_quality_read( $root . '/parts/follow-techzei.html', $failures );
-techzei_quality_assert( false !== strpos( $article_sidebar, 'tz-sidebar-reviews tz-sticky-sidebar-module' ), 'Latest reviews must be one of the explicitly sticky sidebar modules.', $failures );
+techzei_quality_assert( false !== strpos( $article_sidebar, 'tz-sidebar-reviews' ) && false === strpos( $article_sidebar, 'tz-sidebar-reviews tz-sticky-sidebar-module' ), 'Latest reviews must remain in flow so the list cannot obscure sticky modules.', $failures );
 techzei_quality_assert( false !== strpos( $follow_sidebar, 'tz-sidebar-follow tz-sticky-sidebar-module' ), 'Follow Techzei must be one of the explicitly sticky sidebar modules.', $failures );
 techzei_quality_assert( false === strpos( $article_sidebar, 'tz-sidebar-latest-module tz-sticky-sidebar-module' ), 'The long Latest stories list must remain non-sticky.', $failures );
 

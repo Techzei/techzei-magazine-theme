@@ -26,6 +26,7 @@ $old_sticky = get_option( 'sticky_posts', array() );
 $old_get = $_GET;
 $scope = null;
 $popular_filter = null;
+$old_settings_cache = $GLOBALS['techzei_tt5_settings_resolved_cache'] ?? null;
 $assert = static function ( $condition, $message ) {
 	if ( ! $condition ) {
 		throw new RuntimeException( $message );
@@ -50,7 +51,7 @@ try {
 		$categories[ $slug ] = (int) $created['term_id'];
 	}
 	$make_post = static function ( $index, $category_ids = array(), $status = 'publish', $password = '' ) use ( &$posts ) {
-		$date = gmdate( 'Y-m-d H:i:s', strtotime( '2020-01-01 00:00:00 UTC' ) + $index * 60 );
+		$date = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS + $index * 60 );
 		$id = wp_insert_post( array(
 			'post_type' => 'post', 'post_status' => $status, 'post_title' => 'Home v2 fixture ' . wp_generate_uuid4(),
 			'post_content' => 'Disposable integration fixture.', 'post_date' => $date,
@@ -69,14 +70,20 @@ try {
 	update_post_meta( $old_sticky, '_thumbnail_id', 1 );
 	$popular_a = $make_post( 1 );
 	$popular_b = $make_post( 2 );
+	$stale_review = $make_post( -200000, array( $categories['reviews'] ) );
+	$review_fixtures = array();
 	for ( $i = 3; $i < 65; ++$i ) {
 		$ids = array();
 		if ( $i < 15 ) { $ids[] = $categories['buying-guides']; }
 		if ( $i >= 8 && $i < 30 ) { $ids[] = $categories['phones']; $ids[] = $categories['india']; }
 		if ( $i >= 20 && $i < 40 ) { $ids[] = $categories['reviews']; }
 		if ( $i >= 30 && $i < 50 ) { $ids[] = $categories['ai']; }
-		$make_post( $i, $ids );
+		$id = $make_post( $i, $ids );
+		if ( $i >= 20 && $i < 40 ) { $review_fixtures[] = $id; }
 	}
+	// The configured category must win even if another review alias exists.
+	$GLOBALS['techzei_tt5_settings_resolved_cache'] = techzei_tt5_settings_resolved_values();
+	$GLOBALS['techzei_tt5_settings_resolved_cache']['sidebar']['review_category'] = $categories['reviews'];
 	$draft = $make_post( 100, array(), 'draft' );
 	$private = $make_post( 101, array(), 'private' );
 	$locked = $make_post( 102, array(), 'publish', 'fixture-password' );
@@ -99,11 +106,13 @@ try {
 	};
 	add_filter( 'techzei_tt5_home_v2_most_read_ids', $popular_filter );
 	$sections = techzei_tt5_home_v2_sections();
+	$assert( array_slice( array_reverse( $review_fixtures ), 0, 4 ) === $sections['review_ids'], 'Sidebar must select the four newest configured-category reviews: ' . wp_json_encode( $sections['review_ids'] ) . ' expected ' . wp_json_encode( array_slice( array_reverse( $review_fixtures ), 0, 4 ) ) );
+	$assert( ! in_array( $stale_review, $sections['review_ids'], true ), 'Stale reviews must not appear in the sidebar.' );
 	$assert( array( $lead ) === $sections['lead'], 'Latest image post must lead instead of an old sticky.' );
 	$assert( __( 'Most read', 'techzei-magazine-theme' ) === $sections['read_label'], 'Filtered popular results must use the Most read label.' );
 	$assert( array( $popular_b, $popular_a ) === $sections['read'], 'Popular IDs must retain order and exclude duplicates, lead and inaccessible posts.' );
 	$used = array();
-	foreach ( array( 'lead', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
+	foreach ( array( 'review_ids', 'lead', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
 		$assert( ! empty( $sections[ $key ] ), "Expected nonempty $key section." );
 		foreach ( $sections[ $key ] as $id ) {
 			$assert( in_array( $id, $posts, true ) && ! in_array( $id, array( $draft, $private, $locked ), true ), "Unexpected post in $key." );
@@ -129,11 +138,17 @@ try {
 		}
 	}
 	$expected = array_values( array_diff( $posts, $used, array( $draft, $private, $locked ) ) );
+	$expected_order = $expected;
+	usort( $expected_order, static function ( $a, $b ) {
+		$date_a = get_post_field( 'post_date', $a );
+		$date_b = get_post_field( 'post_date', $b );
+		return $date_a === $date_b ? $b <=> $a : strcmp( $date_b, $date_a );
+	} );
 	$actual_sorted = $all_more;
 	sort( $expected );
 	sort( $actual_sorted );
 	$assert( $expected === $actual_sorted, 'Pagination must cover every remaining eligible fixture exactly once.' );
-	$assert( $all_more === array_reverse( $expected ), 'More Stories must remain in descending date order.' );
+	$assert( $all_more === $expected_order, 'More Stories must remain in descending date order.' );
 	foreach ( array( '0', '-1', 'bad', array( '2' ) ) as $invalid ) {
 		$_GET['tz_home_page'] = $invalid;
 		$assert( 1 === techzei_tt5_home_v2_page(), 'Invalid page must fall back to 1.' );
@@ -164,6 +179,7 @@ try {
 } finally {
 	if ( $scope ) { remove_action( 'pre_get_posts', $scope, 99 ); }
 	if ( $popular_filter ) { remove_filter( 'techzei_tt5_home_v2_most_read_ids', $popular_filter ); }
+	if ( null === $old_settings_cache ) { unset( $GLOBALS['techzei_tt5_settings_resolved_cache'] ); } else { $GLOBALS['techzei_tt5_settings_resolved_cache'] = $old_settings_cache; }
 	$_GET = $old_get;
 	update_option( 'sticky_posts', $old_sticky );
 	foreach ( $posts as $id ) { wp_delete_post( $id, true ); }

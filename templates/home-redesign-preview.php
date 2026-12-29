@@ -19,15 +19,12 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 	<?php echo $tz_home_v2_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered theme blocks. ?>
 	<main class="tz-home-v2">
 		<h1 class="tz-visually-hidden"><?php esc_html_e( 'Techzei — independent technology journalism', 'techzei-magazine-theme' ); ?></h1>
+		<div class="tz-v2-page-layout<?php echo 1 === $tz_home_v2_page ? ' tz-v2-page-layout--sidebar' : ''; ?>">
+		<div class="tz-v2-page-stories">
 		<?php if ( 1 === $tz_home_v2_page ) : ?>
 		<div class="tz-v2-mosaic">
 			<div class="tz-v2-lead"><?php foreach ( $tz_home_v2_sections['lead'] as $id ) { echo techzei_tt5_home_v2_card( $id, 'hero' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 			<div class="tz-v2-mini-rail"><?php foreach ( $tz_home_v2_sections['mini'] as $id ) { echo techzei_tt5_home_v2_card( $id, 'mini' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-			<?php if ( $tz_home_v2_sections['read'] ) : ?>
-			<aside class="tz-v2-most-read"><h2><?php echo esc_html( $tz_home_v2_sections['read_label'] ); ?></h2><ol>
-				<?php foreach ( $tz_home_v2_sections['read'] as $id ) : ?><li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></li><?php endforeach; ?>
-			</ol></aside>
-			<?php endif; ?>
 		</div>
 		<?php if ( $tz_home_v2_sections['guides'] ) : ?>
 		<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2><?php esc_html_e( 'Buying guides', 'techzei-magazine-theme' ); ?></h2><?php $term = get_term_by( 'slug', 'buying-guides', 'category' ); if ( $term ) { ?><a href="<?php echo esc_url( get_category_link( $term->term_id ) ); ?>"><?php esc_html_e( 'View all', 'techzei-magazine-theme' ); ?></a><?php } ?></div>
@@ -60,6 +57,9 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 			</nav>
 		</section>
 		<?php endif; ?>
+		</div>
+		<?php if ( 1 === $tz_home_v2_page ) { techzei_tt5_home_v2_sidebar( $tz_home_v2_sections ); } ?>
+		</div>
 	</main>
 	<?php echo $tz_home_v2_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered theme blocks. ?>
 </div>

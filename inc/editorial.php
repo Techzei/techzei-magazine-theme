@@ -1152,29 +1152,45 @@ function techzei_tt5_latest_stories() {
 }
 add_shortcode( 'techzei_latest_stories', 'techzei_tt5_latest_stories' );
 
-/** Render the old-theme-style review discovery list for article sidebars. */
+/** Maximum age for sidebar reviews; publishers may override the default. */
+function techzei_tt5_latest_review_max_age_days() {
+	return min( 3650, max( 1, absint( apply_filters( 'techzei_tt5_latest_review_max_age_days', 90 ) ) ) );
+}
+
+/** Resolve the configured review category, or a real review category if unset. */
+function techzei_tt5_review_category_id() {
+	$id = absint( techzei_tt5_get_editorial_setting( 'sidebar.review_category', 0 ) );
+	$term = $id ? get_term( $id, 'category' ) : false;
+	if ( $term && ! is_wp_error( $term ) ) {
+		return (int) $term->term_id;
+	}
+	foreach ( array( 'reviews', 'review' ) as $slug ) {
+		$term = get_term_by( 'slug', $slug, 'category' );
+		if ( $term && ! is_wp_error( $term ) ) {
+			return (int) $term->term_id;
+		}
+	}
+	return 0;
+}
+
+/** Render the review discovery list for article sidebars. */
 function techzei_tt5_latest_reviews() {
 	if ( ! techzei_tt5_get_editorial_setting( 'sidebar.reviews', true ) ) {
 		return '';
 	}
 	$current_post_id = get_the_ID();
-	$settings_loaded = function_exists( 'techzei_tt5_get_settings' ) || function_exists( 'techzei_tt5_get_setting' );
-	$review_term_id = absint( techzei_tt5_get_editorial_setting( 'sidebar.review_category', 0 ) );
-	if ( $settings_loaded ) {
-		$review_term = $review_term_id ? get_term( $review_term_id, 'category' ) : false;
-		if ( ! $review_term || is_wp_error( $review_term ) ) {
-			return '';
-		}
-		$review_tax_query = array( array( 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => array( $review_term_id ) ) );
-	} else {
-		$review_tax_query = array( array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => array( 'review' ) ) );
+	$review_term_id = techzei_tt5_review_category_id();
+	if ( ! $review_term_id ) {
+		return '';
 	}
+	$review_tax_query = array( array( 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => array( $review_term_id ) ) );
 	$max_age = min( 10, max( 1, absint( techzei_tt5_get_editorial_setting( 'sidebar.review_max_age', 5 ) ) ) );
+	$max_days = min( $max_age * 365, techzei_tt5_latest_review_max_age_days() );
 	$limit = min( 6, max( 2, absint( techzei_tt5_get_editorial_setting( 'sidebar.review_count', 4 ) ) ) );
-	$cache_key = techzei_tt5_editorial_cache_key( 'reviews', $current_post_id, array( 'limit' => $limit, 'term' => $review_term_id, 'max_age' => $max_age ) );
+	$cache_key = techzei_tt5_editorial_cache_key( 'reviews', $current_post_id, array( 'limit' => $limit, 'term' => $review_term_id, 'max_days' => $max_days ) );
 	$ids = techzei_tt5_editorial_ids_cache_get( $cache_key );
 	if ( null === $ids ) {
-		$query = techzei_tt5_editorial_query( array( 'posts_per_page' => $limit, 'post__not_in' => array( $current_post_id ), 'orderby' => 'date', 'order' => 'DESC', 'tax_query' => $review_tax_query, 'date_query' => array( array( 'after' => gmdate( 'Y-m-d', strtotime( '-' . $max_age . ' years' ) ), 'inclusive' => true ) ) ) );
+		$query = techzei_tt5_editorial_query( array( 'posts_per_page' => $limit, 'post__not_in' => array( $current_post_id ), 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'tax_query' => $review_tax_query, 'date_query' => array( array( 'after' => gmdate( 'Y-m-d', time() - $max_days * DAY_IN_SECONDS ), 'inclusive' => true ) ) ) );
 		techzei_tt5_prime_editorial_posts( $query );
 		$ids = techzei_tt5_normalize_editorial_ids( wp_list_pluck( $query->posts, 'ID' ), $limit, array( $current_post_id ) );
 		techzei_tt5_editorial_ids_cache_set( $cache_key, $ids );
@@ -1245,6 +1261,13 @@ function techzei_tt5_render_story_list( $posts, $class, $kicker = '', $heading =
 			$output .= '<span class="tz-story-thumb tz-story-thumb-placeholder" aria-hidden="true"></span>';
 		}
 		$output .= '<div class="tz-story-copy"><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a>';
+		if ( 'tz-latest-reviews' === $class ) {
+			// Share the homepage integration point; absent or invalid scores stay hidden.
+			$score = apply_filters( 'techzei_tt5_home_v2_review_score', null, $post->ID );
+			if ( is_numeric( $score ) && $score >= 0 && $score <= 10 ) {
+				$output .= '<span class="tz-sidebar-review-score">' . esc_html( number_format_i18n( (float) $score, 1 ) . '/10' ) . '</span>';
+			}
+		}
 		$output .= '<time datetime="' . esc_attr( get_the_date( DATE_W3C ) ) . '">' . esc_html( get_the_date() ) . '</time></div></li>';
 	}
 	wp_reset_postdata();

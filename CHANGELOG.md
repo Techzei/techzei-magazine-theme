@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.7
+
+- Add a responsive homepage discovery sidebar with distinct latest-review, reading and follow modules.
+- Keep article review lists in normal flow, align sidebar heading sizes and show available /10 scores.
+- Limit sidebar reviews to 90 days by default; override with `techzei_tt5_latest_review_max_age_days`. Scores use the existing `techzei_tt5_home_v2_review_score` filter and are omitted when unavailable.
+
 ## 3.8.6
 
 - Add optional editorial standfirsts and keep article navigation focused on H2 sections while preserving heading links.

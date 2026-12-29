@@ -89,12 +89,13 @@ function techzei_tt5_home_v2_sections() {
 		return $sections;
 	}
 	$used = array();
+	$review_ids = techzei_tt5_home_v2_latest_reviews( $used );
+	$used = $review_ids;
 	$take = static function ( $limit, $slugs = array(), $preferred = array(), $image = false ) use ( &$used ) {
 		$ids = techzei_tt5_home_v2_ids( $limit, $used, $slugs, $preferred, $image );
 		$used = array_values( array_unique( array_merge( $used, $ids ) ) );
 		return $ids;
 	};
-	$sticky = (array) get_option( 'sticky_posts', array() );
 	// Sticky posts can remain pinned for months. Use the latest image story by
 	// default; an explicit editorial filter can still nominate a lead.
 	$lead = $take( 1, array(), (array) apply_filters( 'techzei_tt5_home_v2_lead_ids', array() ), true );
@@ -109,10 +110,6 @@ function techzei_tt5_home_v2_sections() {
 	$read = $popular ? $take( 5, array(), $popular ) : array();
 	$read_label = __( 'Most read', 'techzei-magazine-theme' );
 	if ( ! $read ) {
-		$read = $sticky ? $take( 5, array(), $sticky ) : array();
-		$read_label = __( 'Editor’s picks', 'techzei-magazine-theme' );
-	}
-	if ( ! $read ) {
 		$read = $take( 5 );
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
 	}
@@ -120,8 +117,72 @@ function techzei_tt5_home_v2_sections() {
 	$phones = $take( 6, array( 'phones' ) );
 	$reviews = $take( 5, array( 'review', 'reviews', 'buying-guides' ) );
 	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ) );
-	$sections = compact( 'lead', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );
+	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );
 	return $sections;
+}
+
+/** Latest published reviews, not buying guides or sticky posts. */
+function techzei_tt5_home_v2_latest_reviews( $exclude ) {
+	if ( ! techzei_tt5_get_editorial_setting( 'sidebar.reviews', true ) ) {
+		return array();
+	}
+	$category = absint( techzei_tt5_get_editorial_setting( 'sidebar.review_category', 0 ) );
+	$max_days = techzei_tt5_latest_review_max_age_days();
+	$args = array(
+		'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
+		'posts_per_page' => 4, 'fields' => 'ids', 'post__not_in' => $exclude,
+		'ignore_sticky_posts' => true, 'no_found_rows' => true,
+		'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'date_query' => array( array( 'after' => gmdate( 'Y-m-d', time() - $max_days * DAY_IN_SECONDS ), 'inclusive' => true ) ),
+		'tax_query' => array( array( 'taxonomy' => 'category', 'field' => $category ? 'term_id' : 'slug', 'terms' => $category ? array( $category ) : array( 'review', 'reviews' ), 'include_children' => false ) ),
+	);
+	return array_map( 'absint', get_posts( $args ) );
+}
+
+/** Use the shared responsive card renderer, but never serve an original as a thumbnail. */
+function techzei_tt5_home_v2_sidebar_review_card( $id ) {
+	$guard = static function ( $html, $post_id, $thumbnail_id, $size ) {
+		$src = wp_get_attachment_image_src( $thumbnail_id, $size );
+		return $src && ! empty( $src[3] ) ? $html : '';
+	};
+	add_filter( 'post_thumbnail_html', $guard, 10, 4 );
+	try {
+		return techzei_tt5_render_editorial_card( array( 'postId' => $id, 'variant' => 'mini', 'score' => apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ), (object) array( 'context' => array() ) );
+	} finally {
+		remove_filter( 'post_thumbnail_html', $guard, 10 );
+	}
+}
+
+/** Render homepage-only discovery modules. Scores are supplied by the existing integration. */
+function techzei_tt5_home_v2_sidebar( $sections ) {
+	?>
+	<aside class="tz-v2-sidebar" aria-label="<?php esc_attr_e( 'Homepage discovery', 'techzei-magazine-theme' ); ?>">
+		<div class="tz-v2-sidebar-inner">
+		<?php if ( $sections['read'] ) : ?>
+		<section class="tz-v2-sidebar-module"><h2><?php echo esc_html( $sections['read_label'] ); ?></h2><ol class="tz-v2-sidebar-list">
+			<?php foreach ( $sections['read'] as $id ) : ?><li><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></li><?php endforeach; ?>
+		</ol></section>
+		<?php endif; ?>
+		<?php if ( $sections['review_ids'] ) : ?>
+		<section class="tz-v2-sidebar-module"><h2><?php esc_html_e( 'Latest reviews', 'techzei-magazine-theme' ); ?></h2><ul class="tz-v2-sidebar-list tz-v2-review-list">
+			<?php foreach ( $sections['review_ids'] as $id ) : ?>
+			<li><?php echo techzei_tt5_home_v2_sidebar_review_card( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li>
+			<?php endforeach; ?>
+		</ul></section>
+		<?php endif; ?>
+		<?php if ( techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) ) : ?>
+		<section class="tz-v2-sidebar-module"><h2><?php esc_html_e( 'Follow Techzei', 'techzei-magazine-theme' ); ?></h2><ul class="tz-v2-sidebar-list">
+			<li><a href="<?php echo esc_url( home_url( '/feed/' ) ); ?>">RSS</a></li>
+			<li><a href="https://twitter.com/techzei">X / Twitter</a></li>
+			<li><a href="https://www.youtube.com/@techzei">YouTube</a></li>
+		</ul></section>
+		<?php endif; ?>
+		<?php if ( techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
+			echo do_blocks( '<!-- wp:template-part {"slug":"newsletter-cta"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		} ?>
+		</div>
+	</aside>
+	<?php
 }
 
 function techzei_tt5_home_v2_card( $id, $variant ) {

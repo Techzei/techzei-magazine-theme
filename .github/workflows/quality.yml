@@ -70,6 +70,10 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/article-deck-wordpress.php
+      - name: Check sidebar review rendering
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/sidebar-wordpress.php
       - name: Check taxonomy lookup equivalence on disposable WordPress
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
@@ -161,6 +165,7 @@ jobs:
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs
+          node tests/sidebar-layout-browser.mjs
 
       - name: Upload browser diagnostics on failure
         if: failure()
