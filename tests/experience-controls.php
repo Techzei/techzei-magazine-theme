@@ -29,6 +29,7 @@ tz_test( false !== strpos( techzei_tt5_experience_toggle(), 'hidden' ), 'Toggle 
 tz_test( '' === techzei_tt5_experience_newsletter( array() ), 'No provider means no form.' );
 $GLOBALS['tz_filters']['techzei_tt5_newsletter_provider'] = static function () { return 'subscribed'; };
 tz_test( false !== strpos( techzei_tt5_experience_newsletter( array( 'placement' => 'footer' ) ), 'tz-newsletter-signup--footer' ), 'Footer form missing.' );
+tz_test( false !== strpos( techzei_tt5_experience_newsletter( array() ), 'Your email is sent to our newsletter provider' ), 'Privacy explanation missing when policy URL exists.' );
 tz_test( 'invalid' === techzei_tt5_experience_signup_result( 'bad', static function () { throw new RuntimeException(); } ), 'Invalid email reached provider.' );
 foreach ( array( 'subscribed', 'already_subscribed', 'error' ) as $state ) {
 	tz_test( $state === techzei_tt5_experience_signup_result( 'reader@example.test', static function () use ( $state ) { return $state; } ), 'Provider result mismatch.' );

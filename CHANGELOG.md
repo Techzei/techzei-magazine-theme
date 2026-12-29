@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.13
+
+- Refine archive layouts, homepage discovery cards, and optional article and review components.
+- Improve dark-mode contrast and newsletter privacy messaging.
+- Add archive browser coverage and document production QA and rollout gates.
+
 ## 3.8.12
 
 - Add compact thumbnails to homepage discovery picks and buying-guide cards.

@@ -60,7 +60,7 @@ function techzei_tt5_experience_newsletter( $atts ) {
 	return '<section class="tz-newsletter-signup tz-newsletter-signup--' . esc_attr( $placement ) . '"><h2>' . esc_html__( 'The Techzei newsletter', 'techzei-magazine-theme' ) . '</h2><p>' . esc_html__( 'Get our latest technology stories in your inbox.', 'techzei-magazine-theme' ) . '</p>' .
 		'<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tz_newsletter_signup">' . wp_nonce_field( 'tz_newsletter_signup', '_tz_nonce', true, false ) .
 		'<label>' . esc_html__( 'Email address', 'techzei-magazine-theme' ) . '<input type="email" name="email" autocomplete="email" required></label><button type="submit">' . esc_html__( 'Subscribe', 'techzei-magazine-theme' ) . '</button></form>' .
-		'<p class="tz-newsletter-privacy">' . ( $privacy ? '<a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Privacy policy', 'techzei-magazine-theme' ) . '</a>' : esc_html__( 'Your email is sent to our newsletter provider to manage your subscription.', 'techzei-magazine-theme' ) ) . '</p>' .
+		'<p class="tz-newsletter-privacy">' . esc_html__( 'Your email is sent to our newsletter provider to manage your subscription.', 'techzei-magazine-theme' ) . ( $privacy ? ' <a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Privacy policy', 'techzei-magazine-theme' ) . '</a>' : '' ) . '</p>' .
 		'<p class="tz-newsletter-message" role="status">' . esc_html( $message ) . '</p></section>';
 }
 add_shortcode( 'techzei_newsletter', 'techzei_tt5_experience_newsletter' );

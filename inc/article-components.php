@@ -42,6 +42,43 @@ function techzei_tt5_article_components_group( $html, $block ) {
 }
 add_filter( 'render_block_core/group', 'techzei_tt5_article_components_group', 20, 2 );
 
+/** Keep the inline TOC available even when the normal desktop layout uses a sidebar. */
+function techzei_tt5_article_components_toc( $output, $tag, $attributes ) {
+	if ( 'techzei_article_toc' !== $tag || ! $output || ! techzei_tt5_article_components_enabled( get_queried_object_id() ) ) { return $output; }
+	// Leave the separate expanded sidebar invocation alone.
+	if ( ! empty( $attributes['expanded'] ) ) { return $output; }
+	$output = str_replace( 'class="tz-article-toc"', 'class="tz-article-toc tz-article-toc--inline"', $output );
+	return str_replace( '<details>', '<details open>', $output );
+}
+add_filter( 'do_shortcode_tag', 'techzei_tt5_article_components_toc', 20, 3 );
+
+/** Extend the existing author box with public profile links, not account roles or emails. */
+function techzei_tt5_article_components_author_links( $html, $block ) {
+	$id = get_queried_object_id();
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( ! techzei_tt5_article_components_enabled( $id ) || ! in_array( 'tz-author-profile', $classes, true ) || ! function_exists( 'techzei_tt5_author_links' ) || false !== strpos( $html, 'tz-author-links' ) ) { return $html; }
+	$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
+	if ( ! $author ) { return $html; }
+	$bio = get_the_author_meta( 'description', $author->ID );
+	return techzei_tt5_article_components_append( $html, techzei_tt5_author_links( $author, $bio ) );
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_article_components_author_links', 21, 2 );
+
+/** Render only editor-supplied source links. Never infer citations from prose. */
+function techzei_tt5_article_components_sources( $id ) {
+	$sources = get_post_meta( $id, '_techzei_article_sources', true );
+	if ( ! is_array( $sources ) ) { return ''; }
+	$items = '';
+	foreach ( array_slice( $sources, 0, 30 ) as $source ) {
+		if ( ! is_array( $source ) || ! isset( $source['label'], $source['url'] ) || ! is_string( $source['label'] ) || ! is_string( $source['url'] ) || '' === trim( $source['label'] ) ) { continue; }
+		$url = wp_parse_url( $source['url'] );
+		if ( ! is_array( $url ) || ! in_array( strtolower( $url['scheme'] ?? '' ), array( 'http', 'https' ), true ) || empty( $url['host'] ) || isset( $url['user'] ) || isset( $url['pass'] ) ) { continue; }
+		$link = esc_url( $source['url'], array( 'http', 'https' ) );
+		if ( $link ) { $items .= '<li><a href="' . $link . '">' . esc_html( $source['label'] ) . '</a></li>'; }
+	}
+	return $items ? '<section class="tz-article-sources"><h2>' . esc_html__( 'Sources', 'techzei-magazine-theme' ) . '</h2><ul>' . $items . '</ul></section>' : '';
+}
+
 /** Only show an actual attachment caption or explicitly supplied credit. */
 function techzei_tt5_article_components_image( $html, $block, $instance = null ) {
 	$id = $instance->context['postId'] ?? get_queried_object_id();
@@ -60,6 +97,7 @@ function techzei_tt5_article_components_image( $html, $block, $instance = null )
 	return techzei_tt5_article_components_append( $html, $caption_html, '</figure>' );
 }
 add_filter( 'render_block_core/post-featured-image', 'techzei_tt5_article_components_image', 20, 3 );
+
 
 /** Explicit editorial picks only; exclude the same related IDs used at the end. */
 function techzei_tt5_article_components_more_ids( $id ) {
@@ -85,7 +123,9 @@ function techzei_tt5_article_components_more_ids( $id ) {
 
 function techzei_tt5_article_components_content( $html ) {
 	$id = get_queried_object_id();
-	if ( ! techzei_tt5_article_components_enabled( $id ) || (int) get_the_ID() !== (int) $id || false !== strpos( $html, 'class="tz-article-more-read"' ) ) { return $html; }
+	if ( ! techzei_tt5_article_components_enabled( $id ) || (int) get_the_ID() !== (int) $id || post_password_required( $id ) ) { return $html; }
+	if ( false === strpos( $html, 'class="tz-article-sources"' ) ) { $html .= techzei_tt5_article_components_sources( $id ); }
+	if ( false !== strpos( $html, 'class="tz-article-more-read"' ) ) { return $html; }
 	// Insert only at a paragraph boundary; short or non-prose posts remain unchanged.
 	if ( ! preg_match_all( '~</p>\s*(?=<p\b)~i', $html, $matches, PREG_OFFSET_CAPTURE ) || count( $matches[0] ) < 2 ) { return $html; }
 	$ids = techzei_tt5_article_components_more_ids( $id );
@@ -124,13 +164,14 @@ function techzei_tt5_buying_guide_comparison() {
 	if ( ! $id || ! is_singular( 'post' ) || (int) $id !== (int) get_queried_object_id() || post_password_required( $id ) ) { return ''; }
 	$data = get_post_meta( $id, '_techzei_buying_guide_comparison', true );
 	if ( ! is_array( $data ) || empty( $data['products'] ) || ! is_array( $data['products'] ) || empty( $data['rows'] ) || ! is_array( $data['rows'] ) ) { return ''; }
-	$products = array_slice( array_values( $data['products'] ), 0, 5 );
-	if ( count( $products ) < 2 ) { return ''; }
+	// Reject oversized data rather than silently dropping products or features.
+	$products = array_values( $data['products'] );
+	if ( count( $products ) < 2 || count( $products ) > 5 || count( $data['rows'] ) > 20 ) { return ''; }
 	foreach ( $products as $product ) {
 		if ( ! is_string( $product ) || '' === trim( $product ) ) { return ''; }
 	}
 	$rows = '';
-	foreach ( array_slice( $data['rows'], 0, 20 ) as $row ) {
+	foreach ( $data['rows'] as $row ) {
 		if ( ! is_array( $row ) || ! isset( $row['label'], $row['values'] ) || ! is_string( $row['label'] ) || '' === trim( $row['label'] ) || ! is_array( $row['values'] ) ) { continue; }
 		$rows .= '<tr><th scope="row">' . esc_html( $row['label'] ) . '</th>';
 		$values = array_values( $row['values'] );

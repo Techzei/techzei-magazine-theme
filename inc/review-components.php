@@ -24,9 +24,12 @@ add_filter( 'techzei_tt5_home_v2_review_score', 'techzei_tt5_review_component_sc
 function techzei_tt5_review_verdict_shortcode( $atts ) {
 	$atts = shortcode_atts( array( 'verdict' => '', 'for' => '', 'skip' => '' ), $atts, 'techzei_review_verdict' );
 	$verdict = trim( (string) $atts['verdict'] );
+	$for = trim( (string) $atts['for'] );
+	$skip = trim( (string) $atts['skip'] );
 	$id = get_the_ID();
 	$score = $id ? techzei_tt5_review_component_score_value( apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ) : null;
-	if ( '' === $verdict || null === $score ) { return ''; }
+	// A verdict must identify both audiences; do not manufacture editorial advice.
+	if ( '' === $verdict || '' === $for || '' === $skip || null === $score ) { return ''; }
 	$html = '<section class="tz-review-verdict"><h2>' . esc_html__( 'Our verdict', 'techzei-magazine-theme' ) . '</h2>';
 	$html .= '<p class="tz-review-verdict-score"><span class="tz-review-score-badge">' . esc_html( number_format_i18n( $score, 1 ) . '/10' ) . '</span></p>';
 	$html .= '<p>' . esc_html( $verdict ) . '</p>';

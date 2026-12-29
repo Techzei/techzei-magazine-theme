@@ -1,0 +1,32 @@
+/** Archive geometry fixture; run with Playwright Chromium installed. */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const styles = await Promise.all(['design-system.css', 'archive.css'].map(
+	name => readFile(new URL(`../assets/css/${name}`, import.meta.url), 'utf8')
+));
+const browser = await chromium.launch({ headless: true });
+const card = lead => `<li><article class="tz-ds-card tz-ds-card--horizontal ${lead ? 'tz-archive-lead' : ''}"><div class="tz-ds-image"><img alt="" width="360" height="270" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='270'/%3E"></div><div class="tz-ds-copy"><h3 class="tz-ds-title">A representative story title</h3></div></article></li>`;
+try {
+	for (const scheme of ['light', 'dark']) {
+		for (const width of [320, 375, 600, 601, 1024, 1440]) {
+			const page = await browser.newPage({ viewport: { width, height: 900 } });
+			try {
+				await page.setContent(`<html data-tz-scheme="${scheme}"><body><main class="tz-archive-v2 is-layout-constrained"><div class="tz-breadcrumbs-part">Home</div><div class="tz-archive-v2-header tz-category--phones"><p class="tz-archive-v2-label">Category</p><h1 class="tz-archive-v2-title">Phones</h1><p class="tz-archive-v2-description">Latest stories in Phones.</p></div><div class="tz-archive-v2-feed"><ul class="tz-archive-v2-stories">${card(true)}${card(false)}</ul></div></main></body></html>`);
+				for (const content of styles) await page.addStyleTag({ content });
+				// Simulate WordPress's constrained child widths after theme styles.
+				await page.addStyleTag({ content: 'body{margin:0}.is-layout-constrained > :where(div){max-width:650px;margin-inline:auto}' });
+				const result = await page.evaluate(() => {
+					const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; };
+					return { title: rect('.tz-archive-v2-title'), card: rect('.tz-archive-lead'), image: rect('.tz-archive-lead .tz-ds-image'), copy: rect('.tz-archive-lead .tz-ds-copy'), scroll: document.documentElement.scrollWidth, background: getComputedStyle(document.querySelector('.tz-ds-card')).backgroundColor };
+				});
+				assert.ok(result.scroll <= width + 1, `${scheme} ${width}: overflow`);
+				assert.ok(Math.abs(result.title.left - result.card.left) <= 1 && Math.abs(result.title.right - result.card.right) <= 1, `${scheme} ${width}: misaligned`);
+				assert.ok(width <= 600 ? result.copy.left <= result.image.left + 1 : result.copy.left > result.image.left + 1, `${scheme} ${width}: lead layout`);
+				assert.equal(result.background, scheme === 'dark' ? 'rgb(32, 43, 55)' : 'rgb(255, 255, 255)');
+			} finally { await page.close(); }
+		}
+	}
+	console.log('Archive geometry and scheme checks passed.');
+} finally { await browser.close(); }

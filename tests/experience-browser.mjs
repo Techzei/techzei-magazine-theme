@@ -9,6 +9,8 @@ const html = `<!doctype html><html><head><meta name="viewport" content="width=de
 <script>${script}</script><style>${theme}\n${tokens}\n${css}</style></head><body>
 <header><button data-tz-scheme-toggle class="tz-scheme-toggle tz-mode-toggle" hidden aria-label="Dark mode" aria-pressed="false">◐</button></header>
 <main><article class="tz-ds-card"><h2 class="tz-ds-title"><a href="/story">Story</a></h2></article>
+<nav class="tz-topic-nav"><span class="tz-topic-phone"><a class="wp-block-navigation-item__content" href="/phones">Phones</a></span></nav>
+<div class="tz-share-links"><a class="tz-share-x" href="/share">X</a></div>
 <aside class="tz-sponsored-slot tz-sponsored-slot--below-hero"><span class="tz-sponsored-label">Sponsored</span><div class="tz-sponsored-space" aria-hidden="true"></div></aside>
 <section class="tz-newsletter-signup"><h2>Newsletter</h2><form><label>Email<input type="email" required></label><button>Subscribe</button></form><p class="tz-newsletter-message" role="status"></p></section></main>
 <footer>Footer</footer></body></html>`;
@@ -35,6 +37,8 @@ try {
 		assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
 		await page.keyboard.press('Enter');
 		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
+		assert.equal(await page.locator('.tz-topic-phone a').evaluate(el => getComputedStyle(el, '::before').filter), 'invert(1)');
+		assert.equal(await page.locator('.tz-share-x').evaluate(el => getComputedStyle(el).color), 'rgb(245, 245, 245)');
 		await page.goto('https://example.test/next');
 		assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
 		await page.reload();

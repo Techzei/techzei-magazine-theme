@@ -178,6 +178,7 @@ jobs:
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs
+          node tests/archive-browser.mjs
           node tests/sidebar-layout-browser.mjs
           node tests/article-components-browser.mjs
           node tests/experience-mode.mjs

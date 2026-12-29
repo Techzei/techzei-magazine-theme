@@ -24,6 +24,7 @@ function esc_attr__( $s, $domain ) { return $s; }
 function esc_html( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return esc_html( $s ); }
 function esc_url( $s ) { return esc_attr( $s ); }
+function wp_parse_url( $s ) { return parse_url( $s ); }
 function wp_kses_post( $s ) { return $s; }
 function get_post_thumbnail_id( $id ) { return 10 === $id ? 100 : 0; }
 function wp_get_attachment_caption( $id ) { return $GLOBALS['caption']; }
@@ -59,6 +60,17 @@ $content = '<p>One</p><p>Two</p><p>Three</p>';
 $assert( 1 === substr_count( techzei_tt5_article_components_content( $content ), 'class="tz-article-more-read"' ), 'More Read must be inserted once.' );
 $assert( array( 11 ) === techzei_tt5_article_components_exclude_related( array( 11, 12 ), 10 ), 'Related stories must not repeat More Read.' );
 $assert( '<p>Short</p>' === techzei_tt5_article_components_content( '<p>Short</p>' ), 'Short content must remain unchanged.' );
+$toc = '<nav class="tz-article-toc"><details><summary>On this page</summary></details></nav>';
+$assert( false !== strpos( techzei_tt5_article_components_toc( $toc, 'techzei_article_toc', array() ), '<details open>' ), 'Inline TOC must open.' );
+$assert( $toc === techzei_tt5_article_components_toc( $toc, 'techzei_article_toc', array( 'expanded' => '1' ) ), 'Sidebar TOC changed.' );
+$GLOBALS['fixture_meta'][10]['_techzei_article_sources'] = array(
+	array( 'label' => 'Source <one>', 'url' => 'https://example.test/source' ),
+	array( 'label' => 'Unsafe', 'url' => 'javascript:alert(1)' ),
+	array( 'label' => 'Credentials', 'url' => 'https://user@example.test' ),
+);
+$sources = techzei_tt5_article_components_content( '<p>Short</p>' );
+$assert( false !== strpos( $sources, 'Source &lt;one&gt;' ) && false === strpos( $sources, 'Unsafe' ) && false === strpos( $sources, 'Credentials' ), 'Sources must use safe explicit links.' );
+$assert( 1 === substr_count( techzei_tt5_article_components_content( $sources ), 'class="tz-article-sources"' ), 'Sources duplicated.' );
 $assert( '' === techzei_tt5_buying_guide_comparison(), 'Missing comparison must be empty.' );
 $GLOBALS['fixture_meta'][10]['_techzei_buying_guide_comparison'] = array(
 	'caption' => 'Phones <2026>', 'products' => array( 'A', 'B' ),
@@ -67,6 +79,8 @@ $GLOBALS['fixture_meta'][10]['_techzei_buying_guide_comparison'] = array(
 $comparison = techzei_tt5_buying_guide_comparison();
 $assert( false !== strpos( $comparison, '<caption>Phones &lt;2026&gt;</caption>' ) && false !== strpos( $comparison, '<th scope="row">Price</th>' ) && false !== strpos( $comparison, '<th scope="col">A</th>' ), 'Accessible table headers missing.' );
 $assert( false !== strpos( $comparison, '&lt;100' ) && false !== strpos( $comparison, 'Not specified' ), 'Values must be escaped and missing data labelled.' );
+$GLOBALS['fixture_meta'][10]['_techzei_buying_guide_comparison']['products'] = array_fill( 0, 6, 'Product' );
+$assert( '' === techzei_tt5_buying_guide_comparison(), 'Oversized comparison must not silently truncate.' );
 $GLOBALS['protected'] = true;
 $assert( '' === techzei_tt5_buying_guide_comparison(), 'Protected comparison must not leak.' );
 $assert( isset( $GLOBALS['shortcodes']['techzei_buying_guide_comparison'] ), 'Shortcode missing.' );

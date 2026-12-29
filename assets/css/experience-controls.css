@@ -35,7 +35,15 @@ html[data-tz-theme="dark"] .tz-article-content :is(.tz-legacy-alert, .tz-legacy-
 html[data-tz-theme="dark"] .tz-article-content :is(.tz-legacy-alert, .tz-legacy-attention) strong { color: var(--tz-link); }
 html[data-tz-theme="dark"] :is(input, select, textarea) { background-color: var(--tz-surface); color: var(--tz-ink); border-color: var(--tz-line); }
 html[data-tz-theme="dark"] .custom-logo { background: #f7f5f0; border-radius: .25rem; }
+/* External SVG topic icons render currentColor as black in their own document. */
+html[data-tz-theme="dark"] :is(.tz-topic-nav, .tz-discovery-sidebar) :is(.tz-topic-phone, .tz-topic-laptop, .tz-topic-console, .tz-topic-processor, .tz-topic-camera, .tz-topic-smart-display) > .wp-block-navigation-item__content::before { filter: invert(1); }
 html[data-tz-theme="dark"] :is(table, th, td) { border-color: var(--tz-line); }
+/* Brand hues remain recognizable without disappearing against dark surfaces. */
+html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-x { color: #f5f5f5; }
+html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-facebook { color: #78afff; }
+html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-linkedin { color: #72b7f5; }
+html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-reddit { color: #ff8659; }
+html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-whatsapp { color: #10251a; }
 .tz-mode-toggle[hidden] { display: none !important; }
 .tz-mode-toggle, .tz-newsletter-signup button { cursor: pointer; }
 .tz-mode-toggle:focus-visible, .tz-newsletter-signup :is(a, input, button):focus-visible { outline: 3px solid var(--tz-focus, #344d62); outline-offset: 3px; }

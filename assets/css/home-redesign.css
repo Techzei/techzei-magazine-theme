@@ -46,11 +46,37 @@
 	margin: 0 0 .75rem;
 	font: 700 1.25rem/1.2 var(--tz-ds-sans);
 }
-.tz-home-v2 .tz-v2-most-read ol { margin: 0; padding-inline-start: 1.6rem; }
-.tz-home-v2 .tz-v2-most-read li { padding: .8rem 0; border-top: 1px solid var(--tz-ds-border); font-weight: 700; }
-.tz-home-v2 .tz-v2-most-read li::marker { color: var(--tz-ds-link); }
-.tz-home-v2 .tz-v2-most-read li a { display: flex; align-items: flex-start; gap: .6rem; }
-.tz-home-v2 .tz-v2-most-read li img { display: block; flex: 0 0 4.5rem; width: 4.5rem; height: 3rem; object-fit: cover; border-radius: .3rem; }
+.tz-home-v2 .tz-v2-most-read ol { margin: 0; padding: 0; list-style: none; counter-reset: picks; }
+.tz-home-v2 .tz-v2-most-read li {
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr);
+	gap: .35rem;
+	padding: .65rem 0;
+	border-top: 1px solid var(--tz-ds-border);
+	counter-increment: picks;
+}
+.tz-home-v2 .tz-v2-most-read li::before {
+	content: counter(picks) '.';
+	color: var(--tz-ds-link);
+	font: 700 .9rem/1.3 var(--tz-ds-sans);
+}
+.tz-home-v2 .tz-v2-most-read li a {
+	display: flex;
+	align-items: flex-start;
+	gap: .5rem;
+	min-width: 0;
+	font: 700 .9375rem/1.3 var(--tz-ds-sans);
+	letter-spacing: normal;
+	overflow-wrap: break-word;
+}
+.tz-home-v2 .tz-v2-most-read li img {
+	display: block;
+	flex: 0 0 2.75rem;
+	width: 2.75rem;
+	height: 2.25rem;
+	object-fit: cover;
+	border-radius: .3rem;
+}
 .tz-home-v2 .tz-v2-most-read a, .tz-home-v2 .tz-v2-sidebar-list a { color: var(--tz-ds-link); overflow-wrap: anywhere; }
 .tz-home-v2 .tz-v2-guides { grid-area: guides; }
 .tz-home-v2 .tz-v2-section { min-width: 0; margin-block-start: clamp(2rem, 4vw, 3.5rem); }
@@ -114,4 +140,12 @@
 	.tz-home-v2 .tz-v2-grid--phones, .tz-home-v2 .tz-v2-grid--more,
 	.tz-home-v2 .tz-v2-grid--tech, .tz-home-v2 .tz-v2-grid--reviews,
 	.tz-home-v2 .tz-v2-grid--topics, .tz-home-v2 .tz-v2-sidebar-inner { grid-template-columns: minmax(0, 1fr); }
+	/* Keep the portrait treatment usable without widening the page. */
+	.tz-home-v2 .tz-v2-grid--reviews {
+		display: flex;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		padding-block-end: .5rem;
+	}
+	.tz-home-v2 .tz-v2-grid--reviews > * { flex: 0 0 70%; scroll-snap-align: start; }
 }

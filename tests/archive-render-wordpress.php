@@ -41,6 +41,13 @@ try {
 	if ( 3 !== substr_count( $html, 'tz-ds-card--horizontal' ) || false === strpos( $html, 'tz-archive-v2-header' ) ) {
 		throw new RuntimeException( 'Archive did not render the expected three cards and header.' );
 	}
+	if ( 1 !== substr_count( $html, 'tz-archive-lead' ) || false === strpos( $html, esc_html( sprintf( __( 'Latest stories in %s.', 'techzei-magazine-theme' ), get_queried_object()->name ) ) ) ) {
+		throw new RuntimeException( 'Lead marker or category description fallback missing.' );
+	}
+	$description = array( 'attrs' => array( 'className' => 'tz-archive-v2-description' ) );
+	if ( '<p>Editorial description</p>' !== techzei_tt5_archive_description( '<p>Editorial description</p>', $description ) || '' !== techzei_tt5_archive_description( '', array( 'attrs' => array() ) ) ) {
+		throw new RuntimeException( 'Description override escaped its intended scope.' );
+	}
 	$tags = new WP_HTML_Tag_Processor( $html );
 	$images = array();
 	while ( $tags->next_tag( 'IMG' ) ) {
@@ -60,7 +67,7 @@ try {
 	$marked = array( 'attrs' => array( 'className' => 'tz-archive-card' ) );
 	$paged = new WP_HTML_Tag_Processor( techzei_tt5_archive_card_images( $sample, $marked, $block ) );
 	$paged->next_tag( 'IMG' );
-	if ( 'lazy' !== $paged->get_attribute( 'loading' ) || null !== $paged->get_attribute( 'fetchpriority' ) ) { throw new RuntimeException( 'Paginated card was promoted.' ); }
+	if ( 'lazy' !== $paged->get_attribute( 'loading' ) || null !== $paged->get_attribute( 'fetchpriority' ) || false !== strpos( $paged->get_updated_html(), 'tz-archive-lead' ) ) { throw new RuntimeException( 'Paginated card was promoted.' ); }
 	$archive_query->is_paged = false;
 	if ( $sample !== techzei_tt5_archive_card_images( $sample, array( 'attrs' => array() ), $block ) ) { throw new RuntimeException( 'Unmarked card was changed.' ); }
 	echo "Rendered archive blocks passed.\n";

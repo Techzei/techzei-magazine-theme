@@ -32,7 +32,8 @@ foreach ( array( '', 'bad', -1, 11 ) as $invalid ) {
 	$assert( '' === techzei_tt5_review_verdict_shortcode( array( 'verdict' => 'Verdict' ) ), 'Invalid score accepted.' );
 }
 $GLOBALS['score'] = 0;
-$assert( false !== strpos( techzei_tt5_review_verdict_shortcode( array( 'verdict' => 'Verdict' ) ), '0.0/10' ), 'Zero score lost.' );
+$assert( '' === techzei_tt5_review_verdict_shortcode( array( 'verdict' => 'Verdict' ) ), 'Incomplete audience guidance accepted.' );
+$assert( false !== strpos( techzei_tt5_review_verdict_shortcode( array( 'verdict' => 'Verdict', 'for' => 'Readers', 'skip' => 'Gamers' ) ), '0.0/10' ), 'Zero score lost.' );
 $assert( '' === techzei_tt5_review_pros_cons_shortcode( array( 'pros' => 'Fast' ) ), 'Incomplete lists accepted.' );
 $lists = techzei_tt5_review_pros_cons_shortcode( array( 'pros' => 'Fast|<b>Bright</b>', 'cons' => 'Heavy' ) );
 $assert( false !== strpos( $lists, '&lt;b&gt;Bright' ) && false !== strpos( $lists, 'tz-review-cons' ), 'Lists not escaped or separated.' );

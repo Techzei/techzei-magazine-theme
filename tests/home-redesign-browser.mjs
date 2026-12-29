@@ -17,7 +17,7 @@ const cards = (kind, count) => Array.from({ length: count }, () => card(kind)).j
 const groups = { phones: ['horizontal', 6], reviews: ['portrait', 5], tech: ['vertical', 8], topics: ['topic', 5], more: ['horizontal', 12] };
 const markup = `<main class="tz-home-v2"><div class="tz-v2-mosaic">
 	<div class="tz-v2-lead">${card('hero')}</div><div class="tz-v2-mini-rail">${cards('mini', 3)}</div>
-	<aside class="tz-v2-most-read"><h2>Most read</h2><ol>${Array.from({ length: 5 }, (_, i) => `<li><a href="#read-${i}"><img src='${image}' alt="" loading="lazy"><span>Popular story ${i}</span></a></li>`).join('')}</ol></aside>
+	<aside class="tz-v2-most-read"><h2>Editor’s picks</h2><ol>${Array.from({ length: 5 }, (_, i) => `<li><a href="#read-${i}"><img src='${image}' alt="" loading="lazy"><span>How to Get a Grok Email Address for Your Grok Bot ${i}</span></a></li>`).join('')}</ol></aside>
 	<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('mini', 3)}</div></section></div>
 	${Object.entries(groups).map(([key, [kind, count]]) => `<section class="tz-v2-section"><div class="tz-v2-section-head"><h2>${key}</h2><a href="#${key}">View all</a></div><div class="tz-v2-grid tz-v2-grid--${key}">${cards(kind, count)}</div></section>`).join('')}
 </main>`;
@@ -26,7 +26,7 @@ try {
 	for (const width of [360, 768, 1024, 1440]) for (const scheme of ['light', 'dark']) {
 		const page = await browser.newPage({ viewport: { width, height: 900 } });
 		try {
-			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}${css}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
+			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}a{font-size:24px}${css}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
 			const layout = await page.evaluate(() => {
 				const rect = el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; };
 				return { width: document.documentElement.scrollWidth,
@@ -38,15 +38,25 @@ try {
 			assert.ok(layout.width <= width, `${label}: page overflow`);
 			assert.equal(await page.locator('.tz-v2-most-read li a img').count(), 5, `${label}: pick thumbnails`);
 			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-image img').count(), 3, `${label}: guide thumbnails`);
+			const picks = await page.locator('.tz-v2-most-read li a').first().evaluate(el => ({
+				font: parseFloat(getComputedStyle(el).fontSize),
+				thumb: el.querySelector('img').getBoundingClientRect().width,
+			}));
+			assert.ok(picks.font <= 16 && picks.thumb <= 44, `${label}: compact picks typography and thumbnail`);
 			const { lead, 'mini-rail': rail, 'most-read': read, guides } = layout.regions;
 			if (width < 768) assert.ok(lead.bottom <= rail.y && rail.bottom <= read.y && read.bottom <= guides.y, `${label}: stack order`);
 			else if (width < 1024) assert.ok(rail.right <= lead.x && lead.bottom <= read.y && read.bottom <= guides.y, `${label}: tablet mosaic`);
 			else assert.ok(rail.right <= lead.x && lead.right <= read.x && guides.y >= lead.bottom, `${label}: desktop mosaic`);
-			const columns = width < 768 ? [1, 1, 1, 1, 1] : width < 1024 ? [2, 2, 2, 2, 2] : [2, 5, 4, 5, 2];
+			const columns = width < 768 ? [1, 5, 1, 1, 1] : width < 1024 ? [2, 2, 2, 2, 2] : [2, 5, 4, 5, 2];
 			Object.entries(layout.grids).forEach(([key, rows], i) => {
 				assert.equal(rows.filter(r => Math.abs(r.y - rows[0].y) < 2).length, columns[i], `${label}: ${key} columns`);
+				if (width < 768 && key === 'reviews') return; // Contained horizontal scroller.
 				for (const r of rows) assert.ok(r.x >= 0 && r.right <= width + 1, `${label}: ${key} bounds`);
 			});
+			if (width < 768) {
+				const row = await page.locator('.tz-v2-grid--reviews').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth, columns: getComputedStyle(el).gridTemplateColumns }));
+				assert.ok(row.scroll > row.client, `${label}: portrait row scrolls ${JSON.stringify(row)}`);
+			}
 			await page.keyboard.press('Tab');
 			assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')), `${label}: keyboard focus`);
 		} finally { await page.close(); }

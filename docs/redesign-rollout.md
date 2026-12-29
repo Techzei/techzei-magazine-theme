@@ -31,3 +31,14 @@ WordPress 6.8.3 and 7.2 installations. The focused PHP and Chromium regressions
 also passed, including light/dark controls and responsive layouts. These tests
 do not replace staging screenshots, real newsletter delivery, analytics-backed
 ranking or a throttled Lighthouse comparison. Those remain launch gates.
+
+The December 29 public-page spot check returned HTTP 200 with no horizontal
+overflow at 360, 768, 1024 and 1440px for the sampled home, Phones archive,
+review, guide and how-to pages. The 40 light/dark captures had the requested
+scheme and a canonical URL. Single-run unthrottled LCP varied substantially
+by page; the review sample was particularly slow. These are not field metrics
+or a before/after comparison for this candidate. Repeat under controlled
+throttling on staging before signing off performance. Use
+`node scripts/audit-design.mjs /absolute/output --schemes` to capture both
+color schemes; use `node scripts/audit-image-delivery.mjs` for the bounded,
+throttled homepage image check.

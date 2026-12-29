@@ -22,6 +22,38 @@ function techzei_tt5_archive_design_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'techzei_tt5_archive_design_assets', 9 );
 
+/** Keep category headers useful even when the term has no description. */
+function techzei_tt5_archive_description( $html, $parsed ) {
+	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
+	if ( ! is_category() || ! in_array( 'tz-archive-v2-description', $classes, true ) || '' !== trim( wp_strip_all_tags( $html ) ) ) {
+		return $html;
+	}
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) { return $html; }
+	return '<p class="wp-block-term-description tz-archive-v2-description">' . esc_html( sprintf( __( 'Latest stories in %s.', 'techzei-magazine-theme' ), $term->name ) ) . '</p>';
+}
+add_filter( 'render_block_core/term-description', 'techzei_tt5_archive_description', 10, 2 );
+
+/** Label only the archive template's eyebrow, not ordinary paragraphs. */
+function techzei_tt5_archive_label( $html, $parsed ) {
+	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
+	if ( ! is_category() || ! in_array( 'tz-archive-v2-label', $classes, true ) ) { return $html; }
+	return '<p class="tz-archive-v2-label">' . esc_html__( 'Category', 'techzei-magazine-theme' ) . '</p>';
+}
+add_filter( 'render_block_core/paragraph', 'techzei_tt5_archive_label', 10, 2 );
+
+/** Apply the same category palette to the header as to its cards. */
+function techzei_tt5_archive_header_palette( $html, $parsed ) {
+	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
+	if ( ! is_category() || ! in_array( 'tz-archive-v2-header', $classes, true ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) { return $html; }
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) { return $html; }
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( $tags->next_tag( 'DIV' ) ) { $tags->add_class( 'tz-category--' . techzei_tt5_card_category_key( $term->slug ) ); }
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_archive_header_palette', 10, 2 );
+
 /** Match sizes to the archive grid, without changing cards in other loops. */
 function techzei_tt5_archive_card_images( $html, $parsed, $block ) {
 	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
@@ -49,12 +81,19 @@ function techzei_tt5_archive_card_images( $html, $parsed, $block ) {
 		}
 		$tags->set_attribute( 'loading', 'eager' );
 		$tags->set_attribute( 'fetchpriority', 'high' );
-		$tags->set_attribute( 'sizes', '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 3vw, 2rem)), (max-width: 1300px) 52vw, 682px' );
+		$tags->set_attribute( 'sizes', '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 3vw, 2rem)), (max-width: 1300px) 55vw, 682px' );
 	} else {
 		$tags->set_attribute( 'loading', 'lazy' );
 		$tags->remove_attribute( 'fetchpriority' );
-		$tags->set_attribute( 'sizes', '(max-width: 1300px) 34vw, 446px' );
+		$tags->set_attribute( 'sizes', '(max-width: 1300px) 36vw, 446px' );
 	}
-	return $tags->get_updated_html();
+	$html = $tags->get_updated_html();
+	if ( $lead ) {
+		// Mark the rendered card rather than relying on a theme-specific body class.
+		$card = new WP_HTML_Tag_Processor( $html );
+		if ( $card->next_tag( 'ARTICLE' ) ) { $card->add_class( 'tz-archive-lead' ); }
+		$html = $card->get_updated_html();
+	}
+	return $html;
 }
 add_filter( 'render_block_techzei/editorial-card', 'techzei_tt5_archive_card_images', 10, 3 );
