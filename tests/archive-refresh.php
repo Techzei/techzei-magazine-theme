@@ -6,7 +6,7 @@ $archive = file_get_contents( $root . '/templates/archive.html' );
 $failures = array();
 
 foreach ( array(
-	'archive.html' => array( '"type":"archive"', 'wp:term-description', 'wp:techzei/editorial-card {"variant":"horizontal"}', '"inherit":true', 'wp:query-pagination', 'wp:query-no-results' ),
+	'archive.html' => array( '"type":"archive"', 'wp:term-description', 'wp:techzei/editorial-card {"variant":"horizontal","className":"tz-archive-card"}', '"inherit":true', 'wp:query-pagination', 'wp:query-no-results' ),
 	'archive.css' => array( '.tz-archive-v2-header', '.tz-archive-v2-stories', '--tz-ds-dot', '--tz-ds-ink', 'max-width: 600px', ':focus-visible' ),
 ) as $file => $markers ) {
 	$source = array( 'archive.css' => $css, 'archive.html' => $archive )[ $file ];

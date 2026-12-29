@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.11
+
+- Add an editorial lead override and refine homepage phone selection.
+- Support optional author roles and buying-guide comparisons.
+- Refine archive styling and prioritize the first archive image.
+
 ## 3.8.10
 
 - Keep article navigation visible in no-sidebar layouts and preserve generated heading anchors.

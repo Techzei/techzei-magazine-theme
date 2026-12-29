@@ -16,8 +16,16 @@ function techzei_tt5_article_components_append( $html, $addition, $closing = '</
 
 function techzei_tt5_article_components_group( $html, $block ) {
 	$id = get_queried_object_id();
-	if ( ! techzei_tt5_article_components_enabled( $id ) ) { return $html; }
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && function_exists( 'techzei_tt5_author_profile' ) && false === strpos( $html, 'tz-article-author-role' ) ) {
+		$author = (int) get_post_field( 'post_author', $id );
+		$profile = $author ? techzei_tt5_author_profile( $author ) : array();
+		$role = isset( $profile['role'] ) && is_string( $profile['role'] ) ? trim( $profile['role'] ) : '';
+		if ( '' !== $role ) {
+			$html = techzei_tt5_article_components_append( $html, '<span class="tz-article-author-role">' . esc_html( $role ) . '</span>' );
+		}
+	}
+	if ( ! techzei_tt5_article_components_enabled( $id ) ) { return $html; }
 	if ( in_array( 'tz-meta', $classes, true ) ) {
 		$published = (int) get_post_time( 'U', true, $id );
 		$modified = (int) get_post_modified_time( 'U', true, $id );
@@ -109,3 +117,33 @@ function techzei_tt5_article_components_script() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'techzei_tt5_article_components_script' );
+
+/** Render an explicitly requested comparison from the current post's structured data. */
+function techzei_tt5_buying_guide_comparison() {
+	$id = get_the_ID();
+	if ( ! $id || ! is_singular( 'post' ) || (int) $id !== (int) get_queried_object_id() || post_password_required( $id ) ) { return ''; }
+	$data = get_post_meta( $id, '_techzei_buying_guide_comparison', true );
+	if ( ! is_array( $data ) || empty( $data['products'] ) || ! is_array( $data['products'] ) || empty( $data['rows'] ) || ! is_array( $data['rows'] ) ) { return ''; }
+	$products = array_slice( array_values( $data['products'] ), 0, 5 );
+	if ( count( $products ) < 2 ) { return ''; }
+	foreach ( $products as $product ) {
+		if ( ! is_string( $product ) || '' === trim( $product ) ) { return ''; }
+	}
+	$rows = '';
+	foreach ( array_slice( $data['rows'], 0, 20 ) as $row ) {
+		if ( ! is_array( $row ) || ! isset( $row['label'], $row['values'] ) || ! is_string( $row['label'] ) || '' === trim( $row['label'] ) || ! is_array( $row['values'] ) ) { continue; }
+		$rows .= '<tr><th scope="row">' . esc_html( $row['label'] ) . '</th>';
+		$values = array_values( $row['values'] );
+		foreach ( $products as $index => $product ) {
+			$value = $values[ $index ] ?? '';
+			$rows .= '<td>' . ( is_string( $value ) && '' !== trim( $value ) ? esc_html( $value ) : esc_html__( 'Not specified', 'techzei-magazine-theme' ) ) . '</td>';
+		}
+		$rows .= '</tr>';
+	}
+	if ( '' === $rows ) { return ''; }
+	$caption = isset( $data['caption'] ) && is_string( $data['caption'] ) && '' !== trim( $data['caption'] ) ? $data['caption'] : __( 'Buying guide comparison', 'techzei-magazine-theme' );
+	$html = '<div class="tz-buying-guide-comparison" role="region" tabindex="0" aria-label="' . esc_attr( $caption ) . '"><table><caption>' . esc_html( $caption ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Feature', 'techzei-magazine-theme' ) . '</th>';
+	foreach ( $products as $product ) { $html .= '<th scope="col">' . esc_html( $product ) . '</th>'; }
+	return $html . '</tr></thead><tbody>' . $rows . '</tbody></table></div>';
+}
+add_shortcode( 'techzei_buying_guide_comparison', 'techzei_tt5_buying_guide_comparison' );

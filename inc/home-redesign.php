@@ -64,10 +64,14 @@ function techzei_tt5_home_v2_admin_bar( $bar ) {
 add_action( 'admin_bar_menu', 'techzei_tt5_home_v2_admin_bar', 90 );
 
 /** Fetch a bounded, deterministic set, excluding all previously allocated cards. */
-function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred = array(), $image_only = false ) {
+function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred = array(), $image_only = false, $required_slug = '' ) {
 	$args = array( 'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => $limit, 'fields' => 'ids', 'post__not_in' => $exclude, 'ignore_sticky_posts' => true, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'no_found_rows' => true );
 	if ( $slugs ) {
 		$args['tax_query'] = array( array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => $slugs, 'include_children' => false ) );
+	}
+	if ( $required_slug ) {
+		$args['tax_query'][] = array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => array( $required_slug ), 'include_children' => false );
+		$args['tax_query']['relation'] = 'AND';
 	}
 	if ( $image_only ) {
 		$args['meta_query'] = array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) );
@@ -82,29 +86,65 @@ function techzei_tt5_home_v2_ids( $limit, $exclude, $slugs = array(), $preferred
 	return array_map( 'absint', get_posts( $args ) );
 }
 
+/** Homepage lead flag in the post editor. If several are set, newest wins. */
+function techzei_tt5_home_v2_lead_control( $post ) {
+	if ( ! $post || 'post' !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) { return; }
+	wp_nonce_field( 'techzei_home_lead_' . $post->ID, 'techzei_home_lead_nonce' );
+	?>
+	<p><label><input type="checkbox" name="techzei_home_lead" value="1" <?php checked( '1', get_post_meta( $post->ID, '_techzei_home_lead', true ) ); ?>> <?php esc_html_e( 'Select for homepage lead', 'techzei-magazine-theme' ); ?></label></p>
+	<?php
+}
+function techzei_tt5_home_v2_lead_metabox() {
+	add_meta_box( 'techzei-home-lead', __( 'Homepage', 'techzei-magazine-theme' ), 'techzei_tt5_home_v2_lead_control', 'post', 'side' );
+}
+add_action( 'add_meta_boxes_post', 'techzei_tt5_home_v2_lead_metabox' );
+
+function techzei_tt5_home_v2_save_lead( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ||
+		! isset( $_POST['techzei_home_lead_nonce'] ) || ! is_string( $_POST['techzei_home_lead_nonce'] ) ||
+		! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['techzei_home_lead_nonce'] ) ), 'techzei_home_lead_' . $post_id ) ) { return; }
+	if ( isset( $_POST['techzei_home_lead'] ) && '1' === $_POST['techzei_home_lead'] ) {
+		update_post_meta( $post_id, '_techzei_home_lead', '1' );
+	} else {
+		delete_post_meta( $post_id, '_techzei_home_lead' );
+	}
+}
+add_action( 'save_post_post', 'techzei_tt5_home_v2_save_lead' );
+
+/** Use the same eligibility and exclusion rules as every other homepage slot. */
+function techzei_tt5_home_v2_lead_ids() {
+	$preferred = (array) apply_filters( 'techzei_tt5_home_v2_lead_ids', array() );
+	$lead = $preferred ? techzei_tt5_home_v2_ids( 1, array(), array(), $preferred, true ) : array();
+	if ( $lead ) { return $lead; }
+	$selected = get_posts( array(
+		'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
+		'posts_per_page' => 1, 'fields' => 'ids', 'ignore_sticky_posts' => true, 'no_found_rows' => true,
+		'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'meta_query' => array( 'relation' => 'AND',
+			array( 'key' => '_techzei_home_lead', 'value' => '1' ),
+			array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ),
+		),
+	) );
+	if ( $selected ) { return array_map( 'absint', $selected ); }
+	$lead = techzei_tt5_home_v2_ids( 1, array(), array(), array(), true );
+	return $lead ? $lead : techzei_tt5_home_v2_ids( 1, array() );
+}
+
 /** Allocate sections once per request, independently of the More Stories page. */
 function techzei_tt5_home_v2_sections() {
 	static $sections = null;
 	if ( null !== $sections ) {
 		return $sections;
 	}
-	$used = array();
+	$lead = techzei_tt5_home_v2_lead_ids();
+	$used = $lead;
 	$review_ids = techzei_tt5_home_v2_latest_reviews( $used );
-	$used = $review_ids;
-	$take = static function ( $limit, $slugs = array(), $preferred = array(), $image = false ) use ( &$used ) {
-		$ids = techzei_tt5_home_v2_ids( $limit, $used, $slugs, $preferred, $image );
+	$used = array_merge( $used, $review_ids );
+	$take = static function ( $limit, $slugs = array(), $preferred = array(), $image = false, $required_slug = '' ) use ( &$used ) {
+		$ids = techzei_tt5_home_v2_ids( $limit, $used, $slugs, $preferred, $image, $required_slug );
 		$used = array_values( array_unique( array_merge( $used, $ids ) ) );
 		return $ids;
 	};
-	// Sticky posts can remain pinned for months. Use the latest image story by
-	// default; an explicit editorial filter can still nominate a lead.
-	$lead = $take( 1, array(), (array) apply_filters( 'techzei_tt5_home_v2_lead_ids', array() ), true );
-	if ( ! $lead ) {
-		$lead = $take( 1, array(), array(), true );
-	}
-	if ( ! $lead ) {
-		$lead = $take( 1 );
-	}
 	$mini = $take( 3 );
 	$popular = (array) apply_filters( 'techzei_tt5_home_v2_most_read_ids', array() );
 	$read = $popular ? $take( 5, array(), $popular ) : array();
@@ -119,7 +159,7 @@ function techzei_tt5_home_v2_sections() {
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
 	}
 	$guides = $take( 3, array( 'buying-guides' ) );
-	$phones = $take( 6, array( 'phones' ) );
+	$phones = $take( 6, array( 'phones' ), array(), false, 'india' );
 	$reviews = $take( 5, array( 'review', 'reviews', 'buying-guides' ) );
 	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ) );
 	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );

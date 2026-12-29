@@ -101,6 +101,20 @@ try {
 		$query->set( 'post__in', $allowed ? $allowed : array( 0 ) );
 	};
 	add_action( 'pre_get_posts', $scope, 99 );
+	// Editorial selections use the same published, unlocked, image-backed rules.
+	update_post_meta( $old_sticky, '_techzei_home_lead', '1' );
+	update_post_meta( $draft, '_techzei_home_lead', '1' );
+	update_post_meta( $draft, '_thumbnail_id', 1 );
+	$assert( array( $old_sticky ) === techzei_tt5_home_v2_lead_ids(), 'Editorial lead must beat the latest image, but not expose a draft.' );
+	$lead_filter = static function () use ( $draft, $locked, $lead ) { return array( $draft, $locked, $lead ); };
+	add_filter( 'techzei_tt5_home_v2_lead_ids', $lead_filter );
+	try {
+		$assert( array( $lead ) === techzei_tt5_home_v2_lead_ids(), 'Valid filter nomination must take precedence.' );
+	} finally {
+		remove_filter( 'techzei_tt5_home_v2_lead_ids', $lead_filter );
+	}
+	delete_post_meta( $old_sticky, '_techzei_home_lead' );
+	delete_post_meta( $draft, '_techzei_home_lead' );
 	$popular_filter = static function () use ( $lead, $popular_b, $popular_a, $draft, $private, $locked ) {
 		return array( $lead, $draft, $private, $locked, $popular_b, $popular_b, $popular_a );
 	};
@@ -112,7 +126,7 @@ try {
 	$assert( __( 'Most read', 'techzei-magazine-theme' ) === $sections['read_label'], 'Filtered popular results must use the Most read label.' );
 	$assert( array( $popular_b, $popular_a ) === $sections['read'], 'Popular IDs must retain order and exclude duplicates, lead and inaccessible posts.' );
 	$used = array();
-	foreach ( array( 'review_ids', 'lead', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
+	foreach ( array( 'lead', 'review_ids', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
 		$assert( ! empty( $sections[ $key ] ), "Expected nonempty $key section." );
 		foreach ( $sections[ $key ] as $id ) {
 			$assert( in_array( $id, $posts, true ) && ! in_array( $id, array( $draft, $private, $locked ), true ), "Unexpected post in $key." );

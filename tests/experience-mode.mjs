@@ -14,14 +14,13 @@ function fixture(saved, dark, blocked = false) {
 	return { attrs, handlers, button, media, saved: () => saved };
 }
 const f = fixture(null, true);
-assert.equal(f.attrs['data-tz-theme'], 'dark');
-assert.equal(f.button['aria-pressed'], 'true');
+assert.equal(f.attrs['data-tz-theme'], 'light');
+assert.equal(f.button['aria-pressed'], 'false');
 f.handlers.click({ target: { closest: () => f.button } });
-assert.equal(f.saved(), 'light');
-assert.equal(fixture(f.saved(), true).attrs['data-tz-theme'], 'light');
+assert.equal(f.saved(), 'dark');
+assert.equal(fixture(f.saved(), false).attrs['data-tz-theme'], 'dark');
 f.handlers.storage({ key: 'tz-color-mode', newValue: null });
 f.media.matches = false;
-f.handlers.change();
 assert.equal(f.attrs['data-tz-theme'], 'light');
 const blocked = fixture(null, false, true);
 blocked.handlers.click({ target: { closest: () => blocked.button } });

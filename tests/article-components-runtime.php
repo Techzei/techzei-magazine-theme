@@ -4,6 +4,11 @@ define( 'ABSPATH', __DIR__ );
 $GLOBALS['fixture_meta'] = array( 10 => array( '_techzei_article_components' => '1', '_techzei_more_read_ids' => array( 10, 11, 12, 12, 13, 14, 15, 16, 17 ) ), 100 => array( '_techzei_image_credit' => 'Photographer supplied' ) );
 function add_filter( ...$args ) {}
 function add_action( ...$args ) {}
+function add_shortcode( $name, $callback ) { $GLOBALS['shortcodes'][ $name ] = $callback; }
+function get_post_field( $field, $id ) { return 42; }
+function techzei_tt5_author_profile( $id ) { return array( 'role' => $GLOBALS['author_role'] ?? '' ); }
+function post_password_required( $id ) { return ! empty( $GLOBALS['protected'] ); }
+function __( $s, $domain ) { return $s; }
 function is_singular( $type ) { return true; }
 function get_queried_object_id() { return 10; }
 function get_the_ID() { return 10; }
@@ -32,6 +37,11 @@ $assert = static function ( $ok, $message ) { if ( ! $ok ) { throw new RuntimeEx
 $assert( techzei_tt5_article_components_enabled( 10 ) && ! techzei_tt5_article_components_enabled( 11 ), 'Opt-in must be scoped.' );
 $GLOBALS['modified'] = 100;
 $meta = array( 'attrs' => array( 'className' => 'tz-meta' ) );
+$GLOBALS['author_role'] = 'Editor <Lead>';
+$role_html = techzei_tt5_article_components_group( '<div>date</div>', $meta );
+$assert( false !== strpos( $role_html, 'Editor &lt;Lead&gt;' ), 'Configured role must be escaped.' );
+$assert( 1 === substr_count( techzei_tt5_article_components_group( $role_html, $meta ), 'tz-article-author-role' ), 'Role must not repeat.' );
+$GLOBALS['author_role'] = '';
 $assert( '<div>date</div>' === techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Unchanged dates must not show updated.' );
 $GLOBALS['modified'] = 101;
 $assert( false !== strpos( techzei_tt5_article_components_group( '<div>date</div>', $meta ), 'Last updated' ), 'Changed date missing.' );
@@ -49,4 +59,15 @@ $content = '<p>One</p><p>Two</p><p>Three</p>';
 $assert( 1 === substr_count( techzei_tt5_article_components_content( $content ), 'class="tz-article-more-read"' ), 'More Read must be inserted once.' );
 $assert( array( 11 ) === techzei_tt5_article_components_exclude_related( array( 11, 12 ), 10 ), 'Related stories must not repeat More Read.' );
 $assert( '<p>Short</p>' === techzei_tt5_article_components_content( '<p>Short</p>' ), 'Short content must remain unchanged.' );
+$assert( '' === techzei_tt5_buying_guide_comparison(), 'Missing comparison must be empty.' );
+$GLOBALS['fixture_meta'][10]['_techzei_buying_guide_comparison'] = array(
+	'caption' => 'Phones <2026>', 'products' => array( 'A', 'B' ),
+	'rows' => array( array( 'label' => 'Price', 'values' => array( '<100', '' ) ) ),
+);
+$comparison = techzei_tt5_buying_guide_comparison();
+$assert( false !== strpos( $comparison, '<caption>Phones &lt;2026&gt;</caption>' ) && false !== strpos( $comparison, '<th scope="row">Price</th>' ) && false !== strpos( $comparison, '<th scope="col">A</th>' ), 'Accessible table headers missing.' );
+$assert( false !== strpos( $comparison, '&lt;100' ) && false !== strpos( $comparison, 'Not specified' ), 'Values must be escaped and missing data labelled.' );
+$GLOBALS['protected'] = true;
+$assert( '' === techzei_tt5_buying_guide_comparison(), 'Protected comparison must not leak.' );
+$assert( isset( $GLOBALS['shortcodes']['techzei_buying_guide_comparison'] ), 'Shortcode missing.' );
 echo "Article runtime contracts passed.\n";

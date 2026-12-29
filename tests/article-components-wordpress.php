@@ -12,11 +12,17 @@ $main = $GLOBALS['wp_the_query'];
 try {
 	update_post_meta( $id, '_techzei_article_components', '1' );
 	update_post_meta( $id, '_techzei_review_score', '8.5' );
+	update_post_meta( $id, '_techzei_buying_guide_comparison', array(
+		'caption' => 'Fixture comparison', 'products' => array( 'A', 'B' ),
+		'rows' => array( array( 'label' => 'Price', 'values' => array( '100', '200' ) ) ),
+	) );
 	$single = new WP_Query();
 	$GLOBALS['wp_query'] = $single;
 	$GLOBALS['wp_the_query'] = $single;
 	$single->query( array( 'p' => $id, 'post_type' => 'post' ) );
 	$single->the_post();
+	$comparison = do_shortcode( '[techzei_buying_guide_comparison]' );
+	if ( false === strpos( $comparison, '<th scope="row">Price</th>' ) || false === strpos( $comparison, '<caption>Fixture comparison</caption>' ) ) { throw new RuntimeException( 'Comparison shortcode did not render accessible table.' ); }
 	$template = file_get_contents( get_theme_file_path( 'templates/single.html' ) );
 	// Match get_the_block_template_html(): shortcodes run before blocks.
 	$html = do_blocks( do_shortcode( shortcode_unautop( $template ) ) );

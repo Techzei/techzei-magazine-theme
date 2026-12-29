@@ -28,6 +28,13 @@
 .tz-article-copy-link:focus-visible { outline: 2px solid var(--tz-focus); outline-offset: 3px; }
 .tz-article-copy-status { display: block; font: .75rem/1.4 system-ui, sans-serif; }
 .tz-article-updated, .tz-article-image-credit { color: var(--tz-muted); }
+.tz-article-author-role { color: var(--tz-muted); font: 600 .875rem/1.4 system-ui, sans-serif; }
+.tz-buying-guide-comparison { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }
+.tz-buying-guide-comparison:focus-visible { outline: 2px solid var(--tz-focus); outline-offset: 3px; }
+.tz-buying-guide-comparison table { width: 100%; border-collapse: collapse; }
+.tz-buying-guide-comparison caption { text-align: start; font-weight: 700; padding-block: .5rem; }
+.tz-buying-guide-comparison :is(th, td) { text-align: start; vertical-align: top; padding: .65rem; border: 1px solid var(--tz-line); }
+.tz-buying-guide-comparison th { background: var(--tz-surface); }
 .tz-article-image-credit { display: block; }
 .tz-article-layout .tz-feature-image:has(figcaption) { aspect-ratio: auto; overflow: visible; }
 .tz-article-layout .tz-feature-image:has(figcaption) img { aspect-ratio: 16 / 9; object-fit: cover; }
