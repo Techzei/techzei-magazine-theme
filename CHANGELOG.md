@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.34
+
+- Widen desktop article heroes and stop automatically appending featured-image credits.
+- Align article category pills with the author and date below the title.
+
 ## 3.8.33
 
 - Remove article breadcrumbs and modified dates from the visible header.

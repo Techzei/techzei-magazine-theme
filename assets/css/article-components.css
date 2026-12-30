@@ -7,9 +7,14 @@
 		margin-inline: auto !important;
 	}
 }
-.tz-article-layout .tz-article-head { display: flex; flex-direction: column; align-items: center; }
-.tz-article-layout .tz-article-head > .tz-article-category { order: 0; }
-.tz-article-layout .tz-article-head > .tz-article-title { order: 1; }
+.tz-article-layout .tz-article-head {
+	display: flex; flex-flow: row wrap; align-items: center; justify-content: center;
+	column-gap: .8rem; row-gap: .65rem;
+}
+.tz-article-layout .tz-article-head > .tz-article-title { order: 0; flex: 0 0 100%; }
+.tz-article-layout .tz-article-head > .tz-article-deck { order: 1; flex: 0 0 100%; }
+.tz-article-layout .tz-article-head > .tz-meta { order: 2; margin: 0 !important; }
+.tz-article-layout .tz-article-head > .tz-article-category { order: 3; margin: 0 !important; }
 .tz-article-layout .tz-article-category { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; }
 .tz-article-layout .tz-article-category .wp-block-post-terms__separator { display: none; }
 .tz-article-layout .tz-article-category a {

@@ -63,10 +63,15 @@ try {
 	}
 	const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 	try {
-		await desktop.setContent('<main class="tz-article-layout tz-layout-sidebar"><figure class="tz-feature-image"><img alt="" width="1440" height="810"></figure></main>');
+		await desktop.setContent('<main class="tz-article-layout tz-layout-sidebar"><div class="tz-article-head"><div class="tz-article-category"><a>Buying Guides</a></div><h1 class="tz-article-title">Article title</h1><div class="tz-meta">Author · Date</div></div><figure class="tz-feature-image"><img alt="" width="1440" height="810"></figure></main>');
 		await desktop.addStyleTag({ content: stylesheet + '\n' + articleStyles + '\nbody{margin:0}.tz-article-layout{width:100%;max-width:1220px;margin:auto}' });
 		const width = await desktop.locator('.tz-feature-image').evaluate(el => el.getBoundingClientRect().width);
 		assert.ok(width > 960 && width <= 1220, `Desktop hero should use the wide canvas: ${width}px`);
+		const positions = await desktop.evaluate(() => ['.tz-article-title', '.tz-meta', '.tz-article-category'].map(selector => {
+			const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
+			return { top, bottom };
+		}));
+		assert.ok(positions[0].bottom <= positions[1].top && positions[1].top < positions[2].bottom && positions[2].top < positions[1].bottom, 'Category pills should align with the byline below the title');
 	} finally { await desktop.close(); }
 } finally {
 	await browser.close();
