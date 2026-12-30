@@ -22,19 +22,21 @@ try {
 			await page.setContent(`<!doctype html><html><body><div class="wp-site-blocks">
 				<header class="tz-sticky-header"><div class="tz-header-bar"><div class="tz-shell tz-masthead">
 				<div class="tz-brand"><p class="wp-block-site-title"><a href="/">Techzei</a></p></div>
-				<nav class="tz-header-primary"><ul class="wp-block-navigation__container">${['Home','News','Buying Guides','Apple','Android','Reviews','How To'].map(x => `<li><a class="wp-block-navigation-item__content" href="#">${x}</a></li>`).join('')}</ul></nav>
+				<nav class="tz-header-primary"><ul class="wp-block-navigation__container">${['Home','News','Buying Guides','Apple','Android','Reviews','How To'].map(x => `<li class="wp-block-navigation-item"><a class="wp-block-navigation-item__content" href="#">${x}</a>${x === 'Reviews' ? '<details class="tz-mega-menu"><summary><span>⌄</span></summary><div class="tz-mega-panel">Stories</div></details>' : ''}</li>`).join('')}</ul></nav>
 				<div class="tz-search-controls"><div class="tz-header-social"><a href="#">X</a></div>
 				<button class="tz-scheme-toggle tz-mode-toggle" data-tz-scheme-toggle hidden aria-pressed="false">Dark</button>
 				<button class="tz-search-toggle" data-tz-search-toggle><span class="tz-search-label">Search</span></button>
 				<form id="tz-header-search" class="wp-block-search tz-header-search"><input type="search"></form>
 				<details class="tz-header-mobile-menu"><summary>Menu</summary><nav><a href="#">Home</a><a href="#">News</a></nav></details>
 				</div></div></div><div class="tz-quick-links"><div class="tz-quick-links-inner"><p class="tz-quick-links-label">Quick Links</p>
-				<nav class="tz-quick-links-list"><ul class="wp-block-navigation__container"><li><a href="#">A long shortcut</a></li></ul></nav>
+				<nav class="tz-quick-links-list"><ul class="wp-block-navigation__container"><li><a class="wp-block-navigation-item__content" href="#">A long shortcut</a></li></ul></nav>
 				<p class="tz-quick-links-newsletter"><a href="#">Newsletter</a></p></div></div></header>
 				<main style="height:2000px">Article</main></div></body></html>`);
 			for (const content of styles) { await page.addStyleTag({ content }); }
 			for (const content of [scripts[2], scripts[0], scripts[1]]) { await page.addScriptTag({ content }); }
 			const bar = page.locator('.tz-header-bar');
+			assert.equal(await page.locator('.tz-mega-menu summary span').evaluate(el => getComputedStyle(el).display), 'none');
+			assert.equal(await page.locator('.tz-quick-links-list a').evaluate(el => getComputedStyle(el).fontSize), '14px');
 			assert.ok((await bar.boundingBox()).height <= 60);
 			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 			await page.locator('[data-tz-scheme-toggle]').click();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.29
+
+- Add card lift and image zoom, staggered menus and section reveals, and load-more transitions.
+- Refine navigation alignment, quick links, dark-mode icons and interaction feedback.
+
 ## 3.8.28
 
 - Improve dark-mode controls, menu chevrons and opening motion.

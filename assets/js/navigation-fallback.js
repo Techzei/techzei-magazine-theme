@@ -328,7 +328,7 @@
 
 	/* Reveal only content already marked as a motion candidate; no content is hidden without JS. */
 	function initRevealMotion() {
-		var candidates = doc.querySelectorAll('.tz-feature-card, .tz-feed-card');
+		var candidates = doc.querySelectorAll('.tz-feature-card, .tz-feed-card, .tz-home-v2 .tz-v2-section-head, .tz-home-v2 .tz-v2-grid > .tz-ds-card');
 		var reducedMotion = getMediaQuery('(prefers-reduced-motion: reduce)', false).matches;
 		var observer;
 
@@ -337,6 +337,10 @@
 		}
 
 		forEachNode(candidates, function (candidate) {
+			// Do not hide content already in view on initial paint.
+			if (candidate.getBoundingClientRect().top < win.innerHeight) return;
+			var siblings = Array.prototype.slice.call(candidate.parentElement.children);
+			candidate.style.setProperty('--tz-reveal-delay', Math.min(siblings.indexOf(candidate) * 60, 180) + 'ms');
 			candidate.classList.add('tz-motion-reveal');
 		});
 
@@ -350,7 +354,7 @@
 		}, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
 
 		forEachNode(candidates, function (candidate) {
-			observer.observe(candidate);
+			if (candidate.classList.contains('tz-motion-reveal')) observer.observe(candidate);
 		});
 	}
 

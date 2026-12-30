@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const source = await readFile(new URL('../assets/js/experience-controls.js', import.meta.url), 'utf8');
 function fixture(saved, dark, blocked = false) {
-	const attrs = {}, handlers = {}, button = { hidden: true, querySelector() { return this.svg; }, replaceChildren(svg) { this.svg = svg; }, setAttribute(k, v) { this[k] = v; } };
+	const attrs = {}, handlers = {}, button = { hidden: true, querySelector() { return this.icons; }, replaceChildren(...icons) { this.icons = icons; }, setAttribute(k, v) { this[k] = v; } };
 	const media = { matches: dark, addEventListener(_, fn) { handlers.change = fn; } };
 	const root = { setAttribute(k, v) { attrs[k] = v; }, getAttribute(k) { return attrs[k]; } };
 	const storage = { getItem() { if (blocked) throw Error(); return saved; }, setItem(k, v) { if (blocked) throw Error(); saved = v; } };
@@ -16,7 +16,8 @@ function fixture(saved, dark, blocked = false) {
 const f = fixture(null, true);
 assert.equal(f.attrs['data-tz-theme'], 'light');
 assert.equal(f.button['aria-pressed'], 'false');
-assert.equal(f.button.svg.viewBox, '0 0 24 24');
+assert.equal(f.button.icons[0].viewBox, '0 0 24 24');
+assert.deepEqual(f.button.icons.map(icon => icon['data-tz-mode-icon']), ['moon', 'sun']);
 assert.equal(f.button['aria-label'], 'Dark mode');
 f.handlers.click({ target: { closest: () => f.button } });
 assert.equal(f.saved(), 'dark');

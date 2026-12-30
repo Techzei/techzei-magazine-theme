@@ -51,7 +51,13 @@ body.tz-sticky-desktop-off:has(.tz-header-bar) { --tz-sticky-header-height: 0px 
 	text-transform: uppercase;
 	white-space: nowrap;
 }
-.tz-header-primary .wp-block-navigation-item__content:hover { text-decoration: underline; }
+.tz-header-primary .wp-block-navigation-item__content {
+	background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+	transition: background-size 240ms ease;
+}
+.tz-header-primary .wp-block-navigation-item__content:is(:hover, :focus-visible) {
+	background-size: 100% 2px; text-decoration: none;
+}
 .tz-header-bar .tz-search-controls { display: flex; flex: none; align-items: center; gap: .3rem; margin: 0; }
 .tz-header-social { display: flex; align-items: center; }
 .tz-header-social a, .tz-header-bar .tz-scheme-toggle, .tz-header-bar .tz-search-toggle,
@@ -109,6 +115,8 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 }
 .tz-mega-menu > summary::-webkit-details-marker { display: none; }
 .tz-mega-menu > summary { font-size: 0; }
+/* Saved markup still contains the old glyph; it must not occupy a grid row. */
+.tz-mega-menu > summary > span { display: none; }
 .tz-mega-menu > summary::after {
 	content: ''; width: 8px; height: 8px; box-sizing: border-box;
 	border: solid currentColor; border-width: 0 2px 2px 0;
@@ -122,13 +130,23 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 	background: var(--tz-paper, #f7f5f0); color: var(--tz-ink, #171716);
 	box-shadow: 0 8px 20px #0002; z-index: 2;
 }
-.tz-mega-menu[open] .tz-mega-panel { animation: tz-mega-enter .18s ease-out both; }
+.tz-mega-menu[open] .tz-mega-panel { animation: tz-mega-enter 260ms cubic-bezier(.2,.7,.2,1) both; transform-origin: top center; }
 @keyframes tz-mega-enter {
-	from { opacity: 0; transform: translate(-50%, -6px); }
-	to { opacity: 1; transform: translate(-50%, 0); }
+	from { opacity: 0; transform: translate(-50%, -8px) scale(.99); }
+	to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.tz-mega-menu[open] .tz-mega-panel li { animation: tz-story-enter 220ms ease-out both; }
+.tz-mega-panel li:nth-child(2) { animation-delay: 30ms; }
+.tz-mega-panel li:nth-child(3) { animation-delay: 60ms; }
+.tz-mega-panel li:nth-child(4) { animation-delay: 90ms; }
+.tz-mega-panel li:nth-child(5) { animation-delay: 120ms; }
+@keyframes tz-story-enter {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.tz-mega-menu[open] .tz-mega-panel { animation: none; }
+	.tz-mega-menu[open] .tz-mega-panel li { animation: none; }
 	.tz-mega-menu > summary::after { transition: none; }
 }
 .tz-mega-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
@@ -161,12 +179,14 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 	min-width: 0;
 	min-height: 38px;
 	margin: 0 auto !important;
-	font-size: .78rem;
+	font-size: .875rem;
+	line-height: 1.3;
 }
 .tz-quick-links-label, .tz-quick-links-newsletter { flex: none; margin: 0; white-space: nowrap; }
-.tz-quick-links-label { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.tz-quick-links .tz-quick-links-list { flex: 1; min-width: 0; overflow-x: auto; padding: 4px; }
-.tz-quick-links-list .wp-block-navigation__container { flex-wrap: nowrap; gap: 1rem; white-space: nowrap; }
+.tz-quick-links-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.tz-quick-links .tz-quick-links-list { flex: 0 1 auto; min-width: 0; overflow-x: auto; padding: 4px; }
+.tz-quick-links-list .wp-block-navigation__container { flex-wrap: nowrap; gap: .85rem; white-space: nowrap; }
+.tz-quick-links-list .wp-block-navigation-item__content { font-size: .875rem; line-height: 1.3; }
 .tz-quick-links a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
 .tz-quick-links-newsletter { margin-inline-start: auto; font-weight: 700; }
 

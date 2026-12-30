@@ -3,7 +3,7 @@ Theme Name: Techzei Magazine Theme
 Theme URI: https://techzei.com/
 Author: Techzei
 Description: A fast, editorial technology publication child theme for Twenty Twenty-Five.
-Version: 3.8.28
+Version: 3.8.29
 Template: twentytwentyfive
 Requires at least: 6.7
 Tested up to: 6.8
@@ -608,13 +608,22 @@ body.single-post .tz-reading-progress-wrapper {
 
 .tz-js .tz-motion-reveal {
 	opacity: 0;
-	transform: translateY(.65rem);
-	transition: opacity var(--tz-motion-slow) var(--tz-motion-ease), transform var(--tz-motion-slow) var(--tz-motion-ease);
+	translate: 0 12px;
+	transition: opacity var(--tz-motion-slow) var(--tz-motion-ease), translate var(--tz-motion-slow) var(--tz-motion-ease);
 }
 
 .tz-js .tz-motion-reveal.is-visible {
 	opacity: 1;
-	transform: none;
+	translate: none;
+	transition-delay: var(--tz-reveal-delay, 0ms);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	:is(.tz-share-links, .tz-mobile-share-dock, .tz-post-tags, .tz-newsletter-signup) :is(a, button) {
+		transition: transform 180ms ease, box-shadow 180ms ease;
+	}
+	:is(.tz-share-links, .tz-mobile-share-dock, .tz-post-tags, .tz-newsletter-signup) :is(a, button):hover { transform: translateY(-2px); }
+	:is(.tz-share-links, .tz-mobile-share-dock, .tz-post-tags, .tz-newsletter-signup) :is(a, button):active { transform: translateY(0) scale(.97); }
 }
 
 /* Soften the pop when a lazy image finishes loading. Gated on .tz-js so
@@ -2393,7 +2402,7 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 
 	.tz-js .tz-motion-reveal {
 		opacity: 1;
-		transform: none;
+		translate: none;
 	}
 
 	.tz-js img[loading="lazy"] {

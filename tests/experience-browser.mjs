@@ -24,8 +24,9 @@ try {
 		assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'light');
 		const toggle = page.locator('[data-tz-scheme-toggle]');
 		assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
-		assert.equal(await toggle.locator('svg').count(), 1);
-		assert.equal(await toggle.locator('svg').evaluate(el => el.getBoundingClientRect().width), 24);
+		assert.equal(await toggle.locator('svg').count(), 2);
+		assert.equal(await toggle.locator('[data-tz-mode-icon="moon"]').evaluate(el => el.getBoundingClientRect().width), 20);
+		assert.equal(await toggle.locator('[data-tz-mode-icon="sun"]').evaluate(el => getComputedStyle(el).opacity), '0');
 		const metrics = () => page.evaluate(() => ({
 			overflow: document.documentElement.scrollWidth > innerWidth,
 			label: document.querySelector('.tz-sponsored-label').getBoundingClientRect().height,

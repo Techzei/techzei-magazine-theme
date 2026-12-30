@@ -99,16 +99,28 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 			return url.href;
 		};
 		const seen = new Set([...((section.closest('main') || section).querySelectorAll('a[href]'))].map(storyKey));
+		let added = 0;
 		cards.forEach(card => {
 			const imported = document.importNode(card, true);
 			const key = storyKey(imported.querySelector('h3 a'));
 			if (key && seen.has(key)) return;
 			if (key) seen.add(key);
+			imported.classList.add('tz-card-enter');
+			imported.style.setProperty('--tz-enter-delay', Math.min(added++ * 40, 240) + 'ms');
 			// Images parsed in an inert document can remain lazy placeholders after
 			// insertion. Start their requests as soon as this batch is requested.
 			imported.querySelectorAll('img').forEach(image => {
 				image.loading = 'eager';
 				image.decoding = 'async';
+				if (!image.complete) {
+					image.classList.add('tz-card-image-pending');
+					const settle = () => {
+						image.classList.remove('tz-card-image-pending');
+						image.classList.add('tz-card-image-ready', 'tz-img-loaded');
+					};
+					image.addEventListener('load', settle, { once: true });
+					image.addEventListener('error', settle, { once: true });
+				} else image.classList.add('tz-img-loaded');
 			});
 			fragment.append(imported);
 		});
