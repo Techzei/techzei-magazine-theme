@@ -39,6 +39,11 @@ function techzei_tt5_ads_setting_value( $key, $value ) {
 	return preg_match( '/^[0-9]{1,20}$/D', $value ) ? $value : '';
 }
 
+/** Placement switches default on; the master switch and IDs still gate serving. */
+function techzei_tt5_ads_placements() {
+	return array( 'nav_banner', 'below_hero', 'home_sections', 'home_sidebar', 'home_feed', 'article_content', 'article_sidebar', 'archive_feed', 'below_article' );
+}
+
 /**
  * Return the category used by the fresh-install review default, if present.
  *
@@ -66,7 +71,8 @@ function techzei_tt5_settings_defaults() {
 				'enabled' => false, 'placeholder' => false, 'hide_logged_in' => true,
 				'publisher' => '', 'below_hero' => '', 'home_feed' => '', 'article_content' => '',
 				'article_sidebar' => '', 'archive_feed' => '', 'below_article' => '', 'excluded_pages' => '',
-			),
+				'nav_banner' => '', 'home_sections' => '', 'home_sidebar' => '',
+			) + array_fill_keys( array_map( static function ( $key ) { return $key . '_enabled'; }, techzei_tt5_ads_placements() ), true ),
 			'header'   => array(
 				'sticky_desktop' => true,
 				'sticky_mobile'  => true,
@@ -173,14 +179,14 @@ function techzei_tt5_settings_normalize_values( $values ) {
 			$values[ $group ] = array();
 		}
 	}
-	foreach ( array( 'publisher', 'below_hero', 'home_feed', 'article_content', 'article_sidebar', 'archive_feed', 'below_article', 'excluded_pages' ) as $key ) {
+	foreach ( array_merge( array( 'publisher', 'excluded_pages' ), techzei_tt5_ads_placements() ) as $key ) {
 		if ( isset( $values['ads'][ $key ] ) && is_scalar( $values['ads'][ $key ] ) ) {
 			$output['ads'][ $key ] = techzei_tt5_ads_setting_value( $key, (string) $values['ads'][ $key ] );
 		}
 	}
 
 	$booleans = array(
-		'ads' => array( 'enabled', 'placeholder', 'hide_logged_in' ),
+		'ads' => array_merge( array( 'enabled', 'placeholder', 'hide_logged_in' ), array_map( static function ( $key ) { return $key . '_enabled'; }, techzei_tt5_ads_placements() ) ),
 		'header'   => array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics' ),
 		'homepage' => array( 'show_featured_grid' ),
 		'articles' => array( 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories' ),
@@ -421,7 +427,7 @@ function techzei_tt5_settings_sanitize( $input ) {
 	$current  = techzei_tt5_settings_normalize_values( techzei_tt5_settings_stored_values() );
 	$input    = is_array( $input ) ? wp_unslash( $input ) : array();
 	$output   = array( 'version' => TECHZEI_TT5_SETTINGS_VERSION, 'values' => $current );
-	foreach ( array( 'publisher', 'below_hero', 'home_feed', 'article_content', 'article_sidebar', 'archive_feed', 'below_article', 'excluded_pages' ) as $key ) {
+	foreach ( array_merge( array( 'publisher', 'excluded_pages' ), techzei_tt5_ads_placements() ) as $key ) {
 		if ( ! techzei_tt5_settings_has_input( $input, 'ads', $key ) ) { continue; }
 		$raw = is_scalar( $input['ads'][ $key ] ) ? trim( (string) $input['ads'][ $key ] ) : '';
 		$value = techzei_tt5_ads_setting_value( $key, $raw );
@@ -433,7 +439,7 @@ function techzei_tt5_settings_sanitize( $input ) {
 	}
 
 	$boolean_fields = array(
-		'ads' => array( 'enabled', 'placeholder', 'hide_logged_in' ),
+		'ads' => array_merge( array( 'enabled', 'placeholder', 'hide_logged_in' ), array_map( static function ( $key ) { return $key . '_enabled'; }, techzei_tt5_ads_placements() ) ),
 		'header'   => array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics' ),
 		'homepage' => array( 'show_featured_grid' ),
 		'articles' => array( 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories' ),
@@ -675,7 +681,10 @@ function techzei_tt5_settings_register() {
 			'placeholder' => __( 'Placeholder mode', 'techzei-magazine-theme' ),
 			'hide_logged_in' => __( 'Hide ads for logged-in users', 'techzei-magazine-theme' ),
 			'publisher' => __( 'AdSense publisher ID', 'techzei-magazine-theme' ),
+			'nav_banner' => __( 'Below navigation slot ID', 'techzei-magazine-theme' ),
 			'below_hero' => __( 'Below hero slot ID', 'techzei-magazine-theme' ),
+			'home_sections' => __( 'Between homepage sections slot ID', 'techzei-magazine-theme' ),
+			'home_sidebar' => __( 'Homepage discovery sidebar slot ID', 'techzei-magazine-theme' ),
 			'home_feed' => __( 'Homepage feed slot ID', 'techzei-magazine-theme' ),
 			'article_content' => __( 'Article content slot ID', 'techzei-magazine-theme' ),
 			'article_sidebar' => __( 'Article sidebar slot ID', 'techzei-magazine-theme' ),
@@ -730,6 +739,9 @@ function techzei_tt5_settings_register() {
 		),
 	);
 
+	foreach ( techzei_tt5_ads_placements() as $placement ) {
+		$fields['techzei_ads'][ $placement . '_enabled' ] = sprintf( __( 'Show placement: %s', 'techzei-magazine-theme' ), $fields['techzei_ads'][ $placement ] );
+	}
 	foreach ( $fields as $section => $section_fields ) {
 		foreach ( $section_fields as $key => $label ) {
 			add_settings_field(
@@ -852,7 +864,7 @@ function techzei_tt5_settings_field( $args ) {
 
 	$disabled = techzei_tt5_settings_field_disabled( $key, $settings );
 
-	if ( ( 'ads' === $group && in_array( $key, array( 'enabled', 'placeholder', 'hide_logged_in' ), true ) ) || in_array( $key, array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics', 'show_featured_grid', 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories', 'sticky_modules', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ), true ) ) {
+	if ( ( 'ads' === $group && ( in_array( $key, array( 'enabled', 'placeholder', 'hide_logged_in' ), true ) || ( '_enabled' === substr( $key, -8 ) && in_array( substr( $key, 0, -8 ), techzei_tt5_ads_placements(), true ) ) ) ) || in_array( $key, array( 'sticky_desktop', 'sticky_mobile', 'show_search', 'show_topics', 'show_featured_grid', 'automatic_legacy', 'show_reading_time', 'reading_progress', 'breadcrumbs', 'toc', 'author_card', 'share_links', 'mobile_share_dock', 'related_stories', 'sticky_modules', 'more_in_topic', 'latest_stories', 'newsletter_slot', 'reviews', 'follow_techzei', 'mobile_discovery' ), true ) ) {
 		printf( '<input type="hidden" name="%1$s" value="0" />', esc_attr( $name ) );
 		printf( '<label><input type="checkbox" name="%1$s" value="1" %2$s%3$s /> %4$s</label>', esc_attr( $name ), checked( $value, true, false ), disabled( $disabled, true, false ), esc_html__( 'Enabled', 'techzei-magazine-theme' ) );
 	} elseif ( 'ads' === $group ) {

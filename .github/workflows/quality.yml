@@ -188,6 +188,7 @@ jobs:
           node tests/editorial-blocks-browser.mjs
           node tests/article-table-critical-browser.mjs
           node tests/accessibility-chrome-browser.mjs
+          node tests/contrast-browser.mjs
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs

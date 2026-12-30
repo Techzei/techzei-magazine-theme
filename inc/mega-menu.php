@@ -49,11 +49,17 @@ function techzei_tt5_mega_disclosure( $slug, $label ) {
 	if ( ! $term || is_wp_error( $term ) ) { return ''; }
 	$url = get_category_link( $term->term_id );
 	if ( is_wp_error( $url ) ) { return ''; }
-	$posts = get_posts( array(
+	$args = array(
 		'category' => $term->term_id, 'post_type' => 'post', 'post_status' => 'publish',
-		'has_password' => false, 'posts_per_page' => 5, 'no_found_rows' => true,
+		'has_password' => false, 'posts_per_page' => 4, 'no_found_rows' => true,
 		'ignore_sticky_posts' => true, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ),
-	) );
+	);
+	// Reviews age quickly. Do not fill the menu with old buying advice when
+	// there are no recent reviews; the archive remains available via Show more.
+	if ( 'review' === $slug ) {
+		$args['date_query'] = array( array( 'after' => '180 days ago', 'inclusive' => true ) );
+	}
+	$posts = get_posts( $args );
 	$html = '<details class="tz-mega-menu"><summary aria-label="' . esc_attr( sprintf( __( 'More in %s', 'techzei-magazine-theme' ), $label ) ) . '"><span aria-hidden="true">⌄</span></summary>';
 	$html .= '<div class="tz-mega-panel"><div class="tz-mega-heading"><h2>' . esc_html( $label ) . '</h2><a href="' . esc_url( $url ) . '" aria-label="' . esc_attr( sprintf( __( 'Show more: %s', 'techzei-magazine-theme' ), $label ) ) . '">' . esc_html__( 'Show more', 'techzei-magazine-theme' ) . '</a></div>';
 	if ( $posts ) {

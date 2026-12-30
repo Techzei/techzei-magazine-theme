@@ -21,6 +21,7 @@ try {
         const summaries = page.locator('.tz-mega-menu > summary');
         await page.locator('.wp-block-navigation-item').first().hover();
         await page.waitForFunction(() => document.querySelector('.tz-mega-menu').open);
+        assert.equal(await page.locator('.tz-mega-panel').first().evaluate(el => getComputedStyle(el).animationName), 'tz-mega-enter');
         await page.locator('.tz-mega-panel').first().hover();
         assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), true);
         // Escape must dismiss a hover panel even when focus is outside it.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.28
+
+- Improve dark-mode controls, menu chevrons and opening motion.
+- Use four topic cards and exclude reviews older than 180 days from the menu.
+- Add individual ad placement switches and improve share and source-credit contrast.
+
 ## 3.8.27
 
 - Correct the rendered menu regression test to count visible Show more links rather than their accessible labels.

@@ -2,16 +2,21 @@
 
 Advertising is **off by default**. No publisher ID or slot IDs ship with the theme. Open **Appearance → Techzei Settings → Advertising** to configure it. Enter the publisher ID including `ca-pub-` and its 16 digits; enter the numeric slot ID for each placement. Blank slots are omitted. Logged-in readers are excluded by default; the excluded page IDs field accepts comma-separated IDs. Ads are limited to the homepage, posts and category archives.
 
+Each placement has its own **Show placement** switch, on by default. The master Enable AdSense switch remains off until explicitly enabled. Live placements also need a slot ID; switching one on alone does not request an ad. Placeholder mode can preview positions without IDs or Google requests. The navigation banner is below the header, not inside the sticky navigation.
+
 | Setting | Placement |
 | --- | --- |
+| Below navigation | Non-sticky banner after the header on supported pages |
 | Below hero | Below the homepage mosaic |
+| Between homepage sections | After the first populated topic section |
+| Homepage discovery sidebar | In the homepage discovery sidebar |
 | Homepage feed | After stories 6 and 12 in More stories; total homepage cap 3 |
 | Article content | After the third top-level paragraph of sufficiently long posts; a second after 60% only at 1,600+ words |
 | Article sidebar | After the article sidebar template part, sticky on wide, tall desktop viewports only |
 | Archive feed | After the fifth card in the inherited category query |
 | Below article | After the post-content block, before the subsequent article sections |
 
-Article cap: four including the sidebar. Archive cap: one in-feed unit (below the two-unit ceiling). Ads are not inserted inside nested blocks, tables, code or headings. The old `techzei_sponsored_slot` shortcode remains an alias for `below-hero` and `in-feed`; it now requires the same advertising configuration and no longer emits an empty sponsored box.
+Homepage cap: three; article cap: four; archive cap: two, in render order. If more placements are configured than the cap allows, later placements are omitted. Ads are not inserted inside nested blocks, tables, code or headings. The old `techzei_sponsored_slot` shortcode remains an alias for `below-hero` and `in-feed`; it now requires the same advertising configuration and no longer emits an empty sponsored box.
 
 ## Staging checklist
 

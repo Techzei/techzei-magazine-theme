@@ -5,6 +5,7 @@ define( 'ABSPATH', __DIR__ );
 function add_action( ...$args ) {}
 function add_filter( ...$args ) {}
 function absint( $v ) { return abs( (int) $v ); }
+function get_category_by_slug( $slug ) { return false; }
 function __( $s, $d ) { return $s; }
 function esc_html__( $s, $d ) { return htmlspecialchars( $s, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr__( $s, $d ) { return esc_html__( $s, $d ); }
@@ -39,6 +40,10 @@ tz_ad_assert( '' === techzei_tt5_ads_setting_value( 'publisher', '<script>' ) &&
 $ads['enabled'] = true;
 $GLOBALS['techzei_tt5_settings_resolved_cache']['ads'] = $ads;
 tz_ad_assert( '' === techzei_tt5_ad_slot( 'below_hero' ), 'Unconfigured ads rendered.' );
+$GLOBALS['techzei_tt5_settings_resolved_cache']['ads']['placeholder'] = true;
+tz_ad_assert( false !== strpos( techzei_tt5_ad_slot( 'below_hero' ), 'tz-ad-placeholder' ), 'Unconfigured preview missing.' );
+unset( $GLOBALS['techzei_tt5_ad_counts'] );
+$GLOBALS['techzei_tt5_settings_resolved_cache']['ads']['placeholder'] = false;
 $ads['publisher'] = 'ca-pub-' . str_repeat( '1', 16 );
 foreach ( array( 'below_hero', 'home_feed', 'article_content', 'article_sidebar', 'archive_feed', 'below_article' ) as $key ) { $ads[ $key ] = '1234567890'; }
 $GLOBALS['techzei_tt5_settings_resolved_cache']['ads'] = $ads;
@@ -46,6 +51,20 @@ $GLOBALS['logged_in'] = true;
 tz_ad_assert( '' === techzei_tt5_ad_slot( 'below_hero' ), 'Logged-in ad rendered.' );
 $GLOBALS['logged_in'] = false;
 $GLOBALS['scripts'] = array();
+foreach ( techzei_tt5_ads_placements() as $placement ) {
+	tz_ad_assert( true === techzei_tt5_settings_defaults()['values']['ads'][ $placement . '_enabled' ], 'Placement switch must default on.' );
+}
+$ads['nav_banner'] = $ads['home_sections'] = $ads['home_sidebar'] = '1234567890';
+$ads['nav_banner_enabled'] = false;
+$GLOBALS['techzei_tt5_settings_resolved_cache']['ads'] = $ads;
+tz_ad_assert( '' === techzei_tt5_ad_slot( 'nav_banner' ), 'Disabled placement rendered.' );
+$ads['nav_banner_enabled'] = true;
+$GLOBALS['techzei_tt5_settings_resolved_cache']['ads'] = $ads;
+tz_ad_assert( false !== strpos( techzei_tt5_ads_navigation( '<header></header>', array( 'attrs' => array( 'slug' => 'header' ) ) ), 'tz-ad-slot--nav-banner' ), 'Navigation banner missing.' );
+tz_ad_assert( '<header></header>' === techzei_tt5_ads_navigation( '<header></header>', array( 'attrs' => array( 'slug' => 'footer' ) ) ), 'Unrelated template changed.' );
+tz_ad_assert( false !== strpos( techzei_tt5_ad_slot( 'home_sections' ), 'tz-ad-slot--home-sections' ), 'Section placement missing.' );
+tz_ad_assert( false !== strpos( techzei_tt5_ad_slot( 'home_sidebar' ), 'tz-ad-slot--home-sidebar' ), 'Homepage sidebar placement missing.' );
+unset( $GLOBALS['techzei_tt5_ad_counts'] );
 tz_ad_assert( false !== strpos( techzei_tt5_ad_slot( 'below_hero' ), 'adsbygoogle' ), 'Live markup missing.' );
 techzei_tt5_ad_slot( 'home_feed' ); techzei_tt5_ad_slot( 'home_feed' );
 tz_ad_assert( '' === techzei_tt5_ad_slot( 'home_feed' ) && 1 === count( array_unique( $GLOBALS['scripts'] ) ), 'Homepage cap or script handle failed.' );

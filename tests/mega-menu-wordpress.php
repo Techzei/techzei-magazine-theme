@@ -20,21 +20,25 @@ try {
 			$created_terms[] = $result['term_id']; $terms[] = $result['term_id'];
 		} else { $terms[] = $term->term_id; }
 	}
-	for ( $i = 0; $i < 5; $i++ ) {
+	for ( $i = 0; $i < 4; $i++ ) {
 		$id = wp_insert_post( array( 'post_title' => 'Mega menu fixture ' . $i, 'post_status' => 'publish', 'post_category' => $terms ), true );
 		if ( is_wp_error( $id ) || ! $id ) { throw new RuntimeException( 'Post fixture failed.' ); }
 		$posts[] = $id;
 	}
+	$old = wp_insert_post( array( 'post_title' => 'Expired review fixture', 'post_status' => 'publish', 'post_date' => gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS ), 'post_category' => array( $terms[1] ) ), true );
+	if ( is_wp_error( $old ) || ! $old ) { throw new RuntimeException( 'Old review fixture failed.' ); }
+	$posts[] = $old;
 	$links = '';
 	foreach ( techzei_tt5_mega_topics() as $slug => $label ) {
 		$links .= '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'url' => home_url( '/topics/' . $slug . '/' ), 'kind' => 'custom' ) ) . ' /-->';
 	}
 	$nav = '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $links . '<!-- /wp:navigation -->';
 	$html = do_blocks( $nav );
-	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 15 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, '>Show more</a>' ) ) {
+	if ( false !== strpos( $html, 'Expired review fixture' ) ) { throw new RuntimeException( 'Stale review appeared in the menu.' ); }
+	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 12 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, '>Show more</a>' ) ) {
 		throw new RuntimeException( 'Primary disclosures or story links missing.' );
 	}
-	if ( 15 !== substr_count( $html, 'class="tz-mega-story"' ) || 15 !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
+	if ( 12 !== substr_count( $html, 'class="tz-mega-story"' ) || 12 !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
 		throw new RuntimeException( 'Mega-menu story cards missing.' );
 	}
 	$social = do_blocks( '<!-- wp:html --><div class="tz-header-social"><a href="/feed/">RSS</a></div><!-- /wp:html -->' );

@@ -37,6 +37,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 			'reviews' => array( __( 'Reviews', 'techzei-magazine-theme' ), array( 'review', 'reviews' ), 'portrait' ),
 			'tech'    => array( __( 'AI, Computing & How-To', 'techzei-magazine-theme' ), array( 'ai', 'computing', 'how-to' ), 'vertical' ),
 		);
+		$tz_section_ad_rendered = false;
 		foreach ( $groups as $key => $group ) :
 			if ( ! $tz_home_v2_sections[ $key ] ) { continue; }
 			?>
@@ -44,6 +45,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 				<nav class="tz-v2-section-links" aria-label="<?php echo esc_attr( $group[0] ); ?>"><?php foreach ( $group[1] as $slug ) : $term = get_term_by( 'slug', $slug, 'category' ); if ( $term ) : ?><a href="<?php echo esc_url( get_category_link( $term->term_id ) ); ?>"><?php echo esc_html( 1 === count( $group[1] ) ? __( 'View all', 'techzei-magazine-theme' ) : sprintf( __( 'View all %s', 'techzei-magazine-theme' ), $term->name ) ); ?></a><?php endif; endforeach; ?></nav></div>
 			<div class="tz-v2-grid tz-v2-grid--<?php echo esc_attr( $key ); ?>"><?php foreach ( $tz_home_v2_sections[ $key ] as $id ) { echo techzei_tt5_home_v2_card( $id, $group[2] ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 		</section>
+		<?php if ( ! $tz_section_ad_rendered ) { echo techzei_tt5_ad_slot( 'home_sections' ); $tz_section_ad_rendered = true; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php endforeach; ?>
 		<section class="tz-v2-section"><div class="tz-v2-section-head"><h2><?php esc_html_e( 'Explore topics', 'techzei-magazine-theme' ); ?></h2></div>
 				<div class="tz-v2-grid tz-v2-grid--topics"><?php foreach ( array( 'phones', 'apple', 'android', 'reviews', 'how-to' ) as $slug ) { echo techzei_tt5_home_v2_topic( $slug ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>

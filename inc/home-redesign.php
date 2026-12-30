@@ -218,7 +218,8 @@ function techzei_tt5_home_v2_sidebar_review_card( $id ) {
 
 /** Render homepage-only discovery modules. Scores are supplied by the existing integration. */
 function techzei_tt5_home_v2_sidebar( $sections ) {
-	if ( empty( $sections['review_ids'] ) && ! techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) && ! techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
+	$ad = techzei_tt5_ad_slot( 'home_sidebar' );
+	if ( ! $ad && empty( $sections['review_ids'] ) && ! techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) && ! techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
 		return;
 	}
 	?>
@@ -241,6 +242,7 @@ function techzei_tt5_home_v2_sidebar( $sections ) {
 		<?php if ( techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
 			echo do_blocks( '<!-- wp:template-part {"slug":"newsletter-cta"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		} ?>
+		<?php echo $ad; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-owned ad markup. ?>
 		</div>
 	</aside>
 	<?php

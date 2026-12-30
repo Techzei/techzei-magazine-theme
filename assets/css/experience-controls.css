@@ -36,6 +36,15 @@ html[data-tz-theme="dark"] .tz-article-content :is(.tz-legacy-alert, .tz-legacy-
 html[data-tz-theme="dark"] :is(input, select, textarea) { background-color: var(--tz-surface); color: var(--tz-ink); border-color: var(--tz-line); }
 html[data-tz-theme="dark"] .custom-logo { background: transparent; }
 html[data-tz-theme="dark"] .tz-article-content :where(p, li, dd, figcaption):not(.has-text-color) { color: var(--tz-ds-reading); }
+/* Credits can carry a plugin's light pill background; keep both sides of the
+   link contrast pair under theme control in dark mode. */
+html[data-tz-theme="dark"] .tz-article-content .credits .cre_cate_link {
+	background-color: var(--tz-surface);
+	color: var(--tz-ink);
+}
+html[data-tz-theme="dark"] .tz-article-content .credits .cre_cate_link a {
+	color: var(--tz-link);
+}
 html[data-tz-theme="dark"] .tz-back-to-top { background: #202b37; color: #fff; border-color: #9bdff0; }
 html[data-tz-theme="dark"] .tz-scheme-toggle { color: #f5f5f2; }
 /* External SVG topic icons render currentColor as black in their own document. */
@@ -48,6 +57,8 @@ html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share
 html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-reddit { color: #ff8659; }
 html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share-whatsapp { color: #10251a; }
 .tz-mode-toggle[hidden] { display: none !important; }
+.tz-mode-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px; color: inherit; }
+.tz-mode-toggle svg { display: block; width: 24px; height: 24px; flex: none; }
 .tz-mode-toggle, .tz-newsletter-signup button { cursor: pointer; }
 .tz-mode-toggle:focus-visible, .tz-newsletter-signup :is(a, input, button):focus-visible { outline: 3px solid var(--tz-focus, #344d62); outline-offset: 3px; }
 .tz-newsletter-signup, .tz-sponsored-slot { box-sizing: border-box; border: 1px solid var(--tz-line, #d8d3ca); padding: 1rem; }

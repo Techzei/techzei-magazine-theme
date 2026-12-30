@@ -20,10 +20,10 @@ add_action( 'wp_enqueue_scripts', 'techzei_tt5_ads_styles' );
 
 /** Return a labelled unit only when configured; cap each request's output. */
 function techzei_tt5_ad_slot( $placement ) {
-	$allowed = array( 'below_hero', 'home_feed', 'article_content', 'article_sidebar', 'archive_feed', 'below_article' );
-	if ( ! in_array( $placement, $allowed, true ) || ! techzei_tt5_ads_allowed() ) { return ''; }
+	if ( ! in_array( $placement, techzei_tt5_ads_placements(), true ) || ! techzei_tt5_ads_allowed() ) { return ''; }
 	$ads = techzei_tt5_get_settings( 'ads' );
-	if ( empty( $ads[ $placement ] ) || ( empty( $ads['placeholder'] ) && ! apply_filters( 'techzei_tt5_ads_consent_allowed', true, $placement ) ) ) { return ''; }
+	if ( ( isset( $ads[ $placement . '_enabled' ] ) && ! $ads[ $placement . '_enabled' ] ) ||
+		( empty( $ads['placeholder'] ) && ( empty( $ads[ $placement ] ) || ! apply_filters( 'techzei_tt5_ads_consent_allowed', true, $placement ) ) ) ) { return ''; }
 	$cap = is_front_page() ? 3 : ( is_category() ? 2 : 4 );
 	if ( ! isset( $GLOBALS['techzei_tt5_ad_counts'] ) ) { $GLOBALS['techzei_tt5_ad_counts'] = array(); }
 	$counts = &$GLOBALS['techzei_tt5_ad_counts'];
@@ -106,6 +106,13 @@ function techzei_tt5_ads_sidebar( $html, $block ) {
 	return $html;
 }
 add_filter( 'render_block_core/template-part', 'techzei_tt5_ads_sidebar', 20, 2 );
+
+/** Place a non-sticky banner after the header, including saved header parts. */
+function techzei_tt5_ads_navigation( $html, $block ) {
+	if ( 'header' !== ( $block['attrs']['slug'] ?? '' ) ) { return $html; }
+	return $html . techzei_tt5_ad_slot( 'nav_banner' );
+}
+add_filter( 'render_block_core/template-part', 'techzei_tt5_ads_navigation', 20, 2 );
 
 /** Insert after a top-level story list item in the inherited category query. */
 function techzei_tt5_ads_archive( $html, $block ) {

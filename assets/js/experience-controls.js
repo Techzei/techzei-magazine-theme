@@ -12,6 +12,20 @@
 		root.setAttribute('data-tz-theme', mode);
 		root.setAttribute('data-tz-scheme', mode);
 		document.querySelectorAll('[data-tz-scheme-toggle]').forEach(function (button) {
+			// Replace legacy text glyphs in saved headers with a consistent icon.
+			if (!button.querySelector('svg')) {
+				var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+				svg.setAttribute('viewBox', '0 0 24 24');
+				svg.setAttribute('aria-hidden', 'true');
+				var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+				path.setAttribute('d', 'M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z');
+				path.setAttribute('fill', 'none');
+				path.setAttribute('stroke', 'currentColor');
+				path.setAttribute('stroke-width', '2');
+				svg.appendChild(path);
+				button.replaceChildren(svg);
+			}
+			button.setAttribute('aria-label', 'Dark mode');
 			button.hidden = false;
 			button.setAttribute('aria-pressed', String(mode === 'dark'));
 		});
