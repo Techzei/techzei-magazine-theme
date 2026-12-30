@@ -34,6 +34,13 @@ try {
 	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 15 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, 'Show more' ) ) {
 		throw new RuntimeException( 'Primary disclosures or story links missing: ' . substr_count( $html, 'class="tz-mega-menu"' ) . '/' . substr_count( $html, 'Mega menu fixture ' ) . '/' . substr_count( $html, 'Show more' ) . ' HTML: ' . substr( $html, 0, 1600 ) );
 	}
+	if ( 15 !== substr_count( $html, 'class="tz-mega-story"' ) || 15 !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
+		throw new RuntimeException( 'Mega-menu story cards missing.' );
+	}
+	$social = do_blocks( '<!-- wp:html --><div class="tz-header-social"><a href="/feed/">RSS</a></div><!-- /wp:html -->' );
+	if ( 3 !== substr_count( $social, '<svg' ) || false === strpos( $social, 'aria-label="YouTube"' ) ) {
+		throw new RuntimeException( 'Saved header social icons were not restored.' );
+	}
 	$other = do_blocks( str_replace( 'tz-header-primary', 'other-navigation', $nav ) );
 	if ( false !== strpos( $other, 'tz-mega-menu' ) ) { throw new RuntimeException( 'Unrelated navigation changed.' ); }
 	// Older saved headers omit Phones on both desktop and mobile.

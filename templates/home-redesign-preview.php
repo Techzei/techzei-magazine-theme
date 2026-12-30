@@ -32,7 +32,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		<?php echo techzei_tt5_ad_slot( 'below_hero' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-owned markup. ?>
 		<?php
 		$groups = array(
-			'phones'  => array( __( 'Phones in India', 'techzei-magazine-theme' ), array( 'phones' ), 'horizontal' ),
+			'phones'  => array( __( 'Phones', 'techzei-magazine-theme' ), array( 'phones' ), 'horizontal' ),
 			'reviews' => array( __( 'Reviews', 'techzei-magazine-theme' ), array( 'review', 'reviews' ), 'portrait' ),
 			'tech'    => array( __( 'AI, Computing & How-To', 'techzei-magazine-theme' ), array( 'ai', 'computing', 'how-to' ), 'vertical' ),
 		);
@@ -89,7 +89,26 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 			if (!cards.length) throw new Error('No stories found');
 			const next = doc.querySelector('[data-tz-more-next]');
 			const fragment = document.createDocumentFragment();
-			cards.forEach(card => fragment.append(document.importNode(card, true)));
+		const storyKey = link => {
+			if (!link) return '';
+			const url = new URL(link.href, response.url);
+			url.hash = '';
+			return url.href;
+		};
+		const seen = new Set([...((section.closest('main') || section).querySelectorAll('a[href]'))].map(storyKey));
+		cards.forEach(card => {
+			const imported = document.importNode(card, true);
+			const key = storyKey(imported.querySelector('h3 a'));
+			if (key && seen.has(key)) return;
+			if (key) seen.add(key);
+			// Images parsed in an inert document can remain lazy placeholders after
+			// insertion. Start their requests as soon as this batch is requested.
+			imported.querySelectorAll('img').forEach(image => {
+				image.loading = 'eager';
+				image.decoding = 'async';
+			});
+			fragment.append(imported);
+		});
 			const firstLink = fragment.querySelector('h3 a');
 			grid.append(fragment);
 			if (next) link.href = new URL(next.getAttribute('href'), response.url).href;

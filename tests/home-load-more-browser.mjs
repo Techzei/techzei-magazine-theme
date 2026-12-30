@@ -17,7 +17,7 @@ function techzei_tt5_home_v2_more_query($used, $page) {
     return (object) array('posts' => $page <= 3 ? range(($page-1)*12+1, min($page*12, 27)) : array(), 'max_num_pages' => 3);
 }
 function techzei_tt5_home_v2_page_url($page) { return '/?tz_home_preview=1' . ($page > 1 ? '&tz_home_page=' . $page : ''); }
-function techzei_tt5_home_v2_card($id, $variant) { return '<article class="tz-ds-card"><h3><a href="/story/' . $id . '">Story ' . $id . '</a></h3></article>'; }
+function techzei_tt5_home_v2_card($id, $variant) { return '<article class="tz-ds-card"><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt=""><h3><a href="/story/' . $id . '">Story ' . $id . '</a></h3></article>'; }
 function techzei_tt5_home_v2_read_list($s) {}
 function techzei_tt5_home_v2_topic($s) { return ''; }
 function techzei_tt5_home_v2_sidebar($s) {}
@@ -98,6 +98,8 @@ try {
 		await status.getByText('More stories loaded.').waitFor();
 		assert.equal(page.url(), base);
 		assert.equal(await page.locator('.tz-v2-grid--more article').count(), 24);
+		assert.equal(await page.locator('.tz-v2-grid--more article').nth(12).locator('img').getAttribute('loading'), 'eager');
+		await page.waitForFunction(() => [...document.querySelectorAll('.tz-v2-grid--more article')].slice(12).every(card => card.querySelector('img')?.naturalWidth > 0));
 		assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Story 13');
 		assert.equal(await next.getAttribute('aria-disabled'), null);
 		await next.focus();

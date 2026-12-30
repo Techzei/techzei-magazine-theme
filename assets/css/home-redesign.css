@@ -20,6 +20,12 @@
 .tz-home-v2 .tz-v2-mini-rail { grid-area: rail; display: grid; align-content: start; gap: .75rem; min-width: 0; }
 .tz-home-v2 .tz-v2-lead { grid-area: lead; min-width: 0; }
 .tz-home-v2 .tz-v2-lead .tz-ds-card { width: 100%; height: 100%; min-height: 22rem; }
+.tz-home-v2 .tz-v2-lead .tz-ds-title a {
+	display: inline;
+	overflow: visible;
+	-webkit-line-clamp: unset;
+	overflow-wrap: break-word;
+}
 .tz-home-v2 .tz-v2-lead .tz-ds-category {
 	padding: .3em .7em;
 	border: 1px solid currentColor;
@@ -112,6 +118,13 @@
 }
 .tz-home-v2 .tz-v2-pagination [aria-disabled="true"] { opacity: .65; cursor: progress; }
 .tz-home-v2 .tz-v2-grid--phones, .tz-home-v2 .tz-v2-grid--more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+	.tz-home-v2 .tz-v2-grid--phones > .tz-ds-card:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+	}
+	.tz-home-v2 .tz-v2-grid--phones > .tz-ds-card:not(:has(.tz-ds-image)):last-child:nth-child(odd) { grid-template-columns: 1fr; }
+}
 .tz-home-v2 .tz-v2-grid--reviews, .tz-home-v2 .tz-v2-grid--topics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tz-home-v2 .tz-topic-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; }
 .tz-home-v2 .tz-topic-line-icon { flex: none; width: 2.6rem; height: 2.6rem; color: var(--tz-ds-dot, currentColor); }

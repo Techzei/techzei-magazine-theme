@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.8.22
+Stable tag: 3.8.23
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,13 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.8.23 ==
+
+* Request appended homepage thumbnails immediately and prevent duplicate appended stories.
+* Restore header social icons in saved templates and add images and summaries to topic menus.
+* Broaden the Phones section to recent phone stories without requiring an India tag.
+* Refine hero titles, footer navigation and dark-mode back-to-top contrast.
 
 == Version 3.8.22 ==
 

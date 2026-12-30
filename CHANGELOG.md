@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.23
+
+- Request appended homepage thumbnails immediately and guard against duplicate stories.
+- Restore social icons in saved headers and enrich topic menus with thumbnails and summaries.
+- Include recent phone stories without requiring an India tag; refine hero titles and uneven card rows.
+- Improve footer navigation and dark-mode back-to-top contrast.
+- Reserve article table geometry early; live layout-shift acceptance remains under review.
+
 ## 3.8.22
 
 - Validate editorial check dates in homepage selection before applying query limits.

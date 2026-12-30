@@ -167,7 +167,8 @@ function techzei_tt5_home_v2_sections() {
 		$read_label = __( 'More stories', 'techzei-magazine-theme' );
 	}
 	$guides = $take( 3, array( 'buying-guides' ), array(), false, '', true );
-	$phones = $take( 6, array( 'phones' ), array(), false, 'india', true );
+	// The Phones archive includes relevant launches without an India tag.
+	$phones = $take( 6, array( 'phones' ), array(), false, '', true );
 	$reviews = $take( 5, array( 'review', 'reviews' ), array(), false, '', true );
 	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ), array(), false, '', true );
 	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );

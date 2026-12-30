@@ -83,7 +83,7 @@ try {
 		.replace(/<\?php[\s\S]*?\?>/g, '"Status"');
 	const page = await browser.newPage();
 	try {
-		const feed = (n, next) => `<section data-tz-more><div class="tz-v2-grid--more"><article class="tz-ds-card"><h3><a href="#story-${n}">Story ${n}</a></h3></article></div><nav>${next ? `<a data-tz-more-next href="/?tz_home_page=${next}">Load more stories</a>` : ''}</nav><p data-tz-more-status role="status"></p></section>`;
+		const feed = (n, next) => `<section data-tz-more><div class="tz-v2-grid--more"><article class="tz-ds-card"><h3><a href="/story/${n}">Story ${n}</a></h3></article></div><nav>${next ? `<a data-tz-more-next href="/?tz_home_page=${next}">Load more stories</a>` : ''}</nav><p data-tz-more-status role="status"></p></section>`;
 		await page.route('http://homepage.test/**', async route => {
 			const n = Number(new URL(route.request().url()).searchParams.get('tz_home_page') || 1);
 			await route.fulfill({ contentType: 'text/html', body: feed(n, n < 3 ? n + 1 : null) });
@@ -93,12 +93,12 @@ try {
 		await page.addScriptTag({ content: script });
 		await page.locator('[data-tz-more-next]').focus();
 		await page.keyboard.press('Enter');
-		await page.locator('a[href="#story-2"]').waitFor();
+		await page.locator('a[href="/story/2"]').waitFor();
 		assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Story 2');
 		assert.equal(await page.locator('[data-tz-more-next]').getAttribute('href'), 'http://homepage.test/?tz_home_page=3');
 		await page.locator('[data-tz-more-next]').focus();
 		await page.keyboard.press('Enter');
-		await page.locator('a[href="#story-3"]').waitFor();
+		await page.locator('a[href="/story/3"]').waitFor();
 		assert.equal(await page.locator('[data-tz-more-next]').count(), 0);
 		assert.equal(await page.locator('.tz-v2-grid--more > article').count(), 3);
 	} finally { await page.close(); }

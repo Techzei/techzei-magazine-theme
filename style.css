@@ -3,7 +3,7 @@ Theme Name: Techzei Magazine Theme
 Theme URI: https://techzei.com/
 Author: Techzei
 Description: A fast, editorial technology publication child theme for Twenty Twenty-Five.
-Version: 3.8.22
+Version: 3.8.23
 Template: twentytwentyfive
 Requires at least: 6.7
 Tested up to: 6.8
@@ -1743,7 +1743,11 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 .tz-footer {
 	background: var(--tz-dark);
 	color: #fff;
+	margin-block-start: 0 !important;
 }
+
+.wp-site-blocks > .wp-block-template-part:has(.tz-footer) { margin-block-start: 0 !important; }
+.tz-footer .wp-block-navigation__container { gap: .45rem; }
 
 .tz-footer .wp-block-separator {
 	border-color: rgb(255 255 255 / .35);
