@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.35
+
+- Strengthen card lift, image zoom, menu stagger and scroll reveals.
+- Fix dark-toggle transitions and style discovery and follow links consistently.
+- Add browser regressions for card and motion interactions.
+
 ## 3.8.34
 
 - Widen desktop article heroes and stop automatically appending featured-image credits.

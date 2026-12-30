@@ -536,9 +536,15 @@
 }
 
 .tz-follow-techzei a {
-	display: inline-block;
-	padding: .4rem .6rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.5rem;
+	padding: .4rem .9rem;
 	border: 1px solid var(--tz-line);
+	border-radius: 2rem;
+	background: var(--tz-surface);
+	color: var(--tz-link);
 	font-family: var(--wp--preset--font-family--system, system-ui, sans-serif);
 	font-size: .7rem;
 	font-weight: 700;
@@ -546,6 +552,7 @@
 	text-decoration: none;
 	text-transform: uppercase;
 }
+.tz-follow-techzei a:is(:hover, :focus-visible) { border-color: currentColor; }
 
 /* Legacy Valenti content compatibility */
 .tz-article-content .tz-legacy-column {

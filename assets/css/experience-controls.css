@@ -59,11 +59,32 @@ html[data-tz-theme="dark"] :is(.tz-share-links, .tz-mobile-share-dock) .tz-share
 .tz-mode-toggle[hidden] { display: none !important; }
 .tz-mode-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px; color: inherit; }
 .tz-mode-toggle svg { display: block; width: 24px; height: 24px; flex: none; }
-.tz-mode-toggle:has([data-tz-mode-icon]), .tz-header-bar .tz-mode-toggle:has([data-tz-mode-icon]) { display: inline-grid; place-items: center; }
-.tz-mode-toggle [data-tz-mode-icon], .tz-header-bar .tz-mode-toggle [data-tz-mode-icon] { grid-area: 1 / 1; width: 24px; height: 24px; transition: opacity 360ms ease, transform 420ms cubic-bezier(.2,.7,.2,1); }
-.tz-mode-toggle [data-tz-mode-icon="sun"] { opacity: 0; transform: rotate(-65deg) scale(.65); }
-html[data-tz-theme="dark"] .tz-mode-toggle [data-tz-mode-icon="sun"] { opacity: 1; transform: rotate(0) scale(1); }
-html[data-tz-theme="dark"] .tz-mode-toggle [data-tz-mode-icon="moon"] { opacity: 0; transform: rotate(65deg) scale(.65); }
+/* Keep both icons mounted in the same cell. Outrank the sticky header's
+   .tz-header-bar .tz-scheme-toggle flex rule regardless of stylesheet order. */
+.tz-mode-toggle:has(> [data-tz-mode-icon]),
+.tz-header-bar .tz-mode-toggle:has(> [data-tz-mode-icon]) { display: inline-grid; place-items: center; }
+.tz-mode-toggle > [data-tz-mode-icon],
+.tz-header-bar .tz-mode-toggle > [data-tz-mode-icon] {
+	grid-area: 1 / 1;
+	width: 24px;
+	height: 24px;
+	transform-origin: center;
+	pointer-events: none;
+	transition: opacity 280ms ease, transform 420ms cubic-bezier(.2,.7,.2,1);
+}
+.tz-mode-toggle > [data-tz-mode-icon="moon"] { opacity: 1; transform: rotate(0deg) scale(1); }
+.tz-mode-toggle > [data-tz-mode-icon="sun"] { opacity: 0; transform: rotate(-90deg) scale(.55); }
+html[data-tz-theme="dark"] .tz-mode-toggle > [data-tz-mode-icon="sun"] { opacity: 1; transform: rotate(0deg) scale(1); }
+html[data-tz-theme="dark"] .tz-mode-toggle > [data-tz-mode-icon="moon"] { opacity: 0; transform: rotate(90deg) scale(.55); }
+@media (prefers-reduced-motion: reduce) {
+	.tz-mode-toggle > [data-tz-mode-icon],
+	.tz-header-bar .tz-mode-toggle > [data-tz-mode-icon] { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	html.tz-theme-changing :is(body, .tz-header-bar, .tz-ds-card, .tz-article-sidebar, .tz-mega-panel, .tz-v2-section-head a, .tz-follow-techzei a) {
+		transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease;
+	}
+}
 .tz-mode-toggle, .tz-newsletter-signup button { cursor: pointer; }
 .tz-mode-toggle:focus-visible, .tz-newsletter-signup :is(a, input, button):focus-visible { outline: 3px solid var(--tz-focus, #344d62); outline-offset: 3px; }
 .tz-newsletter-signup, .tz-sponsored-slot { box-sizing: border-box; border: 1px solid var(--tz-line, #d8d3ca); padding: 1rem; }

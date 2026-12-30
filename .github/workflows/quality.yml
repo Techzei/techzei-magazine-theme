@@ -191,6 +191,8 @@ jobs:
           node tests/contrast-browser.mjs
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
+          node tests/card-hover-browser.mjs
+          node tests/motion-browser.mjs
           node tests/home-redesign-browser.mjs
           node tests/home-load-more-browser.mjs
           node tests/adsense-browser.mjs
