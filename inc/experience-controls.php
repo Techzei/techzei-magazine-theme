@@ -75,7 +75,8 @@ add_shortcode( 'techzei_newsletter', 'techzei_tt5_experience_newsletter' );
 
 function techzei_tt5_experience_signup_result( $email, $provider ) {
 	$state = 'invalid';
-	if ( is_email( $email ) ) {
+	// Bound input before invoking the provider, even if its validator is permissive.
+	if ( is_string( $email ) && strlen( $email ) <= 254 && is_email( $email ) ) {
 		$state = 'error';
 		if ( $provider ) {
 			try {

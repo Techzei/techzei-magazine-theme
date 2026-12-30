@@ -60,10 +60,15 @@ try {
 	techzei_tt5_archive_design_assets();
 	if ( ! wp_style_is( 'techzei-design-system', 'enqueued' ) ) { throw new RuntimeException( 'Design system not enqueued.' ); }
 	// A paginated archive must not promote its first card.
-	$archive_query->is_paged = true;
+	$archive_query->is_paged = false;
 	$sample = '<img src="sample.jpg" loading="lazy" fetchpriority="high">';
 	$block = (object) array( 'context' => array( 'postId' => $ids[0] ) );
 	$marked = array( 'attrs' => array( 'className' => 'tz-archive-card' ) );
+	$no_image = '<article class="tz-ds-card"><h3>Story</h3></article>';
+	if ( false === strpos( techzei_tt5_archive_card_images( $no_image, $marked, $block ), 'tz-archive-lead' ) ) { throw new RuntimeException( 'Thumbnail-free lead lost its grid marker.' ); }
+	$other = (object) array( 'context' => array( 'postId' => $ids[1] ) );
+	if ( $no_image !== techzei_tt5_archive_card_images( $no_image, $marked, $other ) ) { throw new RuntimeException( 'Thumbnail-free secondary card changed.' ); }
+	$archive_query->is_paged = true;
 	$paged = new WP_HTML_Tag_Processor( techzei_tt5_archive_card_images( $sample, $marked, $block ) );
 	$paged->next_tag( 'IMG' );
 	if ( 'lazy' !== $paged->get_attribute( 'loading' ) || null !== $paged->get_attribute( 'fetchpriority' ) || false !== strpos( $paged->get_updated_html(), 'tz-archive-lead' ) ) { throw new RuntimeException( 'Paginated card was promoted.' ); }

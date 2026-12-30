@@ -38,6 +38,7 @@ newsletter_check( false === strpos( techzei_tt5_experience_newsletter( array( 'p
 newsletter_check( 'band' === techzei_tt5_newsletter_placement( array( 'rail' ) ), 'Invalid placement accepted.' );
 $called = false;
 newsletter_check( 'invalid' === techzei_tt5_experience_signup_result( 'invalid', static function () use ( &$called ) { $called = true; } ) && ! $called, 'Invalid address reached provider.' );
+newsletter_check( 'invalid' === techzei_tt5_experience_signup_result( str_repeat( 'a', 250 ) . '@example.test', static function () use ( &$called ) { $called = true; } ) && ! $called, 'Oversized address reached provider.' );
 foreach ( array( 'pending', 'subscribed', 'already_subscribed' ) as $result ) {
 	newsletter_check( 'pending' === techzei_tt5_experience_signup_result( 'reader@example.test', static function () use ( $result ) { return $result; } ), 'Success must be non-enumerating.' );
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.8.26
+
+- Add opt-in editorial controls for review verdicts, pros/cons and verified price boxes.
+- Preserve curated More Read selections and improve keyboard handling in topic menus.
+- Keep thumbnail-free archive leads full width; exclude future-dated homepage stories.
+- Reject oversized newsletter email addresses before calling the provider.
+
 ## 3.8.25
 
 - Update the homepage browser fixture for the text-row allocation.

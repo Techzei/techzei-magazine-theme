@@ -120,13 +120,14 @@ function techzei_tt5_archive_card_images( $html, $parsed, $block ) {
 	if ( ! is_archive() || ! in_array( 'tz-archive-card', $classes, true ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 		return $html;
 	}
-	$tags = new WP_HTML_Tag_Processor( $html );
-	if ( ! $tags->next_tag( 'IMG' ) ) { return $html; }
 	global $wp_the_query;
 	$first_id = isset( $wp_the_query->posts[0] ) ? (int) $wp_the_query->posts[0]->ID : 0;
 	$post_id = (int) ( $block->context['postId'] ?? 0 );
 	$lead = ! is_paged() && $first_id && $post_id === $first_id;
-	if ( $lead ) {
+	$tags = new WP_HTML_Tag_Processor( $html );
+	$has_image = $tags->next_tag( 'IMG' );
+	// A lead without a thumbnail still needs the full-width grid treatment.
+	if ( $has_image && $lead ) {
 		// Prefer the larger registered crop only when it actually exists. Older
 		// uploads may lack it; retain the original card image and its srcset then.
 		$attachment = get_post_thumbnail_id( $post_id );
@@ -142,7 +143,7 @@ function techzei_tt5_archive_card_images( $html, $parsed, $block ) {
 		$tags->set_attribute( 'loading', 'eager' );
 		$tags->set_attribute( 'fetchpriority', 'high' );
 		$tags->set_attribute( 'sizes', '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 3vw, 2rem)), (max-width: 1300px) 55vw, 682px' );
-	} else {
+	} elseif ( $has_image ) {
 		$tags->set_attribute( 'loading', 'lazy' );
 		$tags->remove_attribute( 'fetchpriority' );
 		$tags->set_attribute( 'sizes', '(max-width: 600px) 35vw, (max-width: 959px) 36vw, 220px' );

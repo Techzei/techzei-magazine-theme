@@ -12,7 +12,7 @@ function techzei_tt5_home_v2_fresh_where( $where, $query ) {
 	// dates, which would then be rejected by the PHP eligibility check.
 	$valid_date = '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$';
 	return $where . $wpdb->prepare(
-		" AND ( ( {$wpdb->posts}.post_date >= %s AND {$wpdb->posts}.post_date <= %s ) OR EXISTS (
+		" AND {$wpdb->posts}.post_date <= %s AND ( {$wpdb->posts}.post_date >= %s OR EXISTS (
 			SELECT 1 FROM {$wpdb->postmeta} AS tz_checked
 			WHERE tz_checked.post_id = {$wpdb->posts}.ID AND tz_checked.meta_key = %s
 			AND tz_checked.meta_value >= %s AND tz_checked.meta_value <= %s
@@ -26,7 +26,7 @@ function techzei_tt5_home_v2_fresh_where( $where, $query ) {
 					AND ( MOD( CAST( LEFT( tz_checked.meta_value, 4 ) AS UNSIGNED ), 100 ) <> 0
 						OR MOD( CAST( LEFT( tz_checked.meta_value, 4 ) AS UNSIGNED ), 400 ) = 0 ) ) )
 		) )",
-		$cutoff . ' 00:00:00', $today->format( 'Y-m-d' ) . ' 23:59:59', '_techzei_editorial_checked_date', $cutoff, $today->format( 'Y-m-d' ), $valid_date
+		$today->format( 'Y-m-d' ) . ' 23:59:59', $cutoff . ' 00:00:00', '_techzei_editorial_checked_date', $cutoff, $today->format( 'Y-m-d' ), $valid_date
 	);
 }
 add_filter( 'posts_where', 'techzei_tt5_home_v2_fresh_where', 10, 2 );
@@ -45,7 +45,8 @@ function techzei_tt5_home_v2_is_fresh( $id ) {
 	$cutoff = current_datetime()->modify( '-60 days' )->format( 'Y-m-d' );
 	$published = get_post_time( 'Y-m-d', false, $id );
 	$checked = techzei_tt5_home_v2_valid_check_date( get_post_meta( $id, '_techzei_editorial_checked_date', true ) );
-	return ( $published && $published >= $cutoff && $published <= current_datetime()->format( 'Y-m-d' ) ) || ( $checked && $checked >= $cutoff );
+	if ( ! $published || $published > current_datetime()->format( 'Y-m-d' ) ) { return false; }
+	return $published >= $cutoff || ( $checked && $checked >= $cutoff );
 }
 
 /** Only explicitly checked older stories receive an Updated label. */

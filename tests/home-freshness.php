@@ -27,6 +27,8 @@ $GLOBALS['checked'][8] = '2026-10-30';
 expect_freshness( techzei_tt5_home_v2_is_fresh( 7 ), 'The 60-day publication boundary is inclusive.' );
 expect_freshness( techzei_tt5_home_v2_is_fresh( 8 ) && 'Updated 30 Oct 2026' === techzei_tt5_home_v2_checked_label( 8 ), 'The check boundary is inclusive.' );
 expect_freshness( ! techzei_tt5_home_v2_is_fresh( 9 ), 'A future publication must not qualify.' );
+$GLOBALS['checked'][9] = '2026-12-29';
+expect_freshness( ! techzei_tt5_home_v2_is_fresh( 9 ), 'A recent check must not admit a future publication.' );
 expect_freshness( '2024-02-29' === techzei_tt5_home_v2_valid_check_date( '2024-02-29' ) && '' === techzei_tt5_home_v2_valid_check_date( '2025-02-29' ), 'Leap dates must be valid.' );
 
 // Verify the query is scoped and binds the same inclusive bounds as PHP.
@@ -44,6 +46,7 @@ class Freshness_Test_DB {
 $GLOBALS['wpdb'] = new Freshness_Test_DB();
 expect_freshness( 'WHERE 1=1' === techzei_tt5_home_v2_fresh_where( 'WHERE 1=1', new Freshness_Test_Query( false ) ), 'Unmarked queries must remain unchanged.' );
 $sql = techzei_tt5_home_v2_fresh_where( 'WHERE 1=1', new Freshness_Test_Query( true ) );
-expect_freshness( array( '2026-10-30 00:00:00', '2026-12-29 23:59:59', '_techzei_editorial_checked_date', '2026-10-30', '2026-12-29', '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' ) === $GLOBALS['wpdb']->args, 'SQL must bind matching dates and a date format guard.' );
+expect_freshness( array( '2026-12-29 23:59:59', '2026-10-30 00:00:00', '_techzei_editorial_checked_date', '2026-10-30', '2026-12-29', '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' ) === $GLOBALS['wpdb']->args, 'SQL must bind matching dates and a date format guard.' );
+expect_freshness( false !== strpos( $sql, 'wp_posts.post_date <= %s AND (' ), 'Future publications must be excluded before LIMIT even when checked.' );
 expect_freshness( false !== strpos( $sql, 'REGEXP %s' ) && false !== strpos( $sql, 'MOD(' ), 'SQL must reject malformed and non-leap dates before LIMIT.' );
 echo "Homepage freshness policy passed.\n";

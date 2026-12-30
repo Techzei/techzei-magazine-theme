@@ -7,6 +7,13 @@ provider using `techzei_tt5_home_v2_review_score` takes precedence when its
 value is a valid 0–10 number. An invalid provider value falls back to the
 post's editorial score. Avoid setting competing providers for the same post.
 
+The **Review article boxes** panel stores optional verdict, audience guidance,
+pros/cons and checked-price details. Enable “Append completed review boxes”
+to render them at the end of the main article. Incomplete boxes are omitted;
+existing shortcodes take precedence per component. An explicitly entered
+score also appears on the article when no score/verdict shortcode is present.
+Disabling the panel preserves its saved fields without publishing them.
+
 Use the editor-supplied text in these Shortcode blocks:
 
 ```text
@@ -18,8 +25,8 @@ Use the editor-supplied text in these Shortcode blocks:
 
 Use the standalone score only where the verdict does not already show it.
 It renders nothing when no valid editorial score is available. The shared
-filter also supplies eligible card badges; these shortcodes do not modify
-post content or emit review schema automatically.
+filter also supplies eligible card badges; neither the panel nor shortcodes
+modify stored post content or emit review schema automatically.
 
 The verdict requires both audience descriptions; an unrated verdict renders
 without a score badge. Price boxes require a valid, non-future checked date,

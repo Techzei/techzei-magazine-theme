@@ -23,6 +23,11 @@ try {
         await page.waitForFunction(() => document.querySelector('.tz-mega-menu').open);
         await page.locator('.tz-mega-panel').first().hover();
         assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), true);
+        // Escape must dismiss a hover panel even when focus is outside it.
+        await page.locator('main').evaluate(el => { el.tabIndex = -1; el.focus(); });
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('.tz-mega-menu').open);
+        assert.equal(await page.locator('main').evaluate(el => el === document.activeElement), true);
         await page.locator('main').hover();
         await page.waitForFunction(() => !document.querySelector('.tz-mega-menu').open);
         await summaries.first().focus();
@@ -31,6 +36,10 @@ try {
         const box = await page.locator('.tz-mega-panel').first().boundingBox();
         assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1);
         await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Show more');
+        // Hovering a sibling must not hide the link currently used by keyboard.
+        await page.locator('.wp-block-navigation-item').nth(1).hover();
+        assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), true);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Show more');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), false);

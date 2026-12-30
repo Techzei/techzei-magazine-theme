@@ -11,6 +11,10 @@ function wp_is_post_revision( $id ) { return false; }
 function wp_is_post_autosave( $id ) { return false; }
 function current_user_can( $cap, $id ) { return $GLOBALS['can_edit'] ?? true; }
 function wp_unslash( $value ) { return $value; }
+function wp_slash( $value ) { return $value; }
+function sanitize_textarea_field( $value ) { return $value; }
+function esc_url_raw( $value, $protocols ) { return $value; }
+function has_shortcode( $source, $tag ) { return false !== strpos( $source, '[' . $tag ); }
 function sanitize_text_field( $value ) { return $value; }
 function wp_verify_nonce( $nonce, $action ) { return 'valid' === $nonce; }
 function update_post_meta( $id, $key, $value ) { $GLOBALS['saved'] = $value; }
@@ -20,7 +24,17 @@ function apply_filters( $name, $value, ...$args ) {
 	return $value;
 }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post_meta( $id, $key, $single ) { return 42 === $id && '_techzei_review_score' === $key ? $GLOBALS['score'] : ''; }
+function get_post_meta( $id, $key, $single ) {
+	if ( 42 !== $id ) { return ''; }
+	if ( '_techzei_review_score' === $key ) { return $GLOBALS['score']; }
+	return '_techzei_review_details' === $key ? ( $GLOBALS['article_details'] ?? '' ) : '';
+}
+function is_singular( $type ) { return true; }
+function in_the_loop() { return true; }
+function is_main_query() { return $GLOBALS['main_query'] ?? true; }
+function is_feed() { return false; }
+function post_password_required() { return false; }
+function get_post_field( $field, $id, $context ) { return $GLOBALS['source'] ?? ''; }
 function get_the_ID() { return 42; }
 function shortcode_atts( $defaults, $atts, $name ) { return array_merge( $defaults, array_intersect_key( (array) $atts, $defaults ) ); }
 function __( $text, $domain ) { return $text; }
@@ -88,4 +102,39 @@ $bad = $price; $bad['checked'] = '2026-02-30';
 $assert( '' === techzei_tt5_price_guide_shortcode( $bad ), 'Invalid date accepted.' );
 $bad = $price; $bad['checked'] = '2026-12-30';
 $assert( '' === techzei_tt5_price_guide_shortcode( $bad ), 'Future check date accepted.' );
+$GLOBALS['score'] = '8.5';
+$details = array_merge( $price, array( 'enabled' => true, 'verdict' => 'Verdict', 'for' => 'Readers', 'skip' => 'Gamers', 'pros' => "Fast\nBright", 'cons' => 'Heavy' ) );
+$rendered = techzei_tt5_review_details_render( $details, '' );
+foreach ( array( '8.5/10', 'Our verdict', 'Bright', 'tz-review-cons', 'tz-price-guide', 'sponsored' ) as $marker ) {
+	$assert( false !== strpos( $rendered, $marker ), "Structured box missing $marker." );
+}
+$assert( '' === techzei_tt5_review_details_render( array_merge( $details, array( 'enabled' => false ) ), '' ), 'Disabled boxes rendered.' );
+$duplicate = techzei_tt5_review_details_render( $details, '[techzei_review_verdict] [techzei_review_pros_cons] [techzei_price_guide]' );
+$assert( '' === $duplicate, 'Existing shortcodes must not be duplicated.' );
+$standalone = techzei_tt5_review_details_render( $details, '[techzei_review_score]' );
+$assert( false !== strpos( $standalone, 'Our verdict' ) && false === strpos( $standalone, '8.5/10' ), 'Structured verdict duplicated standalone score.' );
+$incomplete = techzei_tt5_review_details_render( array( 'enabled' => true, 'pros' => 'Fast', 'price' => '100' ), '[techzei_review_score]' );
+$assert( '' === $incomplete, 'Incomplete structured boxes rendered.' );
+$GLOBALS['article_details'] = $details;
+$assert( false !== strpos( techzei_tt5_review_details_content( 'Body' ), 'Our verdict' ), 'Main article did not render boxes.' );
+$GLOBALS['main_query'] = false;
+$assert( 'Body' === techzei_tt5_review_details_content( 'Body' ), 'Secondary query received review boxes.' );
+$GLOBALS['main_query'] = true;
+$GLOBALS['article_details'] = array();
+$assert( false !== strpos( techzei_tt5_review_details_content( 'Body' ), '8.5/10' ), 'Explicit article score missing.' );
+$GLOBALS['source'] = '[techzei_review_score]';
+$assert( 'Body' === techzei_tt5_review_details_content( 'Body' ), 'Article score duplicated.' );
+$_POST = array( 'techzei_review_details_nonce' => 'valid', 'techzei_review_details' => $details );
+$_POST['techzei_review_details']['enabled'] = '1';
+techzei_tt5_review_details_save( 42 );
+$assert( true === $GLOBALS['saved']['enabled'] && 'Verdict' === $GLOBALS['saved']['verdict'], 'Structured details not saved.' );
+$saved = $GLOBALS['saved'];
+$_POST['techzei_review_details_nonce'] = 'invalid';
+techzei_tt5_review_details_save( 42 );
+$assert( $saved === $GLOBALS['saved'], 'Invalid nonce changed review details.' );
+$GLOBALS['can_edit'] = false;
+$_POST['techzei_review_details_nonce'] = 'valid';
+$_POST['techzei_review_details'] = array( 'verdict' => 'Changed' );
+techzei_tt5_review_details_save( 42 );
+$assert( $saved === $GLOBALS['saved'], 'Unauthorized edit changed review details.' );
 echo "Review component contracts passed.\n";

@@ -55,7 +55,7 @@ function techzei_tt5_mega_disclosure( $slug, $label ) {
 		'ignore_sticky_posts' => true, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ),
 	) );
 	$html = '<details class="tz-mega-menu"><summary aria-label="' . esc_attr( sprintf( __( 'More in %s', 'techzei-magazine-theme' ), $label ) ) . '"><span aria-hidden="true">⌄</span></summary>';
-	$html .= '<div class="tz-mega-panel"><div class="tz-mega-heading"><strong>' . esc_html( $label ) . '</strong><a href="' . esc_url( $url ) . '">' . esc_html__( 'Show more', 'techzei-magazine-theme' ) . '</a></div>';
+	$html .= '<div class="tz-mega-panel"><div class="tz-mega-heading"><h2>' . esc_html( $label ) . '</h2><a href="' . esc_url( $url ) . '" aria-label="' . esc_attr( sprintf( __( 'Show more: %s', 'techzei-magazine-theme' ), $label ) ) . '">' . esc_html__( 'Show more', 'techzei-magazine-theme' ) . '</a></div>';
 	if ( $posts ) {
 		$html .= '<ul>';
 		foreach ( $posts as $post ) {

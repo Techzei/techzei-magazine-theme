@@ -51,6 +51,60 @@ function techzei_tt5_review_score_save( $post_id ) {
 }
 add_action( 'save_post_post', 'techzei_tt5_review_score_save' );
 
+/** Optional structured article boxes. Nothing is published until an editor opts in. */
+function techzei_tt5_review_details_fields() {
+	return array(
+		'verdict' => __( 'Verdict', 'techzei-magazine-theme' ),
+		'for' => __( 'Buy it if', 'techzei-magazine-theme' ),
+		'skip' => __( 'Skip it if', 'techzei-magazine-theme' ),
+		'pros' => __( 'Pros (one per line)', 'techzei-magazine-theme' ),
+		'cons' => __( 'Cons (one per line)', 'techzei-magazine-theme' ),
+		'product' => __( 'Product name', 'techzei-magazine-theme' ),
+		'price' => __( 'Verified price including currency', 'techzei-magazine-theme' ),
+		'retailer' => __( 'Retailer name', 'techzei-magazine-theme' ),
+		'url' => __( 'Retailer URL', 'techzei-magazine-theme' ),
+		'checked' => __( 'Price checked date', 'techzei-magazine-theme' ),
+		'disclosure' => __( 'Affiliate disclosure', 'techzei-magazine-theme' ),
+	);
+}
+
+function techzei_tt5_review_details_box_register() {
+	add_meta_box( 'techzei-review-details', __( 'Review article boxes', 'techzei-magazine-theme' ), 'techzei_tt5_review_details_box', 'post', 'normal' );
+}
+add_action( 'add_meta_boxes_post', 'techzei_tt5_review_details_box_register' );
+
+function techzei_tt5_review_details_box( $post ) {
+	$data = get_post_meta( $post->ID, '_techzei_review_details', true );
+	$data = is_array( $data ) ? $data : array();
+	wp_nonce_field( 'techzei_review_details_' . $post->ID, 'techzei_review_details_nonce' );
+	?>
+	<p><label><input type="checkbox" name="techzei_review_details[enabled]" value="1" <?php checked( ! empty( $data['enabled'] ) ); ?>> <?php esc_html_e( 'Append completed review boxes to this article', 'techzei-magazine-theme' ); ?></label></p>
+	<p><?php esc_html_e( 'Enter only verified editorial information. Incomplete boxes are not displayed. Existing review shortcodes take precedence.', 'techzei-magazine-theme' ); ?></p>
+	<?php foreach ( techzei_tt5_review_details_fields() as $key => $label ) : ?>
+		<p><label for="techzei-review-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label><br>
+		<?php if ( in_array( $key, array( 'verdict', 'for', 'skip', 'pros', 'cons', 'disclosure' ), true ) ) : ?>
+			<textarea class="widefat" rows="3" id="techzei-review-<?php echo esc_attr( $key ); ?>" name="techzei_review_details[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $data[ $key ] ?? '' ); ?></textarea>
+		<?php else : ?>
+			<input class="widefat" type="<?php echo 'checked' === $key ? 'date' : ( 'url' === $key ? 'url' : 'text' ); ?>" id="techzei-review-<?php echo esc_attr( $key ); ?>" name="techzei_review_details[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $data[ $key ] ?? '' ); ?>">
+		<?php endif; ?></p>
+	<?php endforeach;
+}
+
+function techzei_tt5_review_details_save( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ||
+		! isset( $_POST['techzei_review_details_nonce'] ) || ! is_string( $_POST['techzei_review_details_nonce'] ) ||
+		! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['techzei_review_details_nonce'] ) ), 'techzei_review_details_' . $post_id ) ||
+		! isset( $_POST['techzei_review_details'] ) || ! is_array( $_POST['techzei_review_details'] ) ) { return; }
+	$input = wp_unslash( $_POST['techzei_review_details'] );
+	$data = array( 'enabled' => isset( $input['enabled'] ) && '1' === $input['enabled'] );
+	foreach ( techzei_tt5_review_details_fields() as $key => $label ) {
+		$value = isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? $input[ $key ] : '';
+		$data[ $key ] = 'url' === $key ? esc_url_raw( $value, array( 'http', 'https' ) ) : sanitize_textarea_field( $value );
+	}
+	update_post_meta( $post_id, '_techzei_review_details', wp_slash( $data ) );
+}
+add_action( 'save_post_post', 'techzei_tt5_review_details_save' );
+
 /** Resolve the same filtered score used by cards, without inventing a rating. */
 function techzei_tt5_review_component_post_score( $post_id ) {
 	if ( ! $post_id ) { return null; }
@@ -66,7 +120,7 @@ function techzei_tt5_review_score_shortcode() {
 add_shortcode( 'techzei_review_score', 'techzei_tt5_review_score_shortcode' );
 
 /** [techzei_review_verdict verdict="..." for="..." skip="..."] */
-function techzei_tt5_review_verdict_shortcode( $atts ) {
+function techzei_tt5_review_verdict_shortcode( $atts, $content = null, $tag = '', $show_score = true ) {
 	$atts = shortcode_atts( array( 'verdict' => '', 'for' => '', 'skip' => '' ), $atts, 'techzei_review_verdict' );
 	$verdict = trim( (string) $atts['verdict'] );
 	$for = trim( (string) $atts['for'] );
@@ -76,7 +130,7 @@ function techzei_tt5_review_verdict_shortcode( $atts ) {
 	// A verdict needs editorial advice, not necessarily a numeric rating.
 	if ( '' === $verdict || '' === $for || '' === $skip ) { return ''; }
 	$html = '<section class="tz-review-verdict"><h2>' . esc_html__( 'Our verdict', 'techzei-magazine-theme' ) . '</h2>';
-	if ( null !== $score ) {
+	if ( $show_score && null !== $score ) {
 		$html .= '<p class="tz-review-verdict-score"><span class="tz-review-score-badge">' . esc_html( number_format_i18n( $score, 1 ) . '/10' ) . '</span></p>';
 	}
 	$html .= '<p>' . esc_html( $verdict ) . '</p>';
@@ -124,3 +178,43 @@ function techzei_tt5_price_guide_shortcode( $atts ) {
 		'</time></p><p class="tz-price-guide-disclosure">' . esc_html( $atts['disclosure'] ) . '</p></section>';
 }
 add_shortcode( 'techzei_price_guide', 'techzei_tt5_price_guide_shortcode' );
+
+/** Render only completed, explicitly enabled boxes; never infer editorial claims. */
+function techzei_tt5_review_details_render( $data, $source ) {
+	if ( ! is_array( $data ) || empty( $data['enabled'] ) ) { return ''; }
+	$html = '';
+	$has = static function ( $tag ) use ( $source ) { return has_shortcode( $source, $tag ); };
+	$verdict = techzei_tt5_review_verdict_shortcode( array_intersect_key( $data, array_flip( array( 'verdict', 'for', 'skip' ) ) ), null, '', ! $has( 'techzei_review_score' ) );
+	if ( ! $has( 'techzei_review_verdict' ) ) {
+		$html .= $verdict;
+	}
+	if ( ( '' === $verdict || $has( 'techzei_review_verdict' ) ) && ! $has( 'techzei_review_score' ) && ! $has( 'techzei_review_verdict' ) ) {
+		$html .= techzei_tt5_review_score_shortcode();
+	}
+	if ( ! $has( 'techzei_review_pros_cons' ) ) {
+		$lines = static function ( $value ) { return implode( '|', preg_split( '/\R/u', (string) $value ) ); };
+		$html .= techzei_tt5_review_pros_cons_shortcode( array( 'pros' => $lines( $data['pros'] ?? '' ), 'cons' => $lines( $data['cons'] ?? '' ) ) );
+	}
+	if ( ! $has( 'techzei_price_guide' ) ) {
+		$html .= techzei_tt5_price_guide_shortcode( array_intersect_key( $data, array_flip( array( 'product', 'price', 'retailer', 'url', 'checked', 'disclosure' ) ) ) );
+	}
+	return $html;
+}
+
+/** Limit automatic boxes to the main public article body, not excerpts or feeds. */
+function techzei_tt5_review_details_content( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || is_feed() || post_password_required() ) { return $content; }
+	$id = get_the_ID();
+	$data = get_post_meta( $id, '_techzei_review_details', true );
+	$source = (string) get_post_field( 'post_content', $id, 'raw' );
+	if ( is_array( $data ) && ! empty( $data['enabled'] ) ) {
+		return $content . techzei_tt5_review_details_render( $data, $source );
+	}
+	// An explicitly entered score can stand alone, without enabling other boxes.
+	if ( null !== techzei_tt5_review_component_score_value( get_post_meta( $id, '_techzei_review_score', true ) ) &&
+		! has_shortcode( $source, 'techzei_review_score' ) && ! has_shortcode( $source, 'techzei_review_verdict' ) ) {
+		return $content . techzei_tt5_review_score_shortcode();
+	}
+	return $content;
+}
+add_filter( 'the_content', 'techzei_tt5_review_details_content', 20, 1 );

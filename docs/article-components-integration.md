@@ -6,7 +6,7 @@ Updated dates, public author links, category spacing and supplied image captions
 
 Use the post editor's **Article reading components** panel to enable optional copy/source controls and enter five More to read IDs. The panel validates published posts and retains existing picks on invalid input. Alternatively, set post meta `_techzei_article_components` to `1`, or use the `techzei_tt5_article_components_enabled` filter with the post ID.
 
-For a mid-article list, set `_techzei_more_read_ids` to an array of editorially chosen post IDs. Five distinct published, non-password-protected posts must remain after excluding the current article and related stories; otherwise the block is omitted. It is inserted after the second adjacent paragraph boundary. No automatic picks are invented.
+For a mid-article list, set `_techzei_more_read_ids` to an array of editorially chosen post IDs. Five distinct published, non-password-protected posts must remain after excluding the current article; otherwise the block is omitted. Editorial picks take priority over automatic related stories, which are filtered to avoid repeats. The list is inserted after the second adjacent paragraph boundary. No automatic picks are invented.
 
 For featured-image credit, set `_techzei_image_credit` on the **attachment** to the actual credit text. The attachment's WordPress caption is also used when present. No credit is inferred from alt text, author or filename.
 

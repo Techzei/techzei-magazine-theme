@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.8.25
+Stable tag: 3.8.26
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,12 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.8.26 ==
+
+* Add opt-in structured review boxes and preserve explicit More Read selections.
+* Improve keyboard handling for topic menus and archive layouts without thumbnails.
+* Reject oversized newsletter emails and exclude future-dated homepage stories.
 
 == Version 3.8.25 ==
 

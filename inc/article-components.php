@@ -203,15 +203,11 @@ function techzei_tt5_article_components_image( $html, $block, $instance = null )
 add_filter( 'render_block_core/post-featured-image', 'techzei_tt5_article_components_image', 20, 3 );
 
 
-/** Explicit editorial picks only; exclude the same related IDs used at the end. */
+/** Explicit editorial picks take priority over automatically selected related stories. */
 function techzei_tt5_article_components_more_ids( $id ) {
 	$picks = get_post_meta( $id, '_techzei_more_read_ids', true );
 	if ( ! is_array( $picks ) || ! $picks ) { return array(); }
 	$exclude = array( (int) $id );
-	if ( function_exists( 'techzei_tt5_get_editorial_setting' ) && techzei_tt5_get_editorial_setting( 'articles.related_stories', true ) && function_exists( 'techzei_tt5_related_story_ids' ) ) {
-		$limit = min( 6, max( 2, absint( techzei_tt5_get_editorial_setting( 'articles.related_count', 3 ) ) ) );
-		$exclude = array_merge( $exclude, techzei_tt5_related_story_ids( $id, $limit ) );
-	}
 	$ids = array();
 	foreach ( $picks as $pick ) {
 		if ( ! is_scalar( $pick ) || ! ctype_digit( (string) $pick ) ) { continue; }
