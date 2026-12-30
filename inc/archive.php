@@ -29,6 +29,39 @@ function techzei_tt5_archive_design_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'techzei_tt5_archive_design_assets', 9 );
 
+/**
+ * Reserve archive geometry before deferred styles arrive (e.g. Boost).
+ * Keep these structural rules in sync with archive.css and design-system.css.
+ */
+function techzei_tt5_archive_critical_geometry() {
+	if ( ! is_archive() ) { return; }
+	?>
+	<style id="tz-archive-critical">
+	.tz-archive-v2{width:min(1240px,calc(100% - 2 * clamp(1rem,3vw,2rem)));margin:0 auto;padding:clamp(1.5rem,4vw,3.5rem) 0}
+	.tz-archive-v2 > :is(.tz-breadcrumbs-part,.tz-archive-v2-header,.tz-archive-v2-feed){width:100%;max-width:none;margin-inline:0;box-sizing:border-box}
+	.tz-archive-v2 .tz-breadcrumbs-part{margin:0 0 1.5rem}
+	.tz-archive-v2-header{margin:0 0 1.5rem;padding-bottom:1.5rem;border-bottom:1px solid #d8d3ca}
+	.tz-archive-v2-label{display:flex;align-items:center;gap:.5em;margin:0 0 .75rem;font:700 .6875rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+	.tz-archive-v2-title{margin:0;font:700 clamp(2rem,4vw,4rem)/1.05 Georgia,serif;overflow-wrap:anywhere}
+	.tz-archive-v2-description{max-width:65ch;margin:.75rem 0 0;font:400 1.125rem/1.5 Georgia,serif}
+	.tz-archive-v2 .tz-archive-v2-feed{margin-block:0}
+	.tz-archive-v2 .tz-archive-v2-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:0;padding:0;list-style:none}
+	.tz-archive-v2-stories>li{margin:0;min-width:0}
+	.tz-archive-v2-stories .tz-ds-card{position:relative;display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);min-width:0;height:100%;overflow:hidden;box-sizing:border-box}
+	.tz-archive-v2-stories .tz-ds-card:not(:has(.tz-ds-image)){grid-template-columns:1fr}
+	.tz-archive-v2-stories .tz-ds-image{overflow:hidden;aspect-ratio:4/3;align-self:start}
+	.tz-archive-v2-stories .tz-ds-image img{display:block;width:100%;height:100%;object-fit:cover}
+	.tz-archive-v2-stories .tz-ds-copy{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem;min-width:0;align-self:center;padding:.75rem}
+	.tz-archive-v2 .tz-archive-lead:has(.tz-ds-image){grid-template-columns:minmax(0,55%) minmax(0,1fr);align-items:center}
+	.tz-archive-lead .tz-ds-image{aspect-ratio:16/9}
+	.tz-archive-lead .tz-ds-title{font:700 clamp(1.75rem,3vw,2rem)/1.15 Georgia,serif}
+	@media(min-width:960px){.tz-archive-v2 .tz-archive-v2-stories{grid-template-columns:repeat(2,minmax(0,1fr))}.tz-archive-v2-stories>li:has(.tz-archive-lead){grid-column:1/-1}.tz-archive-v2-stories .tz-archive-lead .tz-ds-copy{padding:1.5rem}}
+	@media(max-width:600px){.tz-archive-v2 .tz-archive-lead:has(.tz-ds-image){grid-template-columns:minmax(0,1fr)}.tz-archive-v2-stories{gap:.75rem}.tz-archive-v2 .tz-archive-v2-stories .tz-ds-card:not(.tz-archive-lead){grid-template-columns:minmax(0,35%) minmax(0,1fr)}}
+	</style>
+	<?php
+}
+add_action( 'wp_head', 'techzei_tt5_archive_critical_geometry', 2 );
+
 // Leave the term-description block to WordPress. An empty description is not
 // editorial copy and should not be replaced with a generated description.
 

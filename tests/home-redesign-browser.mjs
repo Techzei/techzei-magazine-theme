@@ -10,6 +10,7 @@ let id = 0;
 const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#314e68"/><circle cx="420" cy="180" r="110" fill="#78b7c4"/><rect x="70" y="90" width="220" height="190" rx="18" fill="#a3c7d2"/></svg>')}`;
 function card(kind) {
 	const n = ++id;
+	if (kind === 'topic') return `<article class="tz-ds-card tz-ds-card--topic tz-category--${['phones','apple','android','reviews','how-to'][n % 5]}"><a href="#topic-${n}"><span class="tz-topic-heading"><span class="tz-ds-title">Topic</span><svg class="tz-topic-line-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><rect x="10" y="3" width="22" height="36" fill="none" stroke="currentColor"/></svg></span><span class="tz-ds-description">Practical tips and guides.</span><span class="tz-ds-meta">96 articles</span></a></article>`;
 	return `<article class="tz-ds-card tz-ds-card--${kind}">${kind === 'text' || kind === 'topic' ? '' : `<div class="tz-ds-image"><img src='${image}' alt=""></div>`}
 	<div class="tz-ds-copy"><span class="tz-ds-category">Phones</span><h3 class="tz-ds-title"><a href="#story-${n}">${n}: A detailed technology headline about a new device</a></h3><p class="tz-ds-meta">By Author · 29 Dec 2026</p></div></article>`;
 }
@@ -29,6 +30,7 @@ try {
 			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}${css}</style></head><body data-tz-scheme="${scheme}">${markup}</body></html>`);
 			if (process.env.TECHZEI_SCREENSHOT_DIR && [360, 1440].includes(width)) {
 				await page.screenshot({ path: `${process.env.TECHZEI_SCREENSHOT_DIR}/techzei-55-${width}-${scheme}.png` });
+				await page.locator('.tz-v2-grid--topics').screenshot({ path: `${process.env.TECHZEI_SCREENSHOT_DIR}/techzei-topics-${width}-${scheme}.png` });
 			}
 			const layout = await page.evaluate(() => {
 				const rect = el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; };
@@ -38,6 +40,12 @@ try {
 				};
 			});
 			const label = `${width}px ${scheme}`;
+			assert.equal(await page.locator('.tz-topic-line-icon').count(), 5, `${label}: topic illustrations`);
+			const icon = await page.locator('.tz-topic-line-icon').first().evaluate(el => {
+				const r = el.getBoundingClientRect();
+				return { width: r.width, color: getComputedStyle(el).color };
+			});
+			assert.ok(icon.width >= 32 && icon.width <= 48 && icon.color !== 'rgba(0, 0, 0, 0)', `${label}: visible topic icon`);
 			assert.ok(layout.width <= width, `${label}: page overflow`);
 			assert.equal(await page.locator('.tz-v2-most-read li a img').count(), 8, `${label}: pick thumbnails`);
 			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-card--text').count(), 3, `${label}: text cards`);

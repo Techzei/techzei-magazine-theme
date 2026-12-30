@@ -37,7 +37,7 @@ try {
 	// Real slugs are required by the production queries. Never rename or delete
 	// existing terms; only remove terms created by this test.
 	$categories = array();
-	foreach ( array( 'phones', 'india', 'buying-guides', 'reviews', 'ai' ) as $slug ) {
+	foreach ( array( 'phones', 'india', 'buying-guides', 'reviews', 'ai', 'apple', 'android', 'how-to' ) as $slug ) {
 		$term = get_term_by( 'slug', $slug, 'category' );
 		if ( $term ) {
 			$categories[ $slug ] = (int) $term->term_id;
@@ -211,6 +211,11 @@ try {
 	$next_links = $xpath->query( '//*[@data-tz-more-next]' );
 	$assert( 1 === $next_links->length && false !== strpos( $next_links->item( 0 )->getAttribute( 'href' ), 'tz_home_page=2' ), 'Load more must expose a crawlable page URL.' );
 	$class = static function ( $name ) { return 'contains(concat(" ", normalize-space(@class), " "), " ' . $name . ' ")'; };
+	$topic_icons = $xpath->query( '//*[' . $class( 'tz-topic-line-icon' ) . ']' );
+	$assert( 5 === $topic_icons->length, 'Each Explore topic must have its decorative line icon.' );
+	foreach ( $topic_icons as $icon ) {
+		$assert( 'true' === $icon->getAttribute( 'aria-hidden' ) && 'false' === $icon->getAttribute( 'focusable' ), 'Topic icons must be decorative and unfocusable.' );
+	}
 	foreach ( array( 'tz-v2-mosaic', 'tz-v2-lead', 'tz-v2-mini-rail', 'tz-v2-most-read', 'tz-v2-guides', 'tz-v2-grid--phones', 'tz-v2-grid--reviews', 'tz-v2-grid--tech', 'tz-v2-grid--topics' ) as $region ) {
 		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );
 	}

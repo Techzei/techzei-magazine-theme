@@ -113,6 +113,10 @@
 .tz-home-v2 .tz-v2-pagination [aria-disabled="true"] { opacity: .65; cursor: progress; }
 .tz-home-v2 .tz-v2-grid--phones, .tz-home-v2 .tz-v2-grid--more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tz-home-v2 .tz-v2-grid--reviews, .tz-home-v2 .tz-v2-grid--topics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tz-home-v2 .tz-topic-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; }
+.tz-home-v2 .tz-topic-line-icon { flex: none; width: 2.6rem; height: 2.6rem; color: var(--tz-ds-dot, currentColor); }
+.tz-home-v2 .tz-ds-card--topic a { padding: clamp(.85rem, 1.5vw, 1.5rem); }
+.tz-home-v2 .tz-ds-card--topic a:focus-visible .tz-topic-line-icon { color: var(--tz-ds-ink); }
 .tz-home-v2 .tz-v2-grid--tech { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tz-home-v2 :is(.tz-v2-guide-row, .tz-v2-grid) > * { min-width: 0; }
 .tz-home-v2 :is(.tz-v2-guide-row, .tz-v2-grid) > .tz-ds-card { height: 100%; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.19
+
+- Add color-matched line illustrations to Explore Topics cards.
+- Reserve archive layout geometry before deferred styles load.
+
 ## 3.8.18
 
 - Restore the Phones link and its desktop disclosure in older saved headers, including mobile navigation.

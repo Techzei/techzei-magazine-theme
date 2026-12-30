@@ -294,6 +294,19 @@ function techzei_tt5_home_v2_card_checked_label( $html, $id ) {
 	return $html;
 }
 
+/** Original decorative line icons; labels remain the accessible link names. */
+function techzei_tt5_home_v2_topic_icon( $slug ) {
+	$paths = array(
+		'phones' => '<rect x="12" y="3" width="16" height="34" rx="3"/><path d="M17 7h6M18 33h4"/>',
+		'apple' => '<rect x="3" y="8" width="26" height="20" rx="2"/><path d="M1 31h24M12 25h8"/><rect x="27" y="17" width="10" height="20" rx="2"/><path d="M31 34h2"/>',
+		'android' => '<path d="M9 18a11 11 0 0 1 22 0H9Zm3-8L9 6m19 4 3-4M9 21h22v9a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-9ZM14 33v4m12-4v4M5 21v8m30-8v8"/><path d="M15 15h.1m10 0h.1"/>',
+		'reviews' => '<rect x="7" y="5" width="26" height="32" rx="3"/><path d="m20 12 2.3 5 5.5.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.5-.6L20 12ZM14 32h12"/>',
+		'how-to' => '<path d="M7 9h17M7 20h10M7 31h10M3 9h.1M3 20h.1M3 31h.1"/><path d="m22 28 9-9a6 6 0 0 1 7-8l-4 4 2 2 4-4a6 6 0 0 1-8 8l-9 9a2 2 0 0 1-1-2Z"/>',
+	);
+	if ( ! isset( $paths[ $slug ] ) ) { return ''; }
+	return '<svg class="tz-topic-line-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . $paths[ $slug ] . '</svg>';
+}
+
 function techzei_tt5_home_v2_topic( $slug ) {
 	$term = get_term_by( 'slug', $slug, 'category' );
 	if ( ! $term && 'reviews' === $slug ) { $term = get_term_by( 'slug', 'review', 'category' ); }
@@ -314,9 +327,10 @@ function techzei_tt5_home_v2_topic( $slug ) {
 		'reviews' => __( 'Hands-on verdicts on the latest devices.', 'techzei-magazine-theme' ),
 		'how-to' => __( 'Practical tips and step-by-step guides.', 'techzei-magazine-theme' ),
 	);
-	return sprintf( '<article class="tz-ds-card tz-ds-card--topic tz-category--%1$s"><a href="%2$s"><span class="tz-ds-title">%3$s</span><span class="tz-ds-description">%4$s</span><span class="tz-ds-meta">%5$s</span></a></article>',
+	return sprintf( '<article class="tz-ds-card tz-ds-card--topic tz-category--%1$s"><a href="%2$s"><span class="tz-topic-heading"><span class="tz-ds-title">%3$s</span>%6$s</span><span class="tz-ds-description">%4$s</span><span class="tz-ds-meta">%5$s</span></a></article>',
 		esc_attr( $slug ), esc_url( $url ), esc_html( $term->name ), esc_html( $descriptions[ $slug ] ?? '' ),
-		esc_html( sprintf( _n( '%s article', '%s articles', $count, 'techzei-magazine-theme' ), number_format_i18n( $count ) ) ) );
+		esc_html( sprintf( _n( '%s article', '%s articles', $count, 'techzei-magazine-theme' ), number_format_i18n( $count ) ) ),
+		techzei_tt5_home_v2_topic_icon( $slug ) );
 }
 
 /** Render the remaining chronological feed without repeating any feature cards. */
