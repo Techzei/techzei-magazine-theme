@@ -131,6 +131,7 @@ jobs:
           node --check tests/article-viewport-browser.mjs
           node --check tests/article-chrome-browser.mjs
           node --check tests/editorial-blocks-browser.mjs
+          node --check tests/article-table-critical-browser.mjs
           node --check tests/story-cards-browser.mjs
 
       - name: Run static validation
@@ -185,6 +186,7 @@ jobs:
           node tests/article-viewport-browser.mjs
           node tests/article-chrome-browser.mjs
           node tests/editorial-blocks-browser.mjs
+          node tests/article-table-critical-browser.mjs
           node tests/accessibility-chrome-browser.mjs
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs

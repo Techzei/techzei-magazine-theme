@@ -2,6 +2,20 @@
 /** Optional article enhancements. Require from the theme bootstrap or a site plugin. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/** Reserve native table geometry before deferred article styles arrive. */
+function techzei_tt5_article_table_critical_geometry() {
+	if ( ! is_singular( 'post' ) ) { return; }
+	?>
+	<style id="tz-article-table-critical">
+	.tz-article-content figure.wp-block-table{margin:2rem 0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+	.tz-article-content figure.wp-block-table table{display:table;width:100%;max-width:100%;table-layout:auto;overflow:visible;border-collapse:collapse;font-family:var(--wp--preset--font-family--system,system-ui,sans-serif);font-size:.9375rem;line-height:1.5;overflow-wrap:normal;word-break:normal}
+	.tz-article-content figure.wp-block-table :is(th,td){padding:.7rem .85rem;border:1px solid var(--tz-line);text-align:left;overflow-wrap:normal;word-break:normal}
+	@media(max-width:600px){.tz-article-content figure.wp-block-table{margin:1.5rem 0}.tz-article-content figure.wp-block-table:has(tr > :nth-child(3)) table{min-width:34rem}.tz-article-content figure.wp-block-table:has(tr > :nth-child(4)) table{min-width:43rem}}
+	</style>
+	<?php
+}
+add_action( 'wp_head', 'techzei_tt5_article_table_critical_geometry', 2 );
+
 /** Disabled unless explicitly enabled for this post or by an integration. */
 function techzei_tt5_article_components_enabled( $id ) {
 	return $id && is_singular( 'post' ) && (int) get_queried_object_id() === (int) $id &&
