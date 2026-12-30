@@ -19,6 +19,12 @@ try {
         assert.equal(await page.locator('.tz-header-mobile-menu nav').isVisible(), true);
       } else {
         const summaries = page.locator('.tz-mega-menu > summary');
+        await page.locator('.wp-block-navigation-item').first().hover();
+        await page.waitForFunction(() => document.querySelector('.tz-mega-menu').open);
+        await page.locator('.tz-mega-panel').first().hover();
+        assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), true);
+        await page.locator('main').hover();
+        await page.waitForFunction(() => !document.querySelector('.tz-mega-menu').open);
         await summaries.first().focus();
         await page.keyboard.press('Enter');
         assert.equal(await page.locator('.tz-mega-menu').first().evaluate(el => el.open), true);

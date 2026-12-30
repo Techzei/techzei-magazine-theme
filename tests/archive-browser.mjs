@@ -1,6 +1,8 @@
 /** Archive geometry fixture; run with Playwright Chromium installed. */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const styles = await Promise.all(['design-system.css', 'archive.css'].map(
@@ -27,6 +29,18 @@ try {
 				if (width >= 960) assert.ok(Math.abs(result.second.left - result.third.left) > 100, `${scheme} ${width}: compact grid`);
 				assert.ok(width <= 600 ? result.copy.left <= result.image.left + 1 : result.copy.left > result.image.left + 1, `${scheme} ${width}: lead layout`);
 				assert.equal(result.background, scheme === 'dark' ? 'rgb(32, 43, 55)' : 'rgb(255, 255, 255)');
+				await page.locator('.tz-archive-v2-header').evaluate(el => {
+					el.insertAdjacentHTML('beforeend', '<span class="tz-archive-illustration" aria-hidden="true"><svg viewBox="0 0 42 42"><rect width="42" height="42"/></svg></span>');
+				});
+				const illustration = await page.locator('.tz-archive-illustration').boundingBox();
+				const title = await page.locator('.tz-archive-v2-title').boundingBox();
+				assert.ok(illustration && title && illustration.x >= title.x + title.width, `${scheme} ${width}: illustration overlaps title`);
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				assert.equal(await page.locator('.tz-archive-illustration svg').evaluate(el => getComputedStyle(el).animationName), 'none');
+				if (process.env.TECHZEI_ARCHIVE_SCREENSHOT_DIR && [375, 1440].includes(width)) {
+					await mkdir(process.env.TECHZEI_ARCHIVE_SCREENSHOT_DIR, { recursive: true });
+					await page.locator('.tz-archive-v2-header').screenshot({ path: join(process.env.TECHZEI_ARCHIVE_SCREENSHOT_DIR, `archive-${width}-${scheme}.png`) });
+				}
 			} finally { await page.close(); }
 		}
 	}

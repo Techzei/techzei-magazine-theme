@@ -45,6 +45,10 @@ function techzei_tt5_archive_critical_geometry() {
 	.tz-archive-v2-title{margin:0;font:700 clamp(2rem,4vw,4rem)/1.05 Georgia,serif;overflow-wrap:anywhere}
 	.tz-archive-v2-description{max-width:45rem;margin:.75rem 0 0;font:400 1.125rem/1.5 Georgia,serif}
 	.tz-archive-v2-description p{margin:0}
+	.tz-archive-v2-header:has(.tz-archive-illustration){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(1rem,4vw,3rem);align-items:center}
+	.tz-archive-v2-header:has(.tz-archive-illustration)>:not(.tz-archive-illustration){grid-column:1}
+	.tz-archive-illustration{grid-column:2;grid-row:1/4;align-self:center;width:clamp(3.5rem,10vw,8rem);color:var(--tz-ds-dot,#627b90);pointer-events:none}
+	.tz-archive-illustration svg{display:block;width:100%;height:auto}
 	.tz-archive-v2 .tz-archive-v2-feed{margin-block:0}
 	.tz-archive-v2 .tz-archive-v2-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:0;padding:0;list-style:none}
 	.tz-archive-v2-stories>li{margin:0;min-width:0}
@@ -94,6 +98,21 @@ function techzei_tt5_archive_header_palette( $html, $parsed ) {
 	return $tags->get_updated_html();
 }
 add_filter( 'render_block_core/group', 'techzei_tt5_archive_header_palette', 10, 2 );
+
+/** Decorate only the shipped category header; never alter other archive groups. */
+function techzei_tt5_archive_header_illustration( $html, $parsed ) {
+	$classes = preg_split( '/\s+/', trim( $parsed['attrs']['className'] ?? '' ) );
+	if ( ! is_category() || ! in_array( 'tz-archive-v2-header', $classes, true ) || false !== strpos( $html, 'tz-archive-illustration' ) ) { return $html; }
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term || ! function_exists( 'techzei_tt5_home_v2_topic_icon' ) ) { return $html; }
+	$key = techzei_tt5_card_category_key( $term->slug );
+	$icon = techzei_tt5_home_v2_topic_icon( $key );
+	if ( ! $icon ) { $icon = techzei_tt5_home_v2_topic_icon( 'other' ); }
+	$end = strrpos( $html, '</div>' );
+	if ( false === $end || ! $icon ) { return $html; }
+	return substr_replace( $html, '<span class="tz-archive-illustration" aria-hidden="true">' . $icon . '</span>', $end, 0 );
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_archive_header_illustration', 11, 2 );
 
 /** Match sizes to the archive grid, without changing cards in other loops. */
 function techzei_tt5_archive_card_images( $html, $parsed, $block ) {

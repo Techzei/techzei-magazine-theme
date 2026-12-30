@@ -27,13 +27,43 @@
 	'use strict';
 	var menus = Array.prototype.slice.call(document.querySelectorAll('.tz-mega-menu'));
 	if (!menus.length) { return; }
+	var hover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1101px)');
 	menus.forEach(function (menu) {
+		var item = menu.closest('.wp-block-navigation-item') || menu;
+		var closeTimer;
+		var inside = false;
+		var dismissed = false;
+		var pinned = false;
+		item.addEventListener('pointerenter', function (event) {
+			if (!hover.matches || 'mouse' !== event.pointerType) { return; }
+			inside = true;
+			window.clearTimeout(closeTimer);
+			if (!dismissed) { menu.open = true; }
+		});
+		item.addEventListener('pointerleave', function (event) {
+			if ('mouse' !== event.pointerType) { return; }
+			inside = false;
+			dismissed = false;
+			// Allow the pointer to cross the small gap to the panel.
+			closeTimer = window.setTimeout(function () {
+				if (!inside && !pinned && !menu.contains(document.activeElement)) { menu.open = false; }
+			}, 200);
+		});
+		menu.querySelector('summary').addEventListener('click', function (event) {
+			if (!hover.matches || !event.detail || !inside) { return; }
+			// A click on a hover-open menu pins it; a second click dismisses it.
+			event.preventDefault();
+			pinned = !pinned;
+			dismissed = !pinned;
+			menu.open = pinned;
+		});
 		menu.addEventListener('toggle', function () {
+			if (!menu.open) { pinned = false; }
 			if (menu.open) { menus.forEach(function (other) { if (other !== menu) { other.open = false; } }); }
 		});
 		menu.addEventListener('keydown', function (event) {
 			if ('Escape' === event.key && menu.open) {
-				event.preventDefault(); menu.open = false; menu.querySelector('summary').focus();
+				event.preventDefault(); dismissed = true; menu.open = false; menu.querySelector('summary').focus();
 			}
 		});
 		menu.addEventListener('focusout', function (event) {

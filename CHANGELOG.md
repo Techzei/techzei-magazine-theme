@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.21
+
+- Add color-matched category-header illustrations with reduced-motion support.
+- Open desktop mega-menus on hover; retain keyboard, click and touch controls.
+
 ## 3.8.20
 
 - Refine early archive geometry and record initial layout shifts in production QA.

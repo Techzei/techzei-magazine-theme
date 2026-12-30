@@ -302,6 +302,12 @@ function techzei_tt5_home_v2_topic_icon( $slug ) {
 		'android' => '<path d="M9 18a11 11 0 0 1 22 0H9Zm3-8L9 6m19 4 3-4M9 21h22v9a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-9ZM14 33v4m12-4v4M5 21v8m30-8v8"/><path d="M15 15h.1m10 0h.1"/>',
 		'reviews' => '<rect x="7" y="5" width="26" height="32" rx="3"/><path d="m20 12 2.3 5 5.5.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.5-.6L20 12ZM14 32h12"/>',
 		'how-to' => '<path d="M7 9h17M7 20h10M7 31h10M3 9h.1M3 20h.1M3 31h.1"/><path d="m22 28 9-9a6 6 0 0 1 7-8l-4 4 2 2 4-4a6 6 0 0 1-8 8l-9 9a2 2 0 0 1-1-2Z"/>',
+		'buying-guides' => '<path d="M5 15h32l-3 20H8L5 15ZM13 15V9a7 7 0 0 1 14 0v6"/><path d="m16 24 3 3 7-7"/>',
+		'ai' => '<rect x="10" y="10" width="22" height="22" rx="4"/><path d="M16 4v6m10-6v6M16 32v6m10-6v6M4 16h6m-6 10h6m22-10h6m-6 10h6M16 25l4-9 4 9m-7-3h6m4-6v9"/>',
+		'computing' => '<rect x="6" y="5" width="30" height="23" rx="2"/><path d="M21 28v6m-9 3h18M10 24h22"/>',
+		'news' => '<rect x="5" y="7" width="32" height="28" rx="3"/><path d="M10 13h22M10 19h10v9H10zM24 19h8m-8 5h8m-8 5h8"/>',
+		'india' => '<circle cx="21" cy="21" r="15"/><path d="M6 21h30M21 6c-9 8-9 22 0 30 9-8 9-22 0-30Z"/>',
+		'other' => '<path d="M6 11h30v22H6zM6 11l15 12 15-12M6 33l11-10m19 10L25 23"/>',
 	);
 	if ( ! isset( $paths[ $slug ] ) ) { return ''; }
 	return '<svg class="tz-topic-line-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . $paths[ $slug ] . '</svg>';
