@@ -124,11 +124,11 @@
 /* Motion is decorative: cards remain usable without hover or animation. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.tz-ds-card {
-		transition: translate 280ms ease, box-shadow 280ms ease;
+		transition: transform 280ms ease, box-shadow 280ms ease;
 	}
 	.tz-ds-card .tz-ds-image img { transition: transform 360ms ease; }
-	/* Individual translate composes with the load-more entrance transform. */
-	.tz-ds-card:is(:hover, :focus-within) { translate: 0 -6px; }
+	/* Reveal owns translate; hover uses transform so its lift survives reveal. */
+	.tz-ds-card:is(:hover, :focus-within) { transform: translateY(-6px); }
 	.tz-ds-card:is(:hover, :focus-within) .tz-ds-image img { transform: scale(1.10); }
 	.tz-ds-card--hero .tz-ds-image img { transition-duration: 700ms; }
 	.tz-ds-card--hero:hover::before { background: linear-gradient(0deg, #101821ed, #10182145 75%); }

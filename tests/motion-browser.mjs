@@ -8,16 +8,17 @@ const browser = await chromium.launch();
 try {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 850 }, reducedMotion: 'no-preference' });
 	await page.setContent(`<html><head><style>${css}\nbody{margin:0}.tz-ds-card{width:300px}.spacer{height:1200px}</style></head><body>
-		<main class="tz-home-v2"><article class="tz-ds-card"><div class="tz-ds-image"><img width="280" height="160" alt=""></div><a href="#story">Story</a></article>
+		<main class="tz-home-v2"><article class="tz-ds-card tz-motion-reveal is-visible"><div class="tz-ds-image"><img width="280" height="160" alt=""></div><a href="#story">Story</a></article>
 		<div class="tz-v2-section-head"><h2>Latest</h2><a href="#story">View all</a></div>
 		<details class="tz-mega-menu"><summary>Topics</summary><div class="tz-mega-panel"><ul><li>One</li><li>Two</li><li>Three</li><li>Four</li></ul></div></details>
 		<button class="tz-mode-toggle" data-tz-scheme-toggle>Dark mode</button><div class="spacer"></div><div class="tz-v2-section-head"><h2>More</h2></div></main></body></html>`);
 	await page.addScriptTag({ content: await read('assets/js/experience-controls.js') });
 	await page.addScriptTag({ content: await read('assets/js/navigation-fallback.js') });
+	await page.locator('.tz-ds-card').evaluate(el => el.getAnimations().forEach(a => a.finish()));
 	await page.locator('.tz-ds-card').hover();
 	await page.waitForTimeout(450);
-	const card = await page.locator('.tz-ds-card').evaluate(el => ({ translate: getComputedStyle(el).translate, shadow: getComputedStyle(el).boxShadow, image: getComputedStyle(el.querySelector('img')).transform }));
-	assert.equal(card.translate, '0px -6px');
+	const card = await page.locator('.tz-ds-card').evaluate(el => ({ lift: new DOMMatrix(getComputedStyle(el).transform).m42, shadow: getComputedStyle(el).boxShadow, image: getComputedStyle(el.querySelector('img')).transform }));
+	assert.ok(Math.abs(card.lift + 6) < .1, 'Revealed cards must still lift on hover');
 	assert.notEqual(card.shadow, 'none');
 	assert.notEqual(card.image, 'none');
 	await page.locator('.tz-mega-menu summary').click();

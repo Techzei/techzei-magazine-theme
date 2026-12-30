@@ -134,16 +134,16 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
  * properties: an animation shorthand on the open selector resets delay. */
 @media (prefers-reduced-motion: no-preference) {
 	.tz-mega-menu[open] > .tz-mega-panel {
-		animation: tz-mega-enter 200ms cubic-bezier(.2,.7,.2,1) both;
+		animation: tz-mega-enter 280ms cubic-bezier(.2,.7,.2,1) both;
 		transform-origin: top center;
 	}
 	.tz-mega-menu[open] > .tz-mega-panel > ul > li {
-		animation: tz-story-enter 420ms cubic-bezier(.16,1,.3,1) both;
+		animation: tz-story-enter 480ms cubic-bezier(.16,1,.3,1) both;
 		animation-delay: var(--tz-story-delay, 30ms);
 	}
-	.tz-mega-panel > ul > li:nth-child(2) { --tz-story-delay: 130ms; }
-	.tz-mega-panel > ul > li:nth-child(3) { --tz-story-delay: 230ms; }
-	.tz-mega-panel > ul > li:nth-child(4) { --tz-story-delay: 330ms; }
+	.tz-mega-panel > ul > li:nth-child(2) { --tz-story-delay: 170ms; }
+	.tz-mega-panel > ul > li:nth-child(3) { --tz-story-delay: 310ms; }
+	.tz-mega-panel > ul > li:nth-child(4) { --tz-story-delay: 450ms; }
 	/* Never leave a keyboard-focused link faded or displaced. */
 	.tz-mega-menu[open] > .tz-mega-panel:focus-within,
 	.tz-mega-menu[open] > .tz-mega-panel > ul > li:focus-within { animation: none; }

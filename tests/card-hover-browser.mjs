@@ -21,7 +21,7 @@ try {
   for (let i = 0; i < await all.count(); i++) {
     const card = all.nth(i);
     await card.hover();
-    await page.waitForFunction(el => getComputedStyle(el).translate === '0px -6px', await card.elementHandle());
+    await page.waitForFunction(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m42 + 6) < .1, await card.elementHandle());
     assert.notEqual(await card.evaluate(el => getComputedStyle(el).boxShadow), 'none');
     const image = card.locator('.tz-ds-image img');
     if (await image.count()) {
@@ -30,7 +30,7 @@ try {
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await all.first().hover();
-  assert.equal(await all.first().evaluate(el => getComputedStyle(el).translate), 'none');
+  assert.equal(await all.first().evaluate(el => getComputedStyle(el).transform), 'none');
   await page.close();
   console.log('Card hover lift, shadow, image zoom and reduced-motion checks passed.');
 } finally {

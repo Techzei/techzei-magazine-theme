@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.38
+
+- Preserve card hover lift after scroll reveals and extend menu stagger.
+- Test hover behavior on revealed cards.
+
 ## 3.8.37
 
 - Update interaction and rendered navigation regression coverage.
