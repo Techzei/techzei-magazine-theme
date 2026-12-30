@@ -1,0 +1,38 @@
+<?php
+/** Render actual primary navigation on a marked disposable WordPress site. */
+if ( 'cli' !== PHP_SAPI ) { exit; }
+$root = getenv( 'TECHZEI_WP_TEST_ROOT' );
+if ( ! $root || ! is_file( $root . '/wp-load.php' ) ) { exit( 2 ); }
+require rtrim( $root, '/\\' ) . '/wp-load.php';
+if ( 'local' !== wp_get_environment_type() || ! defined( 'TECHZEI_HOME_TEST_SITE' ) || true !== TECHZEI_HOME_TEST_SITE ) { exit( 2 ); }
+$created_terms = array(); $posts = array(); $terms = array();
+try {
+	foreach ( techzei_tt5_mega_topics() as $slug => $label ) {
+		$term = get_term_by( 'slug', $slug, 'category' );
+		if ( ! $term ) {
+			$result = wp_insert_term( $label, 'category', array( 'slug' => $slug ) );
+			if ( is_wp_error( $result ) ) { throw new RuntimeException( 'Term fixture failed.' ); }
+			$created_terms[] = $result['term_id']; $terms[] = $result['term_id'];
+		} else { $terms[] = $term->term_id; }
+	}
+	for ( $i = 0; $i < 5; $i++ ) {
+		$id = wp_insert_post( array( 'post_title' => 'Mega menu fixture ' . $i, 'post_status' => 'publish', 'post_category' => $terms ), true );
+		if ( is_wp_error( $id ) || ! $id ) { throw new RuntimeException( 'Post fixture failed.' ); }
+		$posts[] = $id;
+	}
+	$links = '';
+	foreach ( techzei_tt5_mega_topics() as $slug => $label ) {
+		$links .= '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'url' => home_url( '/topics/' . $slug . '/' ), 'kind' => 'custom' ) ) . ' /-->';
+	}
+	$nav = '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $links . '<!-- /wp:navigation -->';
+	$html = do_blocks( $nav );
+	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 15 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, 'Show more' ) ) {
+		throw new RuntimeException( 'Primary disclosures or story links missing: ' . substr_count( $html, 'class="tz-mega-menu"' ) . '/' . substr_count( $html, 'Mega menu fixture ' ) . '/' . substr_count( $html, 'Show more' ) . ' HTML: ' . substr( $html, 0, 1600 ) );
+	}
+	$other = do_blocks( str_replace( 'tz-header-primary', 'other-navigation', $nav ) );
+	if ( false !== strpos( $other, 'tz-mega-menu' ) ) { throw new RuntimeException( 'Unrelated navigation changed.' ); }
+	echo "Rendered mega-menu checks passed.\n";
+} finally {
+	foreach ( $posts as $id ) { wp_delete_post( $id, true ); }
+	foreach ( $created_terms as $id ) { wp_delete_term( $id, 'category' ); }
+}

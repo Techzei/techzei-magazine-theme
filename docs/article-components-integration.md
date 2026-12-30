@@ -4,7 +4,7 @@ The theme loads `inc/article-components.php` after `inc/editorial.php`. Article 
 
 Updated dates, public author links, category spacing and supplied image captions/credits work on single posts. An Updated date is shown when the modification is more than seven days after publication; routine saves can also trigger this, so editors should review dates.
 
-Set post meta `_techzei_article_components` to `1` to enable the optional copy and source controls for a specific published article, or use the `techzei_tt5_article_components_enabled` filter with the post ID.
+Use the post editor's **Article reading components** panel to enable optional copy/source controls and enter five More to read IDs. The panel validates published posts and retains existing picks on invalid input. Alternatively, set post meta `_techzei_article_components` to `1`, or use the `techzei_tt5_article_components_enabled` filter with the post ID.
 
 For a mid-article list, set `_techzei_more_read_ids` to an array of editorially chosen post IDs. Five distinct published, non-password-protected posts must remain after excluding the current article and related stories; otherwise the block is omitted. It is inserted after the second adjacent paragraph boundary. No automatic picks are invented.
 

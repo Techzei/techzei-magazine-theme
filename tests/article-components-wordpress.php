@@ -9,6 +9,8 @@ $id = wp_insert_post( array( 'post_title' => 'Article components fixture', 'post
 if ( is_wp_error( $id ) || ! $id ) { throw new RuntimeException( 'Fixture creation failed.' ); }
 $query = $GLOBALS['wp_query'];
 $main = $GLOBALS['wp_the_query'];
+$original_user = get_current_user_id();
+$original_post = $_POST;
 $neighbors = array();
 try {
 	// WordPress initializes a backdated insert's modified date to its publish
@@ -20,6 +22,22 @@ try {
 		if ( is_wp_error( $neighbor ) || ! $neighbor ) { throw new RuntimeException( 'Navigation fixture creation failed.' ); }
 		$neighbors[] = $neighbor;
 	}
+	// Exercise the editor save against real capabilities, nonces and posts.
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+	if ( ! $admins ) { throw new RuntimeException( 'Fixture administrator missing.' ); }
+	wp_set_current_user( $admins[0] );
+	for ( $i = 0; $i < 3; $i++ ) {
+		$pick = wp_insert_post( array( 'post_title' => 'More read fixture ' . $i, 'post_status' => 'publish' ), true );
+		if ( is_wp_error( $pick ) || ! $pick ) { throw new RuntimeException( 'Pick fixture creation failed.' ); }
+		$neighbors[] = $pick;
+	}
+	$_POST = array( 'techzei_article_editor_nonce' => wp_create_nonce( 'techzei_article_editor_' . $id ), 'techzei_article_components' => '1', 'techzei_more_read_ids' => implode( ',', $neighbors ) );
+	techzei_tt5_article_editor_save( $id );
+	if ( array_map( 'intval', get_post_meta( $id, '_techzei_more_read_ids', true ) ) !== array_map( 'intval', $neighbors ) ) { throw new RuntimeException( 'Editor picks not saved.' ); }
+	$_POST['techzei_more_read_ids'] = 'invalid';
+	techzei_tt5_article_editor_save( $id );
+	if ( count( get_post_meta( $id, '_techzei_more_read_ids', true ) ) !== 5 ) { throw new RuntimeException( 'Invalid picks erased existing selections.' ); }
+	delete_post_meta( $id, '_techzei_more_read_ids' );
 	update_post_meta( $id, '_techzei_article_components', '1' );
 	update_post_meta( $id, '_techzei_review_score', '8.5' );
 	update_post_meta( $id, '_techzei_buying_guide_comparison', array(
@@ -47,6 +65,8 @@ try {
 	if ( 8.5 !== apply_filters( 'techzei_tt5_home_v2_review_score', null, $id ) ) { throw new RuntimeException( 'Shared review score did not resolve.' ); }
 	echo "Rendered article components passed.\n";
 } finally {
+	$_POST = $original_post;
+	wp_set_current_user( $original_user );
 	$GLOBALS['wp_query'] = $query;
 	$GLOBALS['wp_the_query'] = $main;
 	wp_reset_postdata();

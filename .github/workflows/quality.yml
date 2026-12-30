@@ -86,6 +86,10 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/article-components-wordpress.php
+      - name: Check rendered primary mega menus
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/mega-menu-wordpress.php
       - name: Check taxonomy lookup equivalence on disposable WordPress
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
@@ -191,6 +195,7 @@ jobs:
           node tests/experience-mode.mjs
           node tests/experience-browser.mjs
           node tests/sticky-header-browser.mjs
+          node tests/mega-menu-browser.mjs
           node tests/ticker-pause-browser.mjs
 
       - name: Upload browser diagnostics on failure

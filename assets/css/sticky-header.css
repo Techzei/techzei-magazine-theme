@@ -98,6 +98,30 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 	outline-offset: 2px;
 }
 
+/* Native disclosures keep the topic links usable without JavaScript. */
+.tz-header-primary,
+.tz-header-primary :is(.wp-block-navigation__container, .wp-block-navigation-item) { position: static; }
+.tz-header-primary .wp-block-navigation-item { display: flex; align-items: center; gap: 0; }
+.tz-mega-menu { position: static; }
+.tz-mega-menu > summary {
+	display: grid; place-items: center; min-width: 24px; min-height: 44px;
+	list-style: none; cursor: pointer; color: inherit;
+}
+.tz-mega-menu > summary::-webkit-details-marker { display: none; }
+.tz-mega-menu[open] > summary span { transform: rotate(180deg); }
+.tz-mega-panel {
+	position: absolute; top: 55px; left: 50%; transform: translateX(-50%);
+	width: min(760px, 100%); max-height: min(65vh, 420px); overflow-y: auto;
+	box-sizing: border-box; padding: 1.25rem; border: 1px solid var(--tz-line, #d8d3ca);
+	background: var(--tz-paper, #f7f5f0); color: var(--tz-ink, #171716);
+	box-shadow: 0 8px 20px #0002; z-index: 2;
+}
+.tz-mega-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.tz-mega-heading strong { font-size: 1.35rem; }
+.tz-mega-panel ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; list-style: none; margin: .75rem 0 0; padding: 0; }
+.tz-mega-panel li { display: block; border-top: 1px solid var(--tz-line, #d8d3ca); }
+.tz-mega-panel a { display: inline-block; padding: .65rem 0; color: var(--tz-link, #344d62); text-decoration: underline; text-underline-offset: .15em; }
+
 .tz-quick-links {
 	position: relative;
 	margin: 0 !important;

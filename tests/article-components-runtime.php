@@ -41,6 +41,11 @@ function techzei_tt5_related_story_ids( $id, $limit ) { return array( 11 ); }
 function absint( $id ) { return abs( (int) $id ); }
 require dirname( __DIR__ ) . '/inc/article-components.php';
 $assert = static function ( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } };
+$assert( array( 1, 2, 3, 4, 5 ) === techzei_tt5_article_editor_picks( '1, 2, 3, 4, 5' ), 'Editor IDs not parsed.' );
+$assert( array() === techzei_tt5_article_editor_picks( ' ' ), 'Blank editor IDs should clear picks.' );
+foreach ( array( '1,2,3', '1,2,3,4,4', '1,2,3,4,bad', '0,2,3,4,5' ) as $invalid ) {
+	$assert( null === techzei_tt5_article_editor_picks( $invalid ), 'Invalid editor IDs accepted.' );
+}
 $assert( techzei_tt5_article_components_enabled( 10 ) && ! techzei_tt5_article_components_enabled( 11 ), 'Opt-in must be scoped.' );
 $GLOBALS['modified'] = 100;
 $meta = array( 'attrs' => array( 'className' => 'tz-meta' ) );

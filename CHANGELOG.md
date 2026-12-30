@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.17
+
+- Add accessible primary-navigation topic disclosures with recent stories (#59).
+- Add validated article editor controls for reading components and curated links (#58).
+
 ## 3.8.16
 
 - Fix hero rail image proportions and move buying guides into a text-only row (#55).

@@ -30,6 +30,69 @@ function techzei_tt5_article_category_separator( $block ) {
 }
 add_filter( 'render_block_data', 'techzei_tt5_article_category_separator' );
 
+/** Parse an explicit list without silently dropping invalid or duplicate IDs. */
+function techzei_tt5_article_editor_picks( $raw ) {
+	if ( ! is_string( $raw ) ) { return null; }
+	$raw = trim( $raw );
+	if ( '' === $raw ) { return array(); }
+	$parts = preg_split( '/[\s,]+/', $raw );
+	if ( 5 !== count( $parts ) ) { return null; }
+	$ids = array();
+	foreach ( $parts as $part ) {
+		if ( ! ctype_digit( $part ) || (int) $part < 1 ) { return null; }
+		$ids[] = (int) $part;
+	}
+	return 5 === count( array_unique( $ids ) ) ? $ids : null;
+}
+
+function techzei_tt5_article_editor_box_register() {
+	add_meta_box( 'techzei-article-reading', __( 'Article reading components', 'techzei-magazine-theme' ), 'techzei_tt5_article_editor_box', 'post', 'side' );
+}
+add_action( 'add_meta_boxes_post', 'techzei_tt5_article_editor_box_register' );
+
+function techzei_tt5_article_editor_box( $post ) {
+	$enabled = '1' === get_post_meta( $post->ID, '_techzei_article_components', true );
+	$picks = get_post_meta( $post->ID, '_techzei_more_read_ids', true );
+	wp_nonce_field( 'techzei_article_editor_' . $post->ID, 'techzei_article_editor_nonce' );
+	?>
+	<p><label><input type="checkbox" name="techzei_article_components" value="1" <?php checked( $enabled ); ?>> <?php esc_html_e( 'Enable copy link and source components', 'techzei-magazine-theme' ); ?></label></p>
+	<p><label for="techzei-more-read-ids"><?php esc_html_e( 'More to read: five published post IDs', 'techzei-magazine-theme' ); ?></label></p>
+	<input class="widefat" id="techzei-more-read-ids" name="techzei_more_read_ids" value="<?php echo esc_attr( is_array( $picks ) ? implode( ', ', array_map( 'absint', $picks ) ) : '' ); ?>">
+	<p><?php esc_html_e( 'Separate IDs with commas. Leave blank to remove the inline list.', 'techzei-magazine-theme' ); ?></p>
+	<?php
+}
+
+function techzei_tt5_article_editor_save( $id ) {
+	if ( wp_is_post_revision( $id ) || wp_is_post_autosave( $id ) || ! current_user_can( 'edit_post', $id ) ||
+		! isset( $_POST['techzei_article_editor_nonce'], $_POST['techzei_more_read_ids'] ) ||
+		! is_string( $_POST['techzei_article_editor_nonce'] ) || ! is_string( $_POST['techzei_more_read_ids'] ) ||
+		! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['techzei_article_editor_nonce'] ) ), 'techzei_article_editor_' . $id ) ) { return; }
+	$ids = techzei_tt5_article_editor_picks( wp_unslash( $_POST['techzei_more_read_ids'] ) );
+	if ( null !== $ids ) {
+		foreach ( $ids as $pick ) {
+			$post = get_post( $pick );
+			if ( $pick === (int) $id || ! $post || 'post' !== $post->post_type || 'publish' !== $post->post_status || $post->post_password ) { $ids = null; break; }
+		}
+	}
+	if ( null === $ids ) {
+		set_transient( 'tz_article_picks_error_' . get_current_user_id(), 1, MINUTE_IN_SECONDS );
+	} elseif ( $ids ) {
+		update_post_meta( $id, '_techzei_more_read_ids', $ids );
+	} else {
+		delete_post_meta( $id, '_techzei_more_read_ids' );
+	}
+	if ( isset( $_POST['techzei_article_components'] ) && '1' === $_POST['techzei_article_components'] ) { update_post_meta( $id, '_techzei_article_components', '1' ); }
+	else { delete_post_meta( $id, '_techzei_article_components' ); }
+}
+add_action( 'save_post_post', 'techzei_tt5_article_editor_save' );
+add_action( 'admin_notices', static function () {
+	$key = 'tz_article_picks_error_' . get_current_user_id();
+	if ( get_transient( $key ) ) {
+		delete_transient( $key );
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'More to read was not changed. Enter five distinct published post IDs, excluding this post, or leave it blank.', 'techzei-magazine-theme' ) . '</p></div>';
+	}
+} );
+
 /** A save is shown as an update only when it is over seven days later. */
 function techzei_tt5_article_updated_date( $id ) {
 	$published = (int) get_post_time( 'U', true, $id );
