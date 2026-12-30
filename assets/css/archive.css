@@ -17,7 +17,8 @@ body.category-android .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-android); }
 body.category-review .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-reviews); }
 body.category-how-to .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-archive-v2-title { margin: 0; font: 700 var(--tz-ds-hero-type)/1.05 var(--tz-ds-serif); overflow-wrap: anywhere; }
-.tz-archive-v2-description { max-width: 65ch; margin: var(--tz-ds-space-2) 0 0; color: var(--tz-ds-reading); font: 400 var(--tz-ds-body-type)/1.5 var(--tz-ds-serif); }
+.tz-archive-v2-description { max-width: 45rem; margin: var(--tz-ds-space-2) 0 0; color: var(--tz-ds-reading); font: 400 var(--tz-ds-body-type)/1.5 var(--tz-ds-serif); }
+.tz-archive-v2-description p { margin: 0; }
 .tz-archive-v2 .tz-archive-v2-feed { margin-block: 0; }
 .tz-archive-v2 .tz-archive-v2-stories { display: grid; gap: var(--tz-ds-space-3); margin: 0; padding: 0; list-style: none; }
 .tz-archive-v2-stories > li { margin: 0; min-width: 0; }
@@ -26,7 +27,7 @@ body.category-how-to .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-archive-v2-stories .tz-ds-card:not(.tz-archive-lead) .tz-ds-image { aspect-ratio: 4 / 3; }
 .tz-archive-v2-stories .tz-ds-category { line-height: 1.4; }
 .tz-archive-v2 .tz-archive-lead:has(.tz-ds-image) { grid-template-columns: minmax(0, 55%) minmax(0, 1fr); align-items: center; }
-.tz-archive-lead .tz-ds-image { aspect-ratio: 16 / 9; }
+.tz-archive-v2 .tz-archive-v2-stories .tz-archive-lead .tz-ds-image { width: 100%; aspect-ratio: 16 / 9; }
 .tz-archive-lead .tz-ds-title { font: 700 var(--tz-ds-section-type)/1.15 var(--tz-ds-serif); }
 .tz-archive-v2 .tz-archive-v2-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tz-ds-space-2); margin: var(--tz-ds-space-5) 0 0; }
 .tz-archive-v2-pagination .wp-block-query-pagination-numbers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tz-ds-space-1); }

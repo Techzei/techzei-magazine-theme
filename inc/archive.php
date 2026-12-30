@@ -43,7 +43,8 @@ function techzei_tt5_archive_critical_geometry() {
 	.tz-archive-v2-header{margin:0 0 1.5rem;padding-bottom:1.5rem;border-bottom:1px solid #d8d3ca}
 	.tz-archive-v2-label{display:flex;align-items:center;gap:.5em;margin:0 0 .75rem;font:700 .6875rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase}
 	.tz-archive-v2-title{margin:0;font:700 clamp(2rem,4vw,4rem)/1.05 Georgia,serif;overflow-wrap:anywhere}
-	.tz-archive-v2-description{max-width:65ch;margin:.75rem 0 0;font:400 1.125rem/1.5 Georgia,serif}
+	.tz-archive-v2-description{max-width:45rem;margin:.75rem 0 0;font:400 1.125rem/1.5 Georgia,serif}
+	.tz-archive-v2-description p{margin:0}
 	.tz-archive-v2 .tz-archive-v2-feed{margin-block:0}
 	.tz-archive-v2 .tz-archive-v2-stories{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:0;padding:0;list-style:none}
 	.tz-archive-v2-stories>li{margin:0;min-width:0}
@@ -53,7 +54,7 @@ function techzei_tt5_archive_critical_geometry() {
 	.tz-archive-v2-stories .tz-ds-image img{display:block;width:100%;height:100%;object-fit:cover}
 	.tz-archive-v2-stories .tz-ds-copy{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem;min-width:0;align-self:center;padding:.75rem}
 	.tz-archive-v2 .tz-archive-lead:has(.tz-ds-image){grid-template-columns:minmax(0,55%) minmax(0,1fr);align-items:center}
-	.tz-archive-lead .tz-ds-image{aspect-ratio:16/9}
+	.tz-archive-v2 .tz-archive-v2-stories .tz-archive-lead .tz-ds-image{width:100%;aspect-ratio:16/9}
 	.tz-archive-lead .tz-ds-title{font:700 clamp(1.75rem,3vw,2rem)/1.15 Georgia,serif}
 	@media(min-width:960px){.tz-archive-v2 .tz-archive-v2-stories{grid-template-columns:repeat(2,minmax(0,1fr))}.tz-archive-v2-stories>li:has(.tz-archive-lead){grid-column:1/-1}.tz-archive-v2-stories .tz-archive-lead .tz-ds-copy{padding:1.5rem}}
 	@media(max-width:600px){.tz-archive-v2 .tz-archive-lead:has(.tz-ds-image){grid-template-columns:minmax(0,1fr)}.tz-archive-v2-stories{gap:.75rem}.tz-archive-v2 .tz-archive-v2-stories .tz-ds-card:not(.tz-archive-lead){grid-template-columns:minmax(0,35%) minmax(0,1fr)}}

@@ -42,22 +42,29 @@ function techzei_tt5_experience_provider() {
 	return is_callable( $provider ) ? $provider : null;
 }
 
+/** Only known placements may be used as feedback targets. */
+function techzei_tt5_newsletter_placement( $placement ) {
+	return is_string( $placement ) && in_array( $placement, array( 'band', 'footer', 'rail', 'page' ), true ) ? $placement : 'band';
+}
+
 function techzei_tt5_experience_newsletter( $atts ) {
-	if ( ! techzei_tt5_experience_enabled( 'newsletter' ) || ! techzei_tt5_experience_provider() ) {
+	if ( ! techzei_tt5_newsletter_available() ) {
 		return '';
 	}
 	$atts = shortcode_atts( array( 'placement' => 'band' ), $atts );
-	$placement = in_array( $atts['placement'], array( 'footer', 'rail', 'page' ), true ) ? $atts['placement'] : 'band';
+	$placement = techzei_tt5_newsletter_placement( $atts['placement'] );
 	$states = array(
 		'pending' => __( 'If confirmation is needed, check your inbox for a signup link.', 'techzei-magazine-theme' ),
 		'invalid' => __( 'Enter a valid email address.', 'techzei-magazine-theme' ),
 		'error' => __( 'Signup failed. Please try again.', 'techzei-magazine-theme' ),
 	);
 	$state = isset( $_GET['tz_signup'] ) && is_string( $_GET['tz_signup'] ) ? wp_unslash( $_GET['tz_signup'] ) : '';
-	$message = $states[ $state ] ?? '';
+	$target = isset( $_GET['tz_signup_placement'] ) && is_string( $_GET['tz_signup_placement'] ) ? wp_unslash( $_GET['tz_signup_placement'] ) : '';
+	$message = $target === $placement ? ( $states[ $state ] ?? '' ) : '';
 	$privacy = get_privacy_policy_url();
-	return '<section class="tz-newsletter-signup tz-newsletter-signup--' . esc_attr( $placement ) . '"><h2>' . esc_html__( 'The Techzei newsletter', 'techzei-magazine-theme' ) . '</h2><p>' . esc_html__( 'Get our latest technology stories in your inbox.', 'techzei-magazine-theme' ) . '</p>' .
+	return '<section id="tz-newsletter-' . esc_attr( $placement ) . '" class="tz-newsletter-signup tz-newsletter-signup--' . esc_attr( $placement ) . '"><h2>' . esc_html__( 'The Techzei newsletter', 'techzei-magazine-theme' ) . '</h2><p>' . esc_html__( 'Get our latest technology stories in your inbox.', 'techzei-magazine-theme' ) . '</p>' .
 		'<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tz_newsletter_signup">' . wp_nonce_field( 'tz_newsletter_signup', '_tz_nonce', true, false ) .
+		'<input type="hidden" name="placement" value="' . esc_attr( $placement ) . '">' .
 		'<label>' . esc_html__( 'Email address', 'techzei-magazine-theme' ) . '<input type="email" name="email" autocomplete="email" required></label>' .
 		'<label class="tz-newsletter-consent"><input type="checkbox" name="consent" value="1" required> ' . esc_html__( 'I agree to receive the Techzei newsletter by email.', 'techzei-magazine-theme' ) . '</label>' .
 		'<label class="tz-newsletter-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . esc_html__( 'Subscribe', 'techzei-magazine-theme' ) . '</button></form>' .
@@ -86,11 +93,12 @@ function techzei_tt5_experience_signup_result( $email, $provider ) {
 }
 
 function techzei_tt5_experience_signup() {
-	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! techzei_tt5_experience_enabled( 'newsletter' ) ) {
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! techzei_tt5_newsletter_available() ) {
 		wp_die( esc_html__( 'Signup unavailable.', 'techzei-magazine-theme' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'tz_newsletter_signup', '_tz_nonce' );
 	$email = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? trim( wp_unslash( $_POST['email'] ) ) : '';
+	$placement = techzei_tt5_newsletter_placement( isset( $_POST['placement'] ) && is_string( $_POST['placement'] ) ? wp_unslash( $_POST['placement'] ) : '' );
 	$consent = isset( $_POST['consent'] ) && '1' === $_POST['consent'];
 	$trap = isset( $_POST['website'] ) && '' !== $_POST['website'];
 	// Store only a salted address hash, briefly, to limit repeated submissions.
@@ -103,9 +111,16 @@ function techzei_tt5_experience_signup() {
 		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
 		$state = techzei_tt5_experience_signup_result( $email, techzei_tt5_experience_provider() );
 	}
-	$back = wp_get_referer() ?: home_url( '/' );
-	$back = wp_validate_redirect( $back, home_url( '/' ) );
-	wp_safe_redirect( add_query_arg( 'tz_signup', $state, remove_query_arg( 'tz_signup', $back ) ), 303 );
+	$fallback = home_url( '/newsletter/' );
+	$back = wp_validate_redirect( wp_get_referer() ?: $fallback, $fallback );
+	if ( $back === $fallback ) {
+		$placement = 'page';
+	}
+	// Never carry an old fragment or result into the next submission.
+	$back = explode( '#', $back, 2 )[0];
+	$back = remove_query_arg( array( 'tz_signup', 'tz_signup_placement' ), $back );
+	$back = add_query_arg( array( 'tz_signup' => $state, 'tz_signup_placement' => $placement ), $back );
+	wp_safe_redirect( $back . '#tz-newsletter-' . $placement, 303 );
 	exit;
 }
 add_action( 'admin_post_tz_newsletter_signup', 'techzei_tt5_experience_signup' );
@@ -115,7 +130,7 @@ add_action( 'admin_post_nopriv_tz_newsletter_signup', 'techzei_tt5_experience_si
 function techzei_tt5_newsletter_page_route() {
 	global $wp;
 	if ( is_404() && isset( $wp->request ) && 'newsletter' === trim( $wp->request, '/' ) &&
-		techzei_tt5_experience_enabled( 'newsletter' ) && techzei_tt5_experience_provider() ) {
+		techzei_tt5_newsletter_available() ) {
 		$GLOBALS['techzei_newsletter_page'] = true;
 		global $wp_query;
 		$wp_query->is_404 = false;
@@ -131,7 +146,7 @@ function techzei_tt5_newsletter_page_template( $template ) {
 add_filter( 'template_include', 'techzei_tt5_newsletter_page_template', 99 );
 
 function techzei_tt5_newsletter_available() {
-	return techzei_tt5_experience_enabled( 'newsletter' ) && (bool) techzei_tt5_experience_provider();
+	return techzei_tt5_experience_enabled( 'newsletter' ) && (bool) techzei_tt5_experience_provider() && (bool) get_privacy_policy_url();
 }
 
 add_filter( 'pre_get_document_title', static function ( $title ) {

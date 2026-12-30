@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.8.20
+
+- Refine early archive geometry and record initial layout shifts in production QA.
+- Add standalone review scores, unrated verdicts and checked-date validation.
+- Scope newsletter feedback to its placement and require a privacy policy before showing signup forms.
+- Add newsletter and homepage load-more regression checks to CI.
+
 ## 3.8.19
 
 - Add color-matched line illustrations to Explore Topics cards.

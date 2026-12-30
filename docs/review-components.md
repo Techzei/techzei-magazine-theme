@@ -3,18 +3,27 @@
 The post editor's **Review score** panel accepts an optional 0–10 score in
 0.1 increments. Leave it blank for unrated posts. The score is shared by
 portrait cards, review rails and the verdict shortcode; an existing score
-provider using `techzei_tt5_home_v2_review_score` takes precedence.
+provider using `techzei_tt5_home_v2_review_score` takes precedence when its
+value is a valid 0–10 number. An invalid provider value falls back to the
+post's editorial score. Avoid setting competing providers for the same post.
 
 Use the editor-supplied text in these Shortcode blocks:
 
 ```text
+[techzei_review_score]
 [techzei_review_verdict verdict="Editorial verdict" for="Who should buy it" skip="Who should skip it"]
 [techzei_review_pros_cons pros="First strength|Second strength" cons="First limitation"]
 [techzei_price_guide product="Product name" price="Verified price" retailer="Retailer" url="https://example.com/product" checked="2026-12-29" disclosure="Affiliate disclosure"]
 ```
 
-The verdict requires a score and both audience descriptions. Price boxes
-require a checked date, retailer URL and disclosure; links are marked
+Use the standalone score only where the verdict does not already show it.
+It renders nothing when no valid editorial score is available. The shared
+filter also supplies eligible card badges; these shortcodes do not modify
+post content or emit review schema automatically.
+
+The verdict requires both audience descriptions; an unrated verdict renders
+without a score badge. Price boxes require a valid, non-future checked date,
+retailer URL and disclosure; links are marked
 `sponsored nofollow`. These examples are placeholders, not publishable facts.
 No ratings, prices or review schema are generated automatically. Editors must
 verify the claims and refresh the price before publishing.

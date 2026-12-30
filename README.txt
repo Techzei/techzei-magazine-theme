@@ -2,7 +2,7 @@
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.8.19
+Stable tag: 3.8.20
 License: GPLv2 or later
 
 == Required Parent Theme ==
@@ -15,6 +15,13 @@ This is a child theme of Twenty Twenty-Five. Install the official Twenty Twenty-
 4. Review the Header, Footer, Topic navigation, and article template parts in the Site Editor.
 5. Regenerate thumbnails once for older Media Library images.
 6. Clear all WordPress, host, and CDN caches.
+
+== Version 3.8.20 ==
+
+* Refine archive geometry before deferred styles load.
+* Support unrated verdicts and standalone review scores without inventing ratings.
+* Restrict newsletter forms to configured providers with a privacy policy, and return feedback to the submitted placement.
+* Add regression checks for newsletter contracts and keyboard-accessible homepage load more.
 
 == Version 3.8.19 ==
 

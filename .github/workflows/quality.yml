@@ -155,6 +155,7 @@ jobs:
           php tests/adsense.php
           php tests/article-components-runtime.php
           php tests/review-components.php
+          php tests/newsletter.php
 
   browser:
     name: Responsive browser regressions
@@ -188,6 +189,7 @@ jobs:
           node tests/story-cards-browser.mjs
           node tests/design-system-browser.mjs
           node tests/home-redesign-browser.mjs
+          node tests/home-load-more-browser.mjs
           node tests/adsense-browser.mjs
           node tests/archive-browser.mjs
           node tests/sidebar-layout-browser.mjs
