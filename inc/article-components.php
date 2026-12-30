@@ -101,8 +101,10 @@ function techzei_tt5_article_updated_date( $id ) {
 	return '<span class="tz-article-updated">' . esc_html__( 'Updated', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( get_post_modified_time( DATE_W3C, true, $id ) ) . '">' . esc_html( get_post_modified_time( get_option( 'date_format' ), false, $id ) ) . '</time></span>';
 }
 
-function techzei_tt5_article_components_group( $html, $block ) {
+function techzei_tt5_article_components_group( $html, $block, $instance = null ) {
 	$id = get_queried_object_id();
+	// Groups can also render inside Query Loops on a single-post page.
+	if ( ! techzei_tt5_article_is_current( $id ) || ( isset( $instance->context['postId'] ) && (int) $instance->context['postId'] !== (int) $id ) ) { return $html; }
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
 	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && false === strpos( $html, 'tz-article-updated' ) ) {
 		$html = techzei_tt5_article_components_append( $html, techzei_tt5_article_updated_date( $id ) );
@@ -123,7 +125,7 @@ function techzei_tt5_article_components_group( $html, $block ) {
 	}
 	return $html;
 }
-add_filter( 'render_block_core/group', 'techzei_tt5_article_components_group', 20, 2 );
+add_filter( 'render_block_core/group', 'techzei_tt5_article_components_group', 20, 3 );
 
 /** Keep the inline TOC available even when the normal desktop layout uses a sidebar. */
 function techzei_tt5_article_components_toc( $output, $tag, $attributes ) {
@@ -136,18 +138,18 @@ function techzei_tt5_article_components_toc( $output, $tag, $attributes ) {
 add_filter( 'do_shortcode_tag', 'techzei_tt5_article_components_toc', 20, 3 );
 
 /** Extend the existing author box with public profile links, not account roles or emails. */
-function techzei_tt5_article_components_author_links( $html, $block ) {
+function techzei_tt5_article_components_author_links( $html, $block, $instance = null ) {
 	$id = get_queried_object_id();
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
-	if ( ! techzei_tt5_article_is_current( $id ) || ! in_array( 'tz-author-profile', $classes, true ) || ! function_exists( 'techzei_tt5_author_links' ) || ! function_exists( 'techzei_tt5_author_profile' ) || false !== strpos( $html, 'tz-author-links' ) ) { return $html; }
+	if ( ! techzei_tt5_article_is_current( $id ) || ( isset( $instance->context['postId'] ) && (int) $instance->context['postId'] !== (int) $id ) || ! in_array( 'tz-author-profile', $classes, true ) || ! function_exists( 'techzei_tt5_author_links' ) || ! function_exists( 'techzei_tt5_author_profile' ) || false !== strpos( $html, 'tz-author-links' ) ) { return $html; }
 	$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
 	if ( ! $author ) { return $html; }
 	$bio = get_the_author_meta( 'description', $author->ID );
 	$role = techzei_tt5_author_profile( $author->ID )['role'] ?? '';
-	$role_html = $role ? '<p class="tz-article-author-role">' . esc_html( $role ) . '</p>' : '';
+	$role_html = $role && false === strpos( $html, 'tz-article-author-role' ) ? '<p class="tz-article-author-role">' . esc_html( $role ) . '</p>' : '';
 	return techzei_tt5_article_components_append( $html, $role_html . techzei_tt5_author_links( $author, $bio ) );
 }
-add_filter( 'render_block_core/group', 'techzei_tt5_article_components_author_links', 21, 2 );
+add_filter( 'render_block_core/group', 'techzei_tt5_article_components_author_links', 21, 3 );
 
 /** Render only editor-supplied source links. Never infer citations from prose. */
 function techzei_tt5_article_components_sources( $id ) {

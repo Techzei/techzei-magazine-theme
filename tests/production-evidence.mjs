@@ -12,10 +12,11 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
     try {
       for (const [name, url, sections] of [
-        ['home', 'https://techzei.com/', { mosaic: '.tz-v2-mosaic', topics: '.tz-v2-grid--topics' }],
-        ['phones', 'https://techzei.com/topics/phones/', { archive: '.tz-archive-v2-header' }],
-        ['article', 'https://techzei.com/microsoft-account-passwordless/', { more: '.tz-article-more-read' }],
+        ['home', 'https://techzei.com/', { mosaic: '.tz-v2-mosaic', topics: '.tz-v2-grid--topics', phones: '.tz-v2-grid--phones', more: '.tz-v2-pagination' }],
+        ['phones', 'https://techzei.com/topics/phones/', { archive: '.tz-archive-v2-header', pagination: '.tz-archive-v2-pagination' }],
+        ['article', 'https://techzei.com/microsoft-account-passwordless/', { more: '.tz-article-more-read', author: '.tz-author-profile', navigation: '.tz-post-navigation' }],
       ]) {
+        if (process.env.TECHZEI_EVIDENCE_ONLY && process.env.TECHZEI_EVIDENCE_ONLY !== name) continue;
         const page = await context.newPage();
         try {
           const response = await page.goto(url, { waitUntil: 'load', timeout: 45000 });

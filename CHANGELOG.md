@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.22
+
+- Validate editorial check dates in homepage selection before applying query limits.
+- Scope article metadata and author links to the current accessible post.
+- Add read-only production homepage and archive pagination checks.
+
 ## 3.8.21
 
 - Add color-matched category-header illustrations with reduced-motion support.

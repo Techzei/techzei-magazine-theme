@@ -107,6 +107,9 @@ try {
 	};
 	add_action( 'pre_get_posts', $scope, 99 );
 	if ( function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
+		// A malformed check must not consume the query's LIMIT ahead of a valid guide.
+		$invalid_check = current_datetime()->modify( 'first day of this month' )->modify( '-1 month' )->format( 'Y-m' ) . '-32';
+		update_post_meta( $stale_guide, '_techzei_editorial_checked_date', $invalid_check );
 		$eligible = techzei_tt5_home_v2_ids( 1, array(), array( 'buying-guides' ), array( $stale_guide, $checked_guide ), false, '', true );
 		$assert( array( $checked_guide ) === $eligible, 'Fresh filtering must skip unchecked candidates before allocation.' );
 		$assert( '' !== techzei_tt5_home_v2_checked_label( $checked_guide ), 'An older checked story needs an Updated label.' );
