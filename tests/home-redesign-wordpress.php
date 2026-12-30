@@ -142,8 +142,9 @@ try {
 	$assert( __( 'Most read', 'techzei-magazine-theme' ) === $sections['read_label'], 'Filtered popular results must use the Most read label.' );
 	$assert( array( $popular_b, $popular_a ) === $sections['read'], 'Popular IDs must retain order and exclude duplicates, lead and inaccessible posts.' );
 	$used = array();
-	foreach ( array( 'lead', 'review_ids', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech' ) as $key ) {
-		$assert( ! empty( $sections[ $key ] ), "Expected nonempty $key section." );
+	$assert( count( $sections['guides'] ) + count( $sections['highlights'] ) === 3, 'Text row must fill from eligible recent stories.' );
+	foreach ( array( 'lead', 'review_ids', 'mini', 'read', 'guides', 'phones', 'reviews', 'tech', 'highlights' ) as $key ) {
+		if ( 'highlights' !== $key ) { $assert( ! empty( $sections[ $key ] ), "Expected nonempty $key section." ); }
 		foreach ( $sections[ $key ] as $id ) {
 			$assert( in_array( $id, $posts, true ) && ! in_array( $id, array( $draft, $private, $locked ), true ), "Unexpected post in $key." );
 			$assert( ! in_array( $id, $used, true ), "Duplicate post $id across section allocations." );
@@ -223,7 +224,7 @@ try {
 		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );
 	}
 	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-mosaic' ) . ']//*[' . $class( 'tz-v2-guides' ) . ']' )->length, 'Text cards must sit below the mosaic.' );
-	$assert( count( $sections['guides'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--text' ) . ']' )->length, 'Guide row must render text cards.' );
+	$assert( count( $sections['guides'] ) + count( $sections['highlights'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--text' ) . ']' )->length, 'Text row must render all allocated cards.' );
 	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//img' )->length, 'Text cards must not request thumbnails.' );
 	$links = $xpath->query( '//main//h3[' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
 	$seen_urls = array();

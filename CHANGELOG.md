@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.24
+
+- Fill gaps in the homepage text-card row with recent, distinct stories and label mixed rows More to read.
+
 ## 3.8.23
 
 - Request appended homepage thumbnails immediately and guard against duplicate stories.

@@ -171,7 +171,10 @@ function techzei_tt5_home_v2_sections() {
 	$phones = $take( 6, array( 'phones' ), array(), false, '', true );
 	$reviews = $take( 5, array( 'review', 'reviews' ), array(), false, '', true );
 	$tech = $take( 8, array( 'ai', 'computing', 'how-to' ), array(), false, '', true );
-	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'phones', 'reviews', 'tech', 'used' );
+	// Keep the text row useful when there are not three freshly checked guides.
+	// Allocate only after the named sections so their category slots take priority.
+	$highlights = count( $guides ) < 3 ? $take( 3 - count( $guides ), array(), array(), false, '', true ) : array();
+	$sections = compact( 'lead', 'review_ids', 'mini', 'read', 'read_label', 'guides', 'highlights', 'phones', 'reviews', 'tech', 'used' );
 	return $sections;
 }
 
