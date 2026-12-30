@@ -31,8 +31,8 @@ try {
 	}
 	$nav = '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $links . '<!-- /wp:navigation -->';
 	$html = do_blocks( $nav );
-	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 15 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, 'Show more' ) ) {
-		throw new RuntimeException( 'Primary disclosures or story links missing: ' . substr_count( $html, 'class="tz-mega-menu"' ) . '/' . substr_count( $html, 'Mega menu fixture ' ) . '/' . substr_count( $html, 'Show more' ) . ' HTML: ' . substr( $html, 0, 1600 ) );
+	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 15 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, '>Show more</a>' ) ) {
+		throw new RuntimeException( 'Primary disclosures or story links missing.' );
 	}
 	if ( 15 !== substr_count( $html, 'class="tz-mega-story"' ) || 15 !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
 		throw new RuntimeException( 'Mega-menu story cards missing.' );

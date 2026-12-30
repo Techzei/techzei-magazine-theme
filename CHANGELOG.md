@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.27
+
+- Correct the rendered menu regression test to count visible Show more links rather than their accessible labels.
+
 ## 3.8.26
 
 - Add opt-in editorial controls for review verdicts, pros/cons and verified price boxes.
