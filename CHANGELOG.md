@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.18
+
+- Restore the Phones link and its desktop disclosure in older saved headers, including mobile navigation.
+
 ## 3.8.17
 
 - Add accessible primary-navigation topic disclosures with recent stories (#59).

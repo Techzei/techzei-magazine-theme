@@ -6,6 +6,11 @@ if ( ! $root || ! is_file( $root . '/wp-load.php' ) ) { exit( 2 ); }
 require rtrim( $root, '/\\' ) . '/wp-load.php';
 if ( 'local' !== wp_get_environment_type() || ! defined( 'TECHZEI_HOME_TEST_SITE' ) || true !== TECHZEI_HOME_TEST_SITE ) { exit( 2 ); }
 $created_terms = array(); $posts = array(); $terms = array();
+// The disposable runner uses plain permalinks; emulate Techzei's topic URLs.
+add_filter( 'category_link', static function ( $url, $id ) {
+	$term = get_term( $id, 'category' );
+	return $term && ! is_wp_error( $term ) ? home_url( '/topics/' . $term->slug . '/' ) : $url;
+}, 10, 2 );
 try {
 	foreach ( techzei_tt5_mega_topics() as $slug => $label ) {
 		$term = get_term_by( 'slug', $slug, 'category' );
@@ -31,6 +36,18 @@ try {
 	}
 	$other = do_blocks( str_replace( 'tz-header-primary', 'other-navigation', $nav ) );
 	if ( false !== strpos( $other, 'tz-mega-menu' ) ) { throw new RuntimeException( 'Unrelated navigation changed.' ); }
+	// Older saved headers omit Phones on both desktop and mobile.
+	$old_links = '';
+	foreach ( array( 'review' => 'Reviews', 'how-to' => 'How To' ) as $slug => $label ) {
+		$old_links .= '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'url' => home_url( '/topics/' . $slug . '/' ), 'kind' => 'custom' ) ) . ' /-->';
+	}
+	$old_nav = do_blocks( '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $old_links . '<!-- /wp:navigation -->' );
+	if ( 3 !== substr_count( $old_nav, 'class="tz-mega-menu"' ) || 1 !== substr_count( $old_nav, '>Phones</span>' ) ) {
+		throw new RuntimeException( 'Saved desktop header did not recover Phones.' );
+	}
+	$mobile = do_blocks( '<!-- wp:html --><details class="tz-header-mobile-menu"><summary>Menu</summary><nav><a href="/reviews/">Reviews</a></nav></details><!-- /wp:html -->' );
+	if ( 1 !== substr_count( $mobile, '>Phones</a>' ) ) { throw new RuntimeException( 'Saved mobile header did not recover Phones.' ); }
+	if ( 1 !== substr_count( techzei_tt5_mega_mobile_header( $mobile ), '>Phones</a>' ) ) { throw new RuntimeException( 'Duplicate mobile Phones link.' ); }
 	echo "Rendered mega-menu checks passed.\n";
 } finally {
 	foreach ( $posts as $id ) { wp_delete_post( $id, true ); }
