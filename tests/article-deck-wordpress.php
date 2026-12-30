@@ -6,6 +6,8 @@ if ( ! $root || ! is_file( $root . '/wp-load.php' ) ) { exit( 2 ); }
 require $root . '/wp-load.php';
 if ( 'local' !== wp_get_environment_type() || ! defined( 'TECHZEI_HOME_TEST_SITE' ) || ! TECHZEI_HOME_TEST_SITE ) { exit( 2 ); }
 $ids = array();
+// Exercise the explicitly enabled editorial deck policy.
+add_filter( 'techzei_tt5_show_article_deck', '__return_true' );
 try {
 	foreach ( array( 'A manually written deck.', '' ) as $excerpt ) {
 		$id = wp_insert_post( array( 'post_title' => 'Deck fixture', 'post_content' => 'An introduction.', 'post_excerpt' => $excerpt, 'post_status' => 'publish' ), true );

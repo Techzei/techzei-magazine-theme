@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.36
+
+- Keep card backgrounds stable while interaction styles initialize.
+- Test the opt-in article deck policy in the WordPress fixture.
+
 ## 3.8.35
 
 - Strengthen card lift, image zoom, menu stagger and scroll reveals.

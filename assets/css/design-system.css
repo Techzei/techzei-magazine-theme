@@ -124,7 +124,7 @@
 /* Motion is decorative: cards remain usable without hover or animation. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.tz-ds-card {
-		transition: translate 280ms ease, box-shadow 280ms ease, background-color 280ms ease;
+		transition: translate 280ms ease, box-shadow 280ms ease;
 	}
 	.tz-ds-card .tz-ds-image img { transition: transform 360ms ease; }
 	/* Individual translate composes with the load-more entrance transform. */
