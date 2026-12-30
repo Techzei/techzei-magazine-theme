@@ -56,7 +56,7 @@ try {
 	$html = do_blocks( do_shortcode( shortcode_unautop( $template ) ) );
 	if ( false === strpos( $html, 'data-copy-url=' ) ) { throw new RuntimeException( 'Copy control did not render.' ); }
 	if ( false === strpos( $html, 'tz-article-content' ) ) { throw new RuntimeException( 'Article content did not render.' ); }
-	if ( false === strpos( $html, 'tz-article-updated' ) ) { throw new RuntimeException( 'Older article update date did not render.' ); }
+	if ( false !== strpos( $html, 'tz-article-updated' ) ) { throw new RuntimeException( 'Modified date must not render.' ); }
 	if ( false === strpos( $html, 'tz-author-profile' ) ) { throw new RuntimeException( 'Author profile did not render.' ); }
 	$navigation = do_blocks( file_get_contents( get_theme_file_path( 'parts/post-navigation.html' ) ) );
 	foreach ( array( 'rel="prev"', 'rel="next"' ) as $rel ) {

@@ -100,6 +100,25 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		};
 		const seen = new Set([...((section.closest('main') || section).querySelectorAll('a[href]'))].map(storyKey));
 		let added = 0;
+		const imageReady = image => new Promise(resolve => {
+			image.loading = 'eager';
+			image.decoding = 'async';
+			image.classList.add('tz-img-loaded');
+			if (!image.getAttribute('src') && !image.getAttribute('srcset')) return resolve();
+			// Preload responsive candidates before revealing their accompanying text.
+			const preload = new Image();
+			const timer = setTimeout(resolve, 1500);
+			const finish = () => { clearTimeout(timer); resolve(); };
+			preload.onload = () => {
+				if (preload.decode) preload.decode().then(finish, finish);
+				else finish();
+			};
+			preload.onerror = finish;
+			if (image.sizes) preload.sizes = image.sizes;
+			if (image.srcset) preload.srcset = image.srcset;
+			if (image.getAttribute('src')) preload.src = image.src;
+		});
+		const images = [];
 		cards.forEach(card => {
 			const imported = document.importNode(card, true);
 			const key = storyKey(imported.querySelector('h3 a'));
@@ -107,23 +126,10 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 			if (key) seen.add(key);
 			imported.classList.add('tz-card-enter');
 			imported.style.setProperty('--tz-enter-delay', Math.min(added++ * 40, 240) + 'ms');
-			// Images parsed in an inert document can remain lazy placeholders after
-			// insertion. Start their requests as soon as this batch is requested.
-			imported.querySelectorAll('img').forEach(image => {
-				image.loading = 'eager';
-				image.decoding = 'async';
-				if (!image.complete) {
-					image.classList.add('tz-card-image-pending');
-					const settle = () => {
-						image.classList.remove('tz-card-image-pending');
-						image.classList.add('tz-card-image-ready', 'tz-img-loaded');
-					};
-					image.addEventListener('load', settle, { once: true });
-					image.addEventListener('error', settle, { once: true });
-				} else image.classList.add('tz-img-loaded');
-			});
+			imported.querySelectorAll('img').forEach(image => images.push(imageReady(image)));
 			fragment.append(imported);
 		});
+		await Promise.all(images);
 			const firstLink = fragment.querySelector('h3 a');
 			grid.append(fragment);
 			if (next) link.href = new URL(next.getAttribute('href'), response.url).href;

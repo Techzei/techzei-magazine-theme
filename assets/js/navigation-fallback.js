@@ -328,7 +328,7 @@
 
 	/* Reveal only content already marked as a motion candidate; no content is hidden without JS. */
 	function initRevealMotion() {
-		var candidates = doc.querySelectorAll('.tz-feature-card, .tz-feed-card, .tz-home-v2 .tz-v2-section-head, .tz-home-v2 .tz-v2-grid > .tz-ds-card');
+		var candidates = doc.querySelectorAll('.tz-feature-card, .tz-feed-card, .tz-home-v2 .tz-v2-section-head, .tz-home-v2 .tz-v2-grid > .tz-ds-card, .tz-home-v2 .tz-v2-guide-row > .tz-ds-card, .tz-home-v2 .tz-v2-mosaic > .tz-ds-card');
 		var reducedMotion = getMediaQuery('(prefers-reduced-motion: reduce)', false).matches;
 		var observer;
 

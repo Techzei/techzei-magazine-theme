@@ -23,7 +23,7 @@
 					path.setAttribute('d', drawing);
 					path.setAttribute('fill', 'none');
 					path.setAttribute('stroke', 'currentColor');
-					path.setAttribute('stroke-width', '2');
+					path.setAttribute('stroke-width', '2.3');
 					path.setAttribute('stroke-linecap', 'round');
 					svg.appendChild(path);
 					return svg;

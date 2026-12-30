@@ -442,7 +442,7 @@ function techzei_tt5_hide_redundant_quick_links( $pre_render, $block ) {
 }
 add_filter( 'pre_render_block', 'techzei_tt5_hide_redundant_quick_links', 10, 2 );
 
-/** Move article breadcrumbs below the masthead, including saved Site Editor templates. */
+/** Hide article breadcrumbs and the top share row in saved templates too. */
 function techzei_tt5_article_header_chrome( $pre_render, $block ) {
 	if ( null !== $pre_render || ! is_singular( 'post' ) || ! is_array( $block ) ) {
 		return $pre_render;
@@ -455,15 +455,6 @@ function techzei_tt5_article_header_chrome( $pre_render, $block ) {
 	return $pre_render;
 }
 add_filter( 'pre_render_block', 'techzei_tt5_article_header_chrome', 10, 2 );
-
-function techzei_tt5_breadcrumbs_after_header( $html, $block ) {
-	if ( ! is_singular( 'post' ) || 'header' !== ( $block['attrs']['slug'] ?? '' ) || ! function_exists( 'techzei_tt5_visible_breadcrumbs' ) ) {
-		return $html;
-	}
-	$breadcrumbs = techzei_tt5_visible_breadcrumbs();
-	return $breadcrumbs ? $html . '<div class="tz-article-header-breadcrumbs">' . $breadcrumbs . '</div>' : $html;
-}
-add_filter( 'render_block_core/template-part', 'techzei_tt5_breadcrumbs_after_header', 20, 2 );
 
 /** Restrict the homepage sidebar to explicitly curated sticky stories. */
 function techzei_tt5_homepage_query_vars( $query_vars, $block, $page ) {

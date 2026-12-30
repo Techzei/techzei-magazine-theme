@@ -1,10 +1,4 @@
 /* Article-only refresh. Keep content and existing block/shortcode behavior intact. */
-.tz-article-header-breadcrumbs {
-	width: var(--tz-shell, calc(100% - 30px));
-	margin: 0 auto;
-	padding-block: .65rem;
-}
-.tz-article-header-breadcrumbs .tz-breadcrumbs { margin: 0; }
 /* Keep the whole image visible without pushing the start of the story down a wide screen. */
 @media (min-width: 782px) {
 	.tz-article-layout .tz-feature-image {
@@ -44,7 +38,6 @@
 .tz-article-copy-status { display: block; font: .75rem/1.4 system-ui, sans-serif; }
 .tz-article-image-credit { color: var(--tz-muted); }
 .tz-article-author-role { color: var(--tz-muted); font: 600 .875rem/1.4 system-ui, sans-serif; }
-.tz-article-updated { color: var(--tz-muted); }
 .tz-article-layout .tz-author-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block-start: .75rem; font: 600 .875rem/1.4 system-ui, sans-serif; }
 .tz-article-layout .tz-author-links a { padding-block: .25rem; }
 .tz-buying-guide-comparison { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }

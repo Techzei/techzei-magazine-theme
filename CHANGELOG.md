@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.33
+
+- Remove article breadcrumbs and modified dates from the visible header.
+- Strengthen card, menu, theme-toggle and button motion with reduced-motion support.
+- Preload responsive thumbnails before displaying additional homepage stories.
+
 ## 3.8.32
 
 - Remove redundant Quick Links on home and article pages.

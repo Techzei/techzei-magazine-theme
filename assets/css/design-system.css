@@ -119,17 +119,24 @@
 /* Motion is decorative: cards remain usable without hover or animation. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.tz-ds-card {
-		transition: transform 300ms ease, box-shadow 300ms ease;
+		transition: transform 360ms ease, box-shadow 360ms ease;
 	}
 	.tz-ds-card--topic { transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease; }
-	.tz-ds-card .tz-ds-image img { transition: transform 300ms ease; }
-	.tz-ds-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px #17253624; }
-	.tz-ds-card:hover .tz-ds-image img { transform: scale(1.04); }
+	.tz-ds-card .tz-ds-image img { transition: transform 360ms ease; }
+	.tz-ds-card:hover, .tz-ds-card:focus-within { transform: translateY(-5px); box-shadow: 0 14px 28px #17253638; }
+	.tz-ds-card:hover .tz-ds-image img, .tz-ds-card:focus-within .tz-ds-image img { transform: scale(1.07); }
 	.tz-ds-card--hero .tz-ds-image img { transition-duration: 700ms; }
 	.tz-ds-card--hero:hover::before { background: linear-gradient(0deg, #101821ed, #10182145 75%); }
 	.tz-ds-card--topic:hover { background: var(--tz-ds-border); }
 	.tz-topic-line-icon { transition: transform 300ms ease; }
 	.tz-ds-card--topic:hover .tz-topic-line-icon { transform: translateY(-3px) scale(1.06); }
+	:is(.tz-post-tags a, .tz-share-links a, .wp-block-button__link, .tz-v2-pagination a) {
+		transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+	}
+	:is(.tz-post-tags a, .tz-share-links a, .wp-block-button__link, .tz-v2-pagination a):hover {
+		transform: translateY(-2px); box-shadow: 0 4px 10px #17253630;
+	}
+	:is(.tz-post-tags a, .tz-share-links a, .wp-block-button__link, .tz-v2-pagination a):active { transform: translateY(1px) scale(.97); }
 }
 @media (prefers-reduced-motion: no-preference) {
 	.tz-card-enter { animation: tz-card-enter 300ms ease-out both; animation-delay: var(--tz-enter-delay, 0ms); }

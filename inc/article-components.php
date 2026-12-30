@@ -107,22 +107,11 @@ add_action( 'admin_notices', static function () {
 	}
 } );
 
-/** A save is shown as an update only when it is over seven days later. */
-function techzei_tt5_article_updated_date( $id ) {
-	$published = (int) get_post_time( 'U', true, $id );
-	$modified = (int) get_post_modified_time( 'U', true, $id );
-	if ( ! $published || $modified - $published <= 7 * DAY_IN_SECONDS ) { return ''; }
-	return '<span class="tz-article-updated">' . esc_html__( 'Updated', 'techzei-magazine-theme' ) . ' <time datetime="' . esc_attr( get_post_modified_time( DATE_W3C, true, $id ) ) . '">' . esc_html( get_post_modified_time( get_option( 'date_format' ), false, $id ) ) . '</time></span>';
-}
-
 function techzei_tt5_article_components_group( $html, $block, $instance = null ) {
 	$id = get_queried_object_id();
 	// Groups can also render inside Query Loops on a single-post page.
 	if ( ! techzei_tt5_article_is_current( $id ) || ( isset( $instance->context['postId'] ) && (int) $instance->context['postId'] !== (int) $id ) ) { return $html; }
 	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
-	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && false === strpos( $html, 'tz-article-updated' ) ) {
-		$html = techzei_tt5_article_components_append( $html, techzei_tt5_article_updated_date( $id ) );
-	}
 	if ( $id && is_singular( 'post' ) && in_array( 'tz-meta', $classes, true ) && function_exists( 'techzei_tt5_author_profile' ) && false === strpos( $html, 'tz-article-author-role' ) ) {
 		$author = (int) get_post_field( 'post_author', $id );
 		$profile = $author ? techzei_tt5_author_profile( $author ) : array();
