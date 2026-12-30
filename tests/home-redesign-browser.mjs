@@ -19,7 +19,7 @@ const groups = { phones: ['horizontal', 6], reviews: ['portrait', 5], tech: ['ve
 const markup = `<main class="tz-home-v2"><div class="tz-v2-mosaic">
 	<div class="tz-v2-lead">${card('hero')}</div><div class="tz-v2-mini-rail">${cards('mini', 3)}</div>
 	<aside class="tz-v2-most-read"><h2>Editor’s picks</h2><ol>${Array.from({ length: 8 }, (_, i) => `<li><a href="#read-${i}"><img src='${image}' alt="" loading="lazy"><span>How to Get a Grok Email Address for Your Grok Bot ${i}</span></a></li>`).join('')}</ol></aside>
-	</div><section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>Buying guides</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('text', 3)}</div></section>
+	</div><section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2>More to read</h2><a href="#guides">View all</a></div><div class="tz-v2-guide-row">${cards('vertical', 3)}</div></section>
 	${Object.entries(groups).map(([key, [kind, count]]) => `<section class="tz-v2-section"><div class="tz-v2-section-head"><h2>${key}</h2><a href="#${key}">View all</a></div><div class="tz-v2-grid tz-v2-grid--${key}">${cards(kind, count)}</div></section>`).join('')}
 </main>`;
 const browser = await chromium.launch({ headless: true });
@@ -48,8 +48,8 @@ try {
 			assert.ok(icon.width >= 32 && icon.width <= 48 && icon.color !== 'rgba(0, 0, 0, 0)', `${label}: visible topic icon`);
 			assert.ok(layout.width <= width, `${label}: page overflow`);
 			assert.equal(await page.locator('.tz-v2-most-read li a img').count(), 8, `${label}: pick thumbnails`);
-			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-card--text').count(), 3, `${label}: text cards`);
-			assert.equal(await page.locator('.tz-v2-guide-row img').count(), 0, `${label}: text row has no images`);
+			assert.equal(await page.locator('.tz-v2-guide-row .tz-ds-card--vertical').count(), 3, `${label}: image cards`);
+			assert.equal(await page.locator('.tz-v2-guide-row img').count(), 3, `${label}: row thumbnails`);
 			const railImage = await page.locator('.tz-v2-mini-rail .tz-ds-image').first().evaluate(el => {
 				const r = el.getBoundingClientRect(); return { width: r.width, ratio: r.width / r.height };
 			});

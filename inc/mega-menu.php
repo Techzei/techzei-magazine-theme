@@ -2,6 +2,31 @@
 /** Native, keyboard-accessible topic disclosures for the primary masthead. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/** Remove only the home destination from saved primary headers. The logo still links home. */
+function techzei_tt5_is_home_nav_link( $html ) {
+	if ( ! preg_match( '~\bhref=(["\x27])(.*?)\1~is', $html, $match ) ) { return false; }
+	$href = html_entity_decode( $match[2], ENT_QUOTES, 'UTF-8' );
+	return in_array( untrailingslashit( $href ), array( untrailingslashit( home_url( '/' ) ), untrailingslashit( wp_make_link_relative( home_url( '/' ) ) ) ), true );
+}
+
+function techzei_tt5_remove_primary_home( $html, $block ) {
+	if ( is_admin() || ! in_array( 'tz-header-primary', preg_split( '/\s+/', $block['attrs']['className'] ?? '' ), true ) ) { return $html; }
+	return preg_replace_callback( '~<li\b[^>]*>.*?</li>~is', static function ( $match ) {
+		return techzei_tt5_is_home_nav_link( $match[0] ) ? '' : $match[0];
+	}, $html );
+}
+add_filter( 'render_block_core/navigation', 'techzei_tt5_remove_primary_home', 15, 2 );
+
+function techzei_tt5_remove_mobile_home( $html ) {
+	if ( is_admin() || false === strpos( $html, 'tz-header-mobile-menu' ) ) { return $html; }
+	return preg_replace_callback( '~<details\b[^>]*class=["\x27][^"\x27]*tz-header-mobile-menu[^"\x27]*["\x27][^>]*>.*?</details>~is', static function ( $menu ) {
+		return preg_replace_callback( '~<a\b[^>]*>.*?</a>~is', static function ( $link ) {
+			return techzei_tt5_is_home_nav_link( $link[0] ) ? '' : $link[0];
+		}, $menu[0] );
+	}, $html );
+}
+add_filter( 'render_block_core/html', 'techzei_tt5_remove_mobile_home', 15 );
+
 /** Saved Site Editor HTML can strip SVGs. Render icons after block sanitization. */
 function techzei_tt5_header_social_icons( $html ) {
 	if ( is_admin() || false === strpos( $html, 'tz-header-social' ) ) { return $html; }

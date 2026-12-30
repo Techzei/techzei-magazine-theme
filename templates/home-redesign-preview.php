@@ -28,7 +28,7 @@ $tz_home_v2_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName
 		<?php $tz_home_v2_text_row = array_merge( $tz_home_v2_sections['guides'], $tz_home_v2_sections['highlights'] ); ?>
 		<?php if ( $tz_home_v2_text_row ) : ?>
 		<section class="tz-v2-section tz-v2-guides"><div class="tz-v2-section-head"><h2><?php echo esc_html( $tz_home_v2_sections['highlights'] ? __( 'More to read', 'techzei-magazine-theme' ) : __( 'Buying guides', 'techzei-magazine-theme' ) ); ?></h2><?php if ( ! $tz_home_v2_sections['highlights'] ) { $term = get_term_by( 'slug', 'buying-guides', 'category' ); if ( $term ) { ?><a href="<?php echo esc_url( get_category_link( $term->term_id ) ); ?>"><?php esc_html_e( 'View all', 'techzei-magazine-theme' ); ?></a><?php } } ?></div>
-		<div class="tz-v2-guide-row"><?php foreach ( $tz_home_v2_text_row as $id ) { echo techzei_tt5_home_v2_card( $id, 'text' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div></section>
+		<div class="tz-v2-guide-row"><?php foreach ( $tz_home_v2_text_row as $id ) { echo techzei_tt5_home_v2_card( $id, 'vertical' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div></section>
 		<?php endif; ?>
 		<?php echo techzei_tt5_ad_slot( 'below_hero' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme-owned markup. ?>
 		<?php

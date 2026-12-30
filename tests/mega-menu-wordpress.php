@@ -28,12 +28,15 @@ try {
 	$old = wp_insert_post( array( 'post_title' => 'Expired review fixture', 'post_status' => 'publish', 'post_date' => gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS ), 'post_category' => array( $terms[1] ) ), true );
 	if ( is_wp_error( $old ) || ! $old ) { throw new RuntimeException( 'Old review fixture failed.' ); }
 	$posts[] = $old;
-	$links = '';
+	$links = '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => 'Home', 'url' => home_url( '/' ), 'kind' => 'custom' ) ) . ' /-->';
 	foreach ( techzei_tt5_mega_topics() as $slug => $label ) {
 		$links .= '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'url' => home_url( '/topics/' . $slug . '/' ), 'kind' => 'custom' ) ) . ' /-->';
 	}
 	$nav = '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $links . '<!-- /wp:navigation -->';
 	$html = do_blocks( $nav );
+	if ( false !== strpos( $html, '>Home</a>' ) ) { throw new RuntimeException( 'Primary Home link was not removed.' ); }
+	$mobile_home = do_blocks( '<!-- wp:html --><details class="tz-header-mobile-menu"><summary>Menu</summary><nav><a href="' . esc_url( home_url( '/' ) ) . '">Home</a><a href="/topics/news/">News</a></nav></details><!-- /wp:html -->' );
+	if ( false !== strpos( $mobile_home, '>Home</a>' ) || false === strpos( $mobile_home, '>News</a>' ) ) { throw new RuntimeException( 'Mobile Home link removal failed.' ); }
 	if ( false !== strpos( $html, 'Expired review fixture' ) ) { throw new RuntimeException( 'Stale review appeared in the menu.' ); }
 	$menu_count = count( techzei_tt5_mega_topics() );
 	$story_count = 4 * $menu_count;

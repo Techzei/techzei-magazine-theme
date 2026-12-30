@@ -279,6 +279,7 @@ function techzei_tt5_home_v2_card( $id, $variant ) {
 		$attributes['imageLoading'] = 'eager';
 	}
 	if ( 'horizontal' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 36vw, (max-width: 1023px) 18vw, 220px'; }
+	if ( 'vertical' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw'; }
 	if ( 'portrait' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 220px'; }
 	if ( 'portrait' === $variant ) {
 		$attributes['score'] = apply_filters( 'techzei_tt5_home_v2_review_score', null, $id );

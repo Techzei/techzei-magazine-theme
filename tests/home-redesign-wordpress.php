@@ -224,8 +224,7 @@ try {
 		$assert( 1 === $xpath->query( '//*[' . $class( $region ) . ']' )->length, "Missing or repeated rendered region: $region" );
 	}
 	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-mosaic' ) . ']//*[' . $class( 'tz-v2-guides' ) . ']' )->length, 'Text cards must sit below the mosaic.' );
-	$assert( count( $sections['guides'] ) + count( $sections['highlights'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--text' ) . ']' )->length, 'Text row must render all allocated cards.' );
-	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//img' )->length, 'Text cards must not request thumbnails.' );
+	$assert( count( $sections['guides'] ) + count( $sections['highlights'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--vertical' ) . ']' )->length, 'More to read must render all allocated image-capable cards.' );
 	$links = $xpath->query( '//main//h3[' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
 	$seen_urls = array();
 	foreach ( $links as $link ) {

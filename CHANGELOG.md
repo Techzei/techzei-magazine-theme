@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.39
+
+- Remove Home from primary navigation while retaining the logo link.
+- Show featured thumbnails in the homepage More to read section.
+
 ## 3.8.38
 
 - Preserve card hover lift after scroll reveals and extend menu stagger.
