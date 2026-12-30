@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.32
+
+- Remove redundant Quick Links on home and article pages.
+- Move article breadcrumbs beneath the masthead and simplify the article header.
+- Constrain desktop article hero images to bring the story closer to the top.
+
 ## 3.8.31
 
 - Expand the desktop masthead at the top and compact it while scrolling.

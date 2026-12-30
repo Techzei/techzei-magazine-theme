@@ -1,4 +1,17 @@
 /* Article-only refresh. Keep content and existing block/shortcode behavior intact. */
+.tz-article-header-breadcrumbs {
+	width: var(--tz-shell, calc(100% - 30px));
+	margin: 0 auto;
+	padding-block: .65rem;
+}
+.tz-article-header-breadcrumbs .tz-breadcrumbs { margin: 0; }
+/* Keep the whole image visible without pushing the start of the story down a wide screen. */
+@media (min-width: 782px) {
+	.tz-article-layout .tz-feature-image {
+		max-width: 960px !important;
+		margin-inline: auto !important;
+	}
+}
 .tz-article-layout .tz-article-head { display: flex; flex-direction: column; align-items: center; }
 .tz-article-layout .tz-article-head > .tz-article-category { order: 0; }
 .tz-article-layout .tz-article-head > .tz-article-title { order: 1; }

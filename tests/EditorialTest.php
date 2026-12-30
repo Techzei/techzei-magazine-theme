@@ -13,6 +13,21 @@ if ( ! class_exists( 'WP_UnitTestCase' ) ) {
 }
 
 class Techzei_Editorial_Test extends WP_UnitTestCase {
+	public function test_quick_links_are_hidden_on_home_and_articles() {
+		$part = array( 'blockName' => 'core/template-part', 'attrs' => array( 'slug' => 'quick-links' ) );
+		$group = array( 'blockName' => 'core/group', 'attrs' => array( 'className' => 'tz-quick-links' ) );
+		$other = array( 'blockName' => 'core/template-part', 'attrs' => array( 'slug' => 'header' ) );
+		$this->go_to( home_url( '/' ) );
+		$this->assertSame( '', techzei_tt5_hide_redundant_quick_links( null, $part ) );
+		$this->assertSame( '', techzei_tt5_hide_redundant_quick_links( null, $group ) );
+		$this->assertNull( techzei_tt5_hide_redundant_quick_links( null, $other ) );
+		$this->assertSame( 'existing', techzei_tt5_hide_redundant_quick_links( 'existing', $part ) );
+		$post = self::factory()->post->create();
+		$this->go_to( get_permalink( $post ) );
+		$this->assertSame( '', techzei_tt5_hide_redundant_quick_links( null, $part ) );
+		$this->assertSame( '', techzei_tt5_hide_redundant_quick_links( null, $group ) );
+	}
+
 	public function set_up() {
 		parent::set_up();
 		foreach ( array_keys( $GLOBALS ) as $key ) {
