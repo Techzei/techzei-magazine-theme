@@ -38,6 +38,10 @@ add_filter( 'render_block_core/navigation', 'techzei_tt5_footer_explore_links', 
 /** Resolve only the intended primary links, not arbitrary navigation blocks. */
 function techzei_tt5_mega_topics() {
 	return array(
+		'news' => __( 'News', 'techzei-magazine-theme' ),
+		'buying-guides' => __( 'Buying Guides', 'techzei-magazine-theme' ),
+		'apple' => __( 'Apple', 'techzei-magazine-theme' ),
+		'android' => __( 'Android', 'techzei-magazine-theme' ),
 		'phones' => __( 'Phones', 'techzei-magazine-theme' ),
 		'review' => __( 'Reviews', 'techzei-magazine-theme' ),
 		'how-to' => __( 'How To', 'techzei-magazine-theme' ),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.31
+
+- Expand the desktop masthead at the top and compact it while scrolling.
+- Enable hover disclosures for all primary topic links and improve pointer switching.
+
 ## 3.8.30
 
 - Limit background transitions to topic cards so archive colors render immediately.

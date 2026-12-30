@@ -224,3 +224,21 @@ html[data-tz-theme="dark"] .tz-header-bar .wp-block-site-logo img {
 	body.tz-sticky-mobile-off:has(.tz-header-bar) { --tz-sticky-header-height: 0px !important; }
 	.tz-quick-links .tz-quick-links-inner { gap: .5rem; }
 }
+
+/* A roomier desktop masthead at the top; retain the compact bar while reading.
+ * Keep the outer sticky box the same height to avoid reflowing the page on scroll. */
+@media (min-width: 1101px) {
+	.tz-header-bar { height: 80px; box-sizing: border-box; }
+	body:has(.tz-header-bar) { --tz-sticky-header-height: 80px !important; }
+	.tz-header-bar .tz-masthead { height: 79px; }
+	.tz-header-bar .tz-brand .wp-block-site-logo img { max-width: 160px; max-height: 44px; }
+	.tz-header-bar .tz-header-search.wp-block-search, .tz-header-search-fallback form,
+	.tz-mega-panel { top: 100%; }
+	body.tz-header-compact:not(.tz-sticky-desktop-off) .tz-header-bar {
+		top: calc(var(--tz-header-offset, 0px) - 24px); padding-top: 24px;
+	}
+	body.tz-header-compact:not(.tz-sticky-desktop-off) .tz-masthead { height: 55px; }
+	body.tz-header-compact:not(.tz-sticky-desktop-off) .tz-brand .wp-block-site-logo img { max-width: 120px; max-height: 36px; }
+	body.tz-header-compact:not(.tz-sticky-desktop-off):has(.tz-header-bar) { --tz-sticky-header-height: 56px !important; }
+	body.tz-sticky-desktop-off:has(.tz-header-bar) { --tz-sticky-header-height: 0px !important; }
+}

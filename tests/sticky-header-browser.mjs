@@ -37,7 +37,7 @@ try {
 			const bar = page.locator('.tz-header-bar');
 			assert.equal(await page.locator('.tz-mega-menu summary span').evaluate(el => getComputedStyle(el).display), 'none');
 			assert.equal(await page.locator('.tz-quick-links-list a').evaluate(el => getComputedStyle(el).fontSize), '14px');
-			assert.ok((await bar.boundingBox()).height <= 60);
+			assert.equal((await bar.boundingBox()).height, width > 1100 ? 80 : 56);
 			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 			await page.locator('[data-tz-scheme-toggle]').click();
 			assert.equal(await page.locator('html').getAttribute('data-tz-theme'), 'dark');
@@ -52,8 +52,15 @@ try {
 				assert.equal(await page.locator('.tz-header-mobile-menu').evaluate(el => el.open), false);
 			}
 			await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
-			assert.equal((await bar.boundingBox()).y, 0);
+			if (width > 1100) { await page.waitForFunction(() => document.body.classList.contains('tz-header-compact')); }
+			assert.equal((await bar.boundingBox()).y, width > 1100 ? -24 : 0);
 			assert.ok((await page.locator('.tz-quick-links').boundingBox()).y < 0);
+			if (width > 1100) {
+				assert.equal((await page.locator('.tz-masthead').boundingBox()).height, 55);
+				await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+				await page.waitForFunction(() => !document.body.classList.contains('tz-header-compact'));
+				assert.equal((await page.locator('.tz-masthead').boundingBox()).height, 79);
+			}
 			console.log(`${width}px header passed`);
 		} finally { await page.close(); }
 	}

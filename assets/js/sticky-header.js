@@ -1,6 +1,23 @@
 /* Menu enhancement only. #42 experience-controls.js owns the color scheme. */
 (function () {
 	'use strict';
+	var pending = false;
+	function updateHeader() {
+		var compact = document.body.classList.contains('tz-header-compact');
+		var y = window.scrollY || 0;
+		if (y > 110 || (compact && y > 70)) { document.body.classList.add('tz-header-compact'); }
+		else { document.body.classList.remove('tz-header-compact'); }
+		pending = false;
+	}
+	window.addEventListener('scroll', function () {
+		if (!pending) { pending = true; window.requestAnimationFrame(updateHeader); }
+	}, { passive: true });
+	window.addEventListener('pageshow', updateHeader);
+	updateHeader();
+}());
+
+(function () {
+	'use strict';
 	var menu = document.querySelector('.tz-header-mobile-menu');
 	if (!menu) { return; }
 	var summary = menu.querySelector('summary');
@@ -30,7 +47,8 @@
 	var hover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1101px)');
 	function focusedPanelOtherThan(menu) {
 		return menus.some(function (other) {
-			return other !== menu && other.open && other.contains(document.activeElement);
+			return other !== menu && other.open && other.contains(document.activeElement) &&
+				document.activeElement.matches(':focus-visible');
 		});
 	}
 	menus.forEach(function (menu) {
@@ -52,7 +70,8 @@
 			dismissed = false;
 			// Allow the pointer to cross the small gap to the panel.
 			closeTimer = window.setTimeout(function () {
-				if (!inside && !pinned && !menu.contains(document.activeElement)) { menu.open = false; }
+				var keyboardFocus = menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+				if (!inside && !pinned && !keyboardFocus) { menu.open = false; }
 			}, 200);
 		});
 		menu.querySelector('summary').addEventListener('click', function (event) {
