@@ -6,11 +6,12 @@ const source = await readFile(new URL('../assets/js/experience-controls.js', imp
 function fixture(saved, dark, blocked = false) {
 	const attrs = {}, handlers = {}, button = { hidden: true, querySelector() { return this.icons; }, replaceChildren(...icons) { this.icons = icons; }, setAttribute(k, v) { this[k] = v; } };
 	const media = { matches: dark, addEventListener(_, fn) { handlers.change = fn; } };
-	const root = { setAttribute(k, v) { attrs[k] = v; }, getAttribute(k) { return attrs[k]; } };
+	const classes = new Set();
+	const root = { classList: { add: k => classes.add(k), remove: k => classes.delete(k) }, setAttribute(k, v) { attrs[k] = v; }, getAttribute(k) { return attrs[k]; } };
 	const storage = { getItem() { if (blocked) throw Error(); return saved; }, setItem(k, v) { if (blocked) throw Error(); saved = v; } };
 	const document = { documentElement: root, createElementNS() { return { setAttribute(k, v) { this[k] = v; }, appendChild(child) { this.child = child; } }; }, querySelectorAll: () => [button], addEventListener(k, fn) { handlers[k] = fn; } };
 	const window = { matchMedia: () => media, addEventListener(k, fn) { handlers[k] = fn; } };
-	vm.runInNewContext(source, { document, window, localStorage: storage });
+	vm.runInNewContext(source, { document, window, localStorage: storage, setTimeout: () => 1, clearTimeout() {} });
 	return { attrs, handlers, button, media, saved: () => saved };
 }
 const f = fixture(null, true);

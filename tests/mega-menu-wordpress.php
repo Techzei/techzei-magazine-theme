@@ -35,10 +35,12 @@ try {
 	$nav = '<!-- wp:navigation {"className":"tz-header-primary","overlayMenu":"never"} -->' . $links . '<!-- /wp:navigation -->';
 	$html = do_blocks( $nav );
 	if ( false !== strpos( $html, 'Expired review fixture' ) ) { throw new RuntimeException( 'Stale review appeared in the menu.' ); }
-	if ( 3 !== substr_count( $html, 'class="tz-mega-menu"' ) || 12 !== substr_count( $html, 'Mega menu fixture ' ) || 3 !== substr_count( $html, '>Show more</a>' ) ) {
+	$menu_count = count( techzei_tt5_mega_topics() );
+	$story_count = 4 * $menu_count;
+	if ( $menu_count !== substr_count( $html, 'class="tz-mega-menu"' ) || $story_count !== substr_count( $html, 'Mega menu fixture ' ) || $menu_count !== substr_count( $html, '>Show more</a>' ) ) {
 		throw new RuntimeException( 'Primary disclosures or story links missing.' );
 	}
-	if ( 12 !== substr_count( $html, 'class="tz-mega-story"' ) || 12 !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
+	if ( $story_count !== substr_count( $html, 'class="tz-mega-story"' ) || $story_count !== substr_count( $html, 'class="tz-mega-copy"' ) ) {
 		throw new RuntimeException( 'Mega-menu story cards missing.' );
 	}
 	$social = do_blocks( '<!-- wp:html --><div class="tz-header-social"><a href="/feed/">RSS</a></div><!-- /wp:html -->' );

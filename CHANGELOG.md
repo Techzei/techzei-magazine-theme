@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.37
+
+- Update interaction and rendered navigation regression coverage.
+
 ## 3.8.36
 
 - Keep card backgrounds stable while interaction styles initialize.
