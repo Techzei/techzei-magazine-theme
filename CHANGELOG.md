@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.30
+
+- Limit background transitions to topic cards so archive colors render immediately.
+
 ## 3.8.29
 
 - Add card lift and image zoom, staggered menus and section reveals, and load-more transitions.

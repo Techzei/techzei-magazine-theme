@@ -119,8 +119,9 @@
 /* Motion is decorative: cards remain usable without hover or animation. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.tz-ds-card {
-		transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+		transition: transform 300ms ease, box-shadow 300ms ease;
 	}
+	.tz-ds-card--topic { transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease; }
 	.tz-ds-card .tz-ds-image img { transition: transform 300ms ease; }
 	.tz-ds-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px #17253624; }
 	.tz-ds-card:hover .tz-ds-image img { transform: scale(1.04); }
