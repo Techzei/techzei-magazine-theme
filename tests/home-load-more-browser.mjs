@@ -11,7 +11,7 @@ const php = `
 define('ABSPATH', __DIR__);
 $n = (int) $argv[2];
 function techzei_tt5_home_v2_active() { return true; }
-function techzei_tt5_home_v2_sections() { return array_fill_keys(array('used','lead','mini','guides','phones','reviews','tech'), array()); }
+function techzei_tt5_home_v2_sections() { return array_fill_keys(array('used','lead','mini','guides','highlights','phones','reviews','tech'), array()); }
 function techzei_tt5_home_v2_page() { global $n; return $n; }
 function techzei_tt5_home_v2_more_query($used, $page) {
     return (object) array('posts' => $page <= 3 ? range(($page-1)*12+1, min($page*12, 27)) : array(), 'max_num_pages' => 3);

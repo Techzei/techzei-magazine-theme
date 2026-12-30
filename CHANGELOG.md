@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.25
+
+- Update the homepage browser fixture for the text-row allocation.
+
 ## 3.8.24
 
 - Fill gaps in the homepage text-card row with recent, distinct stories and label mixed rows More to read.
