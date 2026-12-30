@@ -169,27 +169,8 @@ function techzei_tt5_article_components_sources( $id ) {
 	return $items ? '<section class="tz-article-sources"><h2>' . esc_html__( 'Sources', 'techzei-magazine-theme' ) . '</h2><ul>' . $items . '</ul></section>' : '';
 }
 
-/** Only show an actual attachment caption or explicitly supplied credit. */
-function techzei_tt5_article_components_image( $html, $block, $instance = null ) {
-	$id = $instance->context['postId'] ?? get_queried_object_id();
-	if ( ! techzei_tt5_article_is_current( $id ) || ! $html ) { return $html; }
-	$attachment = get_post_thumbnail_id( $id );
-	if ( ! $attachment ) { return $html; }
-	$credit = get_post_meta( $attachment, '_techzei_image_credit', true );
-	$credit = is_string( $credit ) ? trim( $credit ) : '';
-	$caption = trim( (string) wp_get_attachment_caption( $attachment ) );
-	$credit_html = $credit ? '<span class="tz-article-image-credit">' . esc_html__( 'Credit:', 'techzei-magazine-theme' ) . ' ' . esc_html( $credit ) . '</span>' : '';
-	if ( false !== strpos( $html, '</figcaption>' ) ) {
-		// The rendered caption may already contain the explicit credit.
-		preg_match( '~<figcaption\b[^>]*>(.*?)</figcaption>~is', $html, $match );
-		if ( $credit && isset( $match[1] ) && false !== strpos( html_entity_decode( wp_strip_all_tags( $match[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $credit ) ) { return $html; }
-		return $credit_html ? techzei_tt5_article_components_append( $html, $credit_html, '</figcaption>' ) : $html;
-	}
-	if ( ! $caption && ! $credit_html ) { return $html; }
-	$caption_html = '<figcaption class="wp-element-caption">' . ( $caption ? wp_kses_post( $caption ) : '' ) . $credit_html . '</figcaption>';
-	return techzei_tt5_article_components_append( $html, $caption_html, '</figure>' );
-}
-add_filter( 'render_block_core/post-featured-image', 'techzei_tt5_article_components_image', 20, 3 );
+// Featured images use the block's own markup. Do not automatically append
+// attachment captions or image credits; editors can add captions explicitly.
 
 
 /** Explicit editorial picks take priority over automatically selected related stories. */

@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const stylesheet = await readFile(new URL('../style.css', import.meta.url), 'utf8');
+const articleStyles = await readFile(new URL('../assets/css/article-components.css', import.meta.url), 'utf8');
 const widths = [320, 375, 390, 600, 601, 768];
 const layouts = ['tz-layout-sidebar', 'tz-layout-no-sidebar'];
 const browser = await chromium.launch({ headless: true });
@@ -33,7 +34,7 @@ try {
 						</main>
 					</div></body></html>
 				`);
-				await page.addStyleTag({ content: stylesheet });
+				await page.addStyleTag({ content: stylesheet + '\n' + articleStyles });
 				// WordPress's global constrained-layout rule wins over the old
 				// margin-left declaration on an alignwide featured image.
 				await page.addStyleTag({ content: 'body{margin:0}.is-layout-constrained > .alignwide{margin-inline:auto !important}' });
@@ -60,6 +61,13 @@ try {
 			}
 		}
 	}
+	const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+	try {
+		await desktop.setContent('<main class="tz-article-layout tz-layout-sidebar"><figure class="tz-feature-image"><img alt="" width="1440" height="810"></figure></main>');
+		await desktop.addStyleTag({ content: stylesheet + '\n' + articleStyles + '\nbody{margin:0}.tz-article-layout{width:100%;max-width:1220px;margin:auto}' });
+		const width = await desktop.locator('.tz-feature-image').evaluate(el => el.getBoundingClientRect().width);
+		assert.ok(width > 960 && width <= 1220, `Desktop hero should use the wide canvas: ${width}px`);
+	} finally { await desktop.close(); }
 } finally {
 	await browser.close();
 }

@@ -1,8 +1,9 @@
 /* Article-only refresh. Keep content and existing block/shortcode behavior intact. */
-/* Keep the whole image visible without pushing the start of the story down a wide screen. */
+/* Let the hero use the wide editorial canvas, independently of the text column. */
 @media (min-width: 782px) {
 	.tz-article-layout .tz-feature-image {
-		max-width: 960px !important;
+		width: 100%;
+		max-width: var(--wp--style--global--wide-size, 1220px) !important;
 		margin-inline: auto !important;
 	}
 }
