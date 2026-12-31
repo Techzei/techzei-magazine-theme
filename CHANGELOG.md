@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.46
+
+- Keep Latest stories sticky on desktop, with a scrollable panel when needed.
+- Stack the final widget only when both widgets fit in the viewport.
+
 ## 3.8.45
 
 - Restore the 24px desktop sidebar divider inset with WordPress global block padding.

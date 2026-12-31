@@ -32,6 +32,44 @@ try {
 		} finally { await page.close(); }
 	}
 	const navigation = await readFile(new URL('../assets/js/navigation-fallback.js', import.meta.url), 'utf8');
+	{
+		const page = await browser.newPage({ viewport: { width: 1440, height: 800 } });
+		try {
+			await page.setContent(`<!doctype html><style>${css}</style><body><div style="height:2400px;display:grid;grid-template-columns:2fr 1fr"><main></main>
+			<aside class="tz-article-sidebar"><div class="tz-sidebar-latest-module"><div class="tz-latest-stories" style="height:1200px">Latest</div></div><div>Follow</div></aside></div></body>`);
+			await page.addScriptTag({ content: navigation });
+			const tall = await page.locator('.tz-sidebar-latest-module').evaluate(el => ({
+				height: el.clientHeight, scroll: el.scrollHeight, tab: el.getAttribute('tabindex'),
+			}));
+			assert.ok(tall.height <= 520 && tall.scroll > tall.height, 'Tall Latest panel stays within the viewport');
+			assert.equal(tall.tab, '0', 'Scrollable panel is keyboard accessible');
+		} finally { await page.close(); }
+	}
+	for (const [width, disabled] of [[1440, false], [1440, true], [768, false]]) {
+		const page = await browser.newPage({ viewport: { width, height: 800 } });
+		try {
+			await page.setContent(`<!doctype html><style>${css}
+				.test-layout { display:grid; grid-template-columns: 2fr 1fr; }
+				.test-article { height:2400px; }
+			</style><body class="${disabled ? 'tz-sticky-sidebar-modules-off' : ''}"><div class="test-layout"><main class="test-article"></main>
+			<aside class="tz-article-sidebar"><div style="height:120px">TOC</div>
+			<div class="tz-sidebar-latest-module" style="height:250px"><div class="tz-latest-stories">Latest</div></div>
+			<div style="height:80px">Reviews</div><div class="tz-sidebar-follow" style="height:80px">Follow</div></aside></div></body>`);
+			await page.addScriptTag({ content: navigation });
+			await page.evaluate(() => window.scrollTo(0, 600));
+			const result = await page.evaluate(() => {
+				const latest = document.querySelector('.tz-sidebar-latest-module');
+				const follow = document.querySelector('.tz-sidebar-follow');
+				return { position: getComputedStyle(latest).position, top: latest.getBoundingClientRect().top,
+					followTop: follow.getBoundingClientRect().top, bottom: latest.getBoundingClientRect().bottom };
+			});
+			assert.equal(result.position, width > 900 && !disabled ? 'sticky' : 'static');
+			if (width > 900 && !disabled) {
+				assert.ok(result.top >= 0 && result.top < 300, 'Latest follows the viewport');
+				assert.ok(result.followTop >= result.bottom, 'Follow does not overlap Latest');
+			}
+		} finally { await page.close(); }
+	}
 	for (const width of [768, 1024, 1440]) {
 		const page = await browser.newPage({ viewport: { width, height: 800 } });
 		try {
