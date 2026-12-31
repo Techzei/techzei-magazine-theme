@@ -61,6 +61,10 @@ jobs:
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
         run: php tests/editorial-card-wordpress.php
+      - name: Verify footer copyright rendering
+        env:
+          TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress
+        run: php tests/footer-wordpress.php
       - name: Check homepage redesign query allocation
         env:
           TECHZEI_WP_TEST_ROOT: ${{ runner.temp }}/wordpress

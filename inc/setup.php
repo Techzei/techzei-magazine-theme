@@ -207,6 +207,29 @@ function techzei_tt5_footer_introduction( $content, $block ) {
 }
 add_filter( 'render_block_core/group', 'techzei_tt5_footer_introduction', 20, 2 );
 
+/** Update the copyright year, including older saved footer template parts. */
+function techzei_tt5_footer_copyright( $content, $block ) {
+	$classes = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( ! preg_match( '/(?:^|\s)tz-footer(?:\s|$)/', $classes ) ) {
+		return $content;
+	}
+
+	$year = max( 2012, (int) wp_date( 'Y' ) );
+	$range = 2012 === $year ? '2012' : '2012–' . $year;
+	return preg_replace_callback(
+		'/<p\b([^>]*)>(.*?)<\/p>/s',
+		static function ( $match ) use ( $range ) {
+			$text = trim( html_entity_decode( wp_strip_all_tags( $match[2] ), ENT_QUOTES, 'UTF-8' ) );
+			if ( false === strpos( $match[1], 'tz-footer-copyright' ) && '© Techzei · Independent technology journalism' !== $text ) {
+				return $match[0];
+			}
+			return '<p' . $match[1] . '>' . esc_html( sprintf( '© %s Techzei. All rights reserved.', $range ) ) . '</p>';
+		},
+		$content
+	);
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_footer_copyright', 21, 2 );
+
 /**
  * Return whether a parsed block has an exact Techzei class token.
  *
