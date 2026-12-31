@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.45
+
+- Restore the 24px desktop sidebar divider inset with WordPress global block padding.
+
 ## 3.8.44
 
 - Standardize corner radii for cards, compact controls and pills.
