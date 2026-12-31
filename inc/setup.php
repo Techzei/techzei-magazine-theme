@@ -195,6 +195,18 @@ function techzei_tt5_translate_headline_region( $block_content, $block ) {
 }
 add_filter( 'render_block_core/group', 'techzei_tt5_translate_headline_region', 10, 2 );
 
+/** Add the footer introduction to older Site Editor copies as well. */
+function techzei_tt5_footer_introduction( $content, $block ) {
+	$classes = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( ! preg_match( '/(?:^|\s)tz-footer(?:\s|$)/', $classes ) || false !== strpos( $content, 'tz-footer-tagline' ) ) {
+		return $content;
+	}
+
+	$tagline = '<p class="tz-footer-tagline">' . esc_html__( 'Independent technology journalism, from India.', 'techzei-magazine-theme' ) . '</p>';
+	return preg_replace( '/(<div\b[^>]*class="[^"]*\bwp-block-site-logo\b[^"]*"[^>]*>.*?<\/div>)/s', '$1' . $tagline, $content, 1 );
+}
+add_filter( 'render_block_core/group', 'techzei_tt5_footer_introduction', 20, 2 );
+
 /**
  * Return whether a parsed block has an exact Techzei class token.
  *

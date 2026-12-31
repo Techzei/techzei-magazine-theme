@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.43
+
+- Refresh the footer with a brand accent, tagline, social icons and compact sign-off.
+
 ## 3.8.42
 
 - Keep the final sidebar widget sticky even when the table of contents is long.

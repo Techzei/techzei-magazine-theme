@@ -198,6 +198,7 @@ jobs:
           node tests/adsense-browser.mjs
           node tests/archive-browser.mjs
           node tests/sidebar-layout-browser.mjs
+          node tests/footer-browser.mjs
           node tests/article-components-browser.mjs
           node tests/experience-mode.mjs
           node tests/experience-browser.mjs

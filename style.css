@@ -3,7 +3,7 @@ Theme Name: Techzei Magazine Theme
 Theme URI: https://techzei.com/
 Author: Techzei
 Description: A fast, editorial technology publication child theme for Twenty Twenty-Five.
-Version: 3.8.42
+Version: 3.8.43
 Template: twentytwentyfive
 Requires at least: 6.7
 Tested up to: 6.8
@@ -1854,6 +1854,93 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 	color: inherit;
 	text-decoration: underline;
 	text-underline-offset: 2px;
+}
+
+/* Footer: a compact publication sign-off with a restrained brand accent. */
+.tz-footer {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	column-gap: 1.5rem;
+	background: radial-gradient(ellipse at 10% 0%, #193d3c, transparent 42%), #202322;
+	border-top: 4px solid transparent;
+	border-image: linear-gradient(90deg, #00c8e3, #24b8a0 50%, #70d52d) 1;
+	padding-inline: max(24px, calc((100% - 1220px) / 2)) !important;
+}
+.tz-footer > .wp-block-columns,
+.tz-footer > .wp-block-separator {
+	grid-column: 1 / -1;
+	width: 100%;
+	max-width: none !important;
+	margin-inline: 0 !important;
+}
+.tz-footer > .wp-block-columns {
+	display: grid !important;
+	grid-template-columns: 2.1fr repeat(3, minmax(0, 1fr));
+	gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+.tz-footer .wp-block-column { min-width: 0; }
+.tz-footer .tz-footer-tagline {
+	max-width: 260px;
+	margin: 1.1rem 0 0;
+	color: #bdc8c4;
+	font: 1.05rem/1.5 Georgia, serif;
+}
+.tz-footer .tz-section-kicker { color: #8bdfca; }
+.tz-footer .wp-block-navigation-item__content {
+	font-size: .9rem;
+	color: #e1e6e2;
+	transition: color .18s ease, transform .18s ease;
+}
+.tz-footer .wp-block-navigation-item__content:hover,
+.tz-footer .wp-block-navigation-item__content:focus-visible {
+	color: #8ce2ca;
+	transform: translateX(3px);
+}
+.tz-footer a[href*="twitter.com"]::before,
+.tz-footer a[href*="x.com"]::before,
+.tz-footer a[href*="youtube.com"]::before,
+.tz-footer a[href*="/feed/"]::before {
+	display: inline-grid;
+	place-items: center;
+	width: 1.35rem;
+	height: 1.35rem;
+	margin-inline-end: .5rem;
+	border: 1px solid #53615d;
+	border-radius: 5px;
+	color: #93d9c8;
+	font: 700 .75rem/1 system-ui, sans-serif;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 14px;
+	content: "";
+}
+.tz-footer a[href*="twitter.com"]::before, .tz-footer a[href*="x.com"]::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2393d9c8' d='M4 3h4.5l11.8 18h-4.5L4 3zm2.5 2 10.3 14h1L7.5 5zM19 3h2l-7 8-1.2-1.7zM10 13l1.2 1.7L5 21H3z'/%3E%3C/svg%3E");
+}
+.tz-footer a[href*="youtube.com"]::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2393d9c8' d='M21 7c-.2-1-1-1.8-2-2C17 4.5 7 4.5 5 5 4 5.2 3.2 6 3 7c-.5 2-.5 8 0 10 .2 1 1 1.8 2 2 2 .5 12 .5 14 0 1-.2 1.8-1 2-2 .5-2 .5-8 0-10z'/%3E%3Cpath fill='%23202322' d='M10 8l6 4-6 4z'/%3E%3C/svg%3E");
+}
+.tz-footer a[href*="/feed/"]::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2393d9c8' d='M5 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 9v4c5.5 0 10 4.5 10 10h4C17 15.3 10.7 9 3 9zm0-7v4c9.4 0 17 7.6 17 17h4C24 11.4 14.6 2 3 2z'/%3E%3C/svg%3E");
+}
+.tz-footer > .wp-block-separator { margin: 2.25rem 0 1rem !important; }
+.tz-footer > p {
+	margin: 0 !important;
+	max-width: none !important;
+	text-align: left !important;
+	color: #b6c0bb;
+	font-size: .8rem;
+}
+.tz-footer > .tz-made-in-india { align-self: center; }
+.tz-footer > .tz-built-by { text-align: right !important; align-self: center; }
+@media (max-width: 780px) {
+	.tz-footer { grid-template-columns: 1fr; row-gap: .5rem; padding-inline: 20px !important; }
+	.tz-footer > .wp-block-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.tz-footer > .wp-block-columns > .wp-block-column:first-child { grid-column: 1 / -1; }
+	.tz-footer > .tz-built-by { text-align: left !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tz-footer .wp-block-navigation-item__content { transition: none; }
 }
 
 .tz-404 {
