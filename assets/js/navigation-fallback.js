@@ -237,21 +237,26 @@
 		update();
 	}
 
-	/* Stack short sticky sidebar groups in document order; leave groups that
-	 * cannot fit in the viewport in normal flow instead of overlapping them. */
+	/* Stick the last visible widget's outer wrapper, not a nested block whose
+	 * short parent would prevent it from following the article. */
 	function initStickySidebar(sidebar) {
-		var items = sidebar.querySelectorAll('.tz-article-toc-sidebar-part, .tz-sticky-sidebar-module');
 		var observer;
-		if (!items.length) {
-			return;
-		}
 
 		function update() {
 			var clearance = parseFloat(win.getComputedStyle(doc.body).getPropertyValue('--tz-sticky-header-height')) || 0;
 			var admin = parseFloat(win.getComputedStyle(doc.body).getPropertyValue('--tz-header-offset')) || 0;
 			var offset = 0;
 			var disabled = doc.body.classList.contains('tz-sticky-sidebar-modules-off');
-			forEachNode(items, function (item) {
+			var children = Array.prototype.slice.call(sidebar.children);
+			var visible = children.filter(function (item) {
+				return item.getBoundingClientRect().height > 0 && win.getComputedStyle(item).visibility !== 'hidden';
+			});
+			var last = visible[visible.length - 1];
+			children.forEach(function (item) { item.classList.remove('tz-last-sticky-widget'); });
+			forEachNode(sidebar.querySelectorAll('.tz-sticky-sidebar-module'), function (item) {
+				item.classList.add('tz-sticky-stack-in-flow');
+			});
+			forEachNode(sidebar.querySelectorAll('.tz-article-toc-sidebar-part'), function (item) {
 				var toc = item.classList.contains('tz-article-toc-sidebar-part');
 				var height = item.getBoundingClientRect().height;
 				var flow = !toc && (disabled || clearance + admin + offset + height + 32 > win.innerHeight);
@@ -261,12 +266,17 @@
 					offset += height + 16;
 				}
 			});
+			if (last && !last.classList.contains('tz-article-toc-sidebar-part') && !disabled &&
+				clearance + admin + offset + last.getBoundingClientRect().height + 32 <= win.innerHeight) {
+				last.classList.add('tz-last-sticky-widget');
+				last.style.setProperty('--tz-sticky-stack-offset', offset + 'px');
+			}
 			sidebar.classList.add('tz-sticky-stack-ready');
 		}
 
 		if (win.ResizeObserver) {
 			observer = new win.ResizeObserver(update);
-			forEachNode(items, function (item) { observer.observe(item); });
+			forEachNode(sidebar.children, function (item) { observer.observe(item); });
 		}
 		win.addEventListener('resize', update);
 		update();

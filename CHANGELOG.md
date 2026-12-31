@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.41
+
+- Keep the last article sidebar widget sticky on desktop.
+- Widen desktop sidebar article headlines and cap their font size.
+
 ## 3.8.40
 
 - Remove the standalone Follow Techzei module from the homepage.

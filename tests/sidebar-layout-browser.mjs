@@ -31,5 +31,46 @@ try {
 			assert.equal(home.columns, width < 768 ? 1 : 2, `${width}: discovery columns`);
 		} finally { await page.close(); }
 	}
-	console.log('Sidebar heading scale and viewport checks passed.');
+	const navigation = await readFile(new URL('../assets/js/navigation-fallback.js', import.meta.url), 'utf8');
+	for (const width of [768, 1440]) {
+		const page = await browser.newPage({ viewport: { width, height: 900 } });
+		try {
+			await page.setContent(`<!doctype html><style>${css}
+				.test-layout { display: grid; grid-template-columns: 2fr 1fr; }
+				.test-article { height: 2400px; }
+			</style><body><div class="test-layout"><main class="test-article"></main>
+			<aside class="tz-article-sidebar"><div style="height:250px">Latest</div>
+			<div class="wp-block-template-part" style="height:100px"><div class="tz-sticky-sidebar-module">Last widget</div></div>
+			<div style="display:none">Hidden widget</div></aside></div></body>`);
+			await page.addScriptTag({ content: navigation });
+			await page.evaluate(() => window.scrollTo(0, 600));
+			const result = await page.evaluate(() => {
+				const widget = document.querySelector('.wp-block-template-part');
+				return { position: getComputedStyle(widget).position, top: widget.getBoundingClientRect().top };
+			});
+			assert.equal(result.position, width > 900 ? 'sticky' : 'static', `${width}: last widget position`);
+			if (width > 900) assert.ok(result.top >= 0 && result.top < 300, 'Last widget follows the scroll');
+		} finally { await page.close(); }
+	}
+	for (const width of [375, 1280]) {
+		const page = await browser.newPage({ viewport: { width, height: 900 } });
+		try {
+			await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+			<style>.is-layout-constrained > :where(*) { max-width: 760px; margin-inline: auto; } ${css}</style>
+			<main class="tz-article-layout tz-layout-sidebar"><div class="tz-article-head is-layout-constrained">
+			<h1 class="tz-article-title">How to Remove Your Microsoft Account Password (Go Passwordless)</h1></div>
+			<div class="is-layout-constrained"><div class="tz-article-content">Article body</div></div></main>`);
+			const result = await page.evaluate(() => {
+				const title = document.querySelector('h1');
+				return { width: title.getBoundingClientRect().width, font: parseFloat(getComputedStyle(title).fontSize),
+					lines: Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)),
+					body: document.querySelector('.tz-article-content').getBoundingClientRect().width };
+			});
+			if (width > 900) {
+				assert.ok(result.width > 1000 && result.font <= 48 && result.lines <= 2, 'Desktop headline uses wider canvas');
+				assert.ok(result.body <= 760, 'Prose remains constrained');
+			} else assert.ok(result.width <= width, 'Mobile headline fits viewport');
+		} finally { await page.close(); }
+	}
+	console.log('Sidebar layout, sticky widget and headline checks passed.');
 } finally { await browser.close(); }
