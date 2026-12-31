@@ -11,7 +11,7 @@
 	position: relative;
 	margin: 1.5rem 0;
 	border: 1px solid rgba(23, 23, 22, .16);
-	border-radius: var(--tz-card-radius, .35rem);
+	border-radius: var(--tz-card-radius, .75rem);
 	background: var(--tz-code-bg);
 	box-shadow: 0 8px 24px rgba(23, 23, 22, .08);
 	overflow: hidden;
@@ -67,7 +67,7 @@
 	z-index: 1;
 	padding: .25rem .55rem;
 	border: 1px solid rgba(244, 241, 233, .24);
-	border-radius: var(--tz-card-radius, .35rem);
+	border-radius: var(--tz-card-radius, .75rem);
 	background: rgba(244, 241, 233, .08);
 	color: var(--tz-code-fg, #f4f1e9);
 	font: 600 .75rem/1.4 system-ui, sans-serif;

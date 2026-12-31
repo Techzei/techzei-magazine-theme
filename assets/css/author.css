@@ -145,8 +145,8 @@
 .tz-author-filters { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-bottom: var(--wp--preset--spacing--40); }
 .tz-author-filters > div { display: grid; gap: .3rem; min-width: 0; flex: 1 1 9rem; }
 .tz-author-filters label { color: var(--tz-muted); font-size: .8rem; }
-.tz-author-filters select { width: 100%; max-width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--tz-line); border-radius: .2rem; color: var(--tz-ink); background: var(--tz-paper); font: inherit; }
-.tz-author-filters button { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--tz-ink); border-radius: .2rem; color: var(--tz-paper); background: var(--tz-ink); font: inherit; cursor: pointer; }
+.tz-author-filters select { width: 100%; max-width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--tz-line); border-radius: var(--tz-radius-sm); color: var(--tz-ink); background: var(--tz-paper); font: inherit; }
+.tz-author-filters button { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--tz-ink); border-radius: var(--tz-radius-sm); color: var(--tz-paper); background: var(--tz-ink); font: inherit; cursor: pointer; }
 .tz-author-filters > a { padding-block: .7rem; font-size: .85rem; text-decoration: underline; }
 
 .tz-author-feed .tz-feed-card { position: relative; grid-template-columns: 155px minmax(0, 1fr); gap: var(--wp--preset--spacing--40); padding-block: var(--wp--preset--spacing--40); }
@@ -170,7 +170,7 @@
 .tz-author-topic-track > span { display: block; height: 3px; background: var(--tz-accent); }
 .tz-author-topic-section .tz-author-note { margin: .8rem 0 0; color: var(--tz-muted); font-size: .78rem; line-height: 1.6; }
 .tz-author-favourites { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; list-style: none; }
-.tz-author-favourites a { display: inline-block; padding: .4rem .7rem; border: 1px solid var(--tz-line); border-radius: .2rem; font-size: .85rem; }
+.tz-author-favourites a { display: inline-block; padding: .4rem .7rem; border: 1px solid var(--tz-line); border-radius: var(--tz-radius-sm); font-size: .85rem; }
 .tz-author-first-story > h2.tz-section-kicker { margin: 0 0 .5rem; font-family: var(--wp--preset--font-family--system, system-ui, sans-serif); font-size: .68rem; font-weight: 700; letter-spacing: .14em; line-height: 1.5; }
 .tz-author-first-story > h3 { margin: 0 0 .5rem; font-family: var(--wp--preset--font-family--editorial, Georgia, serif); font-size: 1.3rem; font-weight: 400; line-height: 1.25; }
 

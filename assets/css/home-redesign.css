@@ -29,12 +29,12 @@
 .tz-home-v2 .tz-v2-lead .tz-ds-category {
 	padding: .3em .7em;
 	border: 1px solid currentColor;
-	border-radius: 2rem;
+	border-radius: var(--tz-radius-pill);
 }
 .tz-home-v2 .tz-v2-mini-rail {
 	padding: .5rem;
 	border: 1px solid var(--tz-ds-border);
-	border-radius: var(--tz-ds-radius, 12px);
+	border-radius: var(--tz-ds-radius, .75rem);
 	background: var(--tz-ds-card);
 }
 .tz-home-v2 .tz-v2-mini-rail .tz-ds-card { display: block; border: 0; border-radius: 0; box-shadow: none; }
@@ -45,7 +45,7 @@
 	min-width: 0;
 	padding: 1rem;
 	border: 1px solid var(--tz-ds-border);
-	border-radius: var(--tz-ds-radius, 12px);
+	border-radius: var(--tz-ds-radius, .75rem);
 	background: var(--tz-ds-card);
 }
 .tz-home-v2 .tz-v2-most-read { grid-area: read; }
@@ -84,7 +84,7 @@
 	width: 4rem;
 	height: 3rem;
 	object-fit: cover;
-	border-radius: .3rem;
+	border-radius: var(--tz-radius-sm);
 }
 .tz-home-v2 .tz-v2-most-read a, .tz-home-v2 .tz-v2-sidebar-list a { color: var(--tz-ds-link); overflow-wrap: anywhere; }
 .tz-home-v2 .tz-v2-guides .tz-ds-card--text { border: 0; border-inline-start: 2px solid var(--tz-ds-border); border-radius: 0; box-shadow: none; }
@@ -118,7 +118,7 @@
 	min-height: 2.5rem;
 	padding: .4rem .9rem;
 	border: 1px solid var(--tz-ds-border);
-	border-radius: 2rem;
+	border-radius: var(--tz-radius-pill);
 	background: var(--tz-ds-card);
 }
 .tz-home-v2 :is(.tz-v2-section-head, .tz-v2-pagination) a:is(:hover, :focus-visible) { border-color: currentColor; }
@@ -150,7 +150,7 @@
 .tz-home-v2 .tz-v2-sidebar-module .tz-v2-sidebar-list > li > a:not(.tz-ds-card a) {
 	display: inline-flex; align-items: center; justify-content: center;
 	min-height: 2.5rem; padding: .4rem .9rem; border: 1px solid var(--tz-ds-border);
-	border-radius: 2rem; background: var(--tz-ds-card); color: var(--tz-ds-link);
+	border-radius: var(--tz-radius-pill); background: var(--tz-ds-card); color: var(--tz-ds-link);
 	font: 700 .875rem/1.4 var(--tz-ds-sans); text-decoration: none;
 }
 .tz-home-v2 .tz-v2-sidebar-module .tz-v2-sidebar-list > li > a:not(.tz-ds-card a):is(:hover, :focus-visible) { border-color: currentColor; }

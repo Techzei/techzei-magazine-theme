@@ -165,7 +165,7 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 .tz-mega-panel li { display: block; border-top: 1px solid var(--tz-line, #d8d3ca); }
 .tz-mega-panel a { display: inline-block; padding: .65rem 0; color: var(--tz-link, #344d62); text-decoration: underline; text-underline-offset: .15em; }
 .tz-mega-panel .tz-mega-story { display: flex; align-items: flex-start; gap: .65rem; text-decoration: none; }
-.tz-mega-thumb { flex: 0 0 64px; width: 64px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: .3rem; background: var(--tz-surface); }
+.tz-mega-thumb { flex: 0 0 64px; width: 64px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--tz-radius-sm); background: var(--tz-surface); }
 .tz-mega-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tz-mega-copy { display: grid; gap: .2rem; min-width: 0; }
 .tz-mega-copy strong { font: 700 .95rem/1.25 var(--wp--preset--font-family--system, system-ui, sans-serif); }
@@ -203,7 +203,7 @@ html:not(.tz-js) .tz-header-bar .tz-header-search.wp-block-search { display: non
 /* #42 supplies dark tokens before paint. Use its scheme, not a second mode. */
 html[data-tz-theme="dark"] .tz-header-bar .wp-block-site-logo img {
 	background: transparent;
-	border-radius: .25rem;
+	border-radius: var(--tz-radius-sm);
 }
 
 @media (max-width: 1100px) {

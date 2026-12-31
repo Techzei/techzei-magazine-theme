@@ -39,7 +39,7 @@ body.category-how-to .tz-archive-v2 { --tz-ds-dot: var(--tz-ds-dot-how-to); }
 .tz-archive-lead .tz-ds-title { font: 700 var(--tz-ds-section-type)/1.15 var(--tz-ds-serif); }
 .tz-archive-v2 .tz-archive-v2-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tz-ds-space-2); margin: var(--tz-ds-space-5) 0 0; }
 .tz-archive-v2-pagination .wp-block-query-pagination-numbers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tz-ds-space-1); }
-.tz-archive-v2-pagination :is(a, .page-numbers.current) { padding: .4rem .65rem; border-radius: .35rem; }
+.tz-archive-v2-pagination :is(a, .page-numbers.current) { padding: .4rem .65rem; border-radius: var(--tz-radius-sm); }
 .tz-archive-v2-pagination .page-numbers.current { font-weight: 700; border: 1px solid var(--tz-ds-border); }
 .tz-archive-v2-pagination a:focus-visible { outline: 3px solid var(--tz-ds-focus); outline-offset: 3px; }
 @media (min-width: 960px) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.44
+
+- Standardize corner radii for cards, compact controls and pills.
+- Add a rendered corner-scale regression check to CI.
+
 ## 3.8.43
 
 - Refresh the footer with a brand accent, tagline, social icons and compact sign-off.
