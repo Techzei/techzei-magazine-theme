@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.42
+
+- Keep the final sidebar widget sticky even when the table of contents is long.
+- Extend the sidebar boundary through the article on desktop.
+
 ## 3.8.41
 
 - Keep the last article sidebar widget sticky on desktop.

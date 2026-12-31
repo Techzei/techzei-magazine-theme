@@ -8,7 +8,7 @@ const css = (await Promise.all(['style.css', 'assets/css/article.css', 'assets/c
 const browser = await chromium.launch();
 try {
 	for (const width of [375, 768, 1024, 1440]) {
-		const page = await browser.newPage({ viewport: { width, height: 900 } });
+		const page = await browser.newPage({ viewport: { width, height: 720 } });
 		try {
 			await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head><body>
 				<div class="tz-article-sidebar tz-discovery-sidebar"><div class="tz-sidebar-latest-module"><h2 class="wp-block-heading">Latest stories</h2></div>
@@ -33,19 +33,19 @@ try {
 	}
 	const navigation = await readFile(new URL('../assets/js/navigation-fallback.js', import.meta.url), 'utf8');
 	for (const width of [768, 1440]) {
-		const page = await browser.newPage({ viewport: { width, height: 900 } });
+		const page = await browser.newPage({ viewport: { width, height: 720 } });
 		try {
 			await page.setContent(`<!doctype html><style>${css}
 				.test-layout { display: grid; grid-template-columns: 2fr 1fr; }
 				.test-article { height: 2400px; }
 			</style><body><div class="test-layout"><main class="test-article"></main>
-			<aside class="tz-article-sidebar"><div style="height:250px">Latest</div>
+			<aside class="tz-article-sidebar"><div class="wp-block-template-part"><div class="tz-article-toc-sidebar-part" style="height:500px">Long TOC</div></div><div style="height:250px">Latest</div>
 			<div class="wp-block-template-part" style="height:100px"><div class="tz-sticky-sidebar-module">Last widget</div></div>
 			<div style="display:none">Hidden widget</div></aside></div></body>`);
 			await page.addScriptTag({ content: navigation });
 			await page.evaluate(() => window.scrollTo(0, 600));
 			const result = await page.evaluate(() => {
-				const widget = document.querySelector('.wp-block-template-part');
+				const widget = document.querySelector('.wp-block-template-part:has(.tz-sticky-sidebar-module)');
 				return { position: getComputedStyle(widget).position, top: widget.getBoundingClientRect().top };
 			});
 			assert.equal(result.position, width > 900 ? 'sticky' : 'static', `${width}: last widget position`);
