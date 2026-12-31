@@ -32,6 +32,22 @@ try {
 		} finally { await page.close(); }
 	}
 	const navigation = await readFile(new URL('../assets/js/navigation-fallback.js', import.meta.url), 'utf8');
+	for (const width of [768, 1024, 1440]) {
+		const page = await browser.newPage({ viewport: { width, height: 800 } });
+		try {
+			await page.setContent(`<!doctype html><style>${css}
+				.wp-site-blocks .has-global-padding { padding-left: 0; padding-right: 0; }
+			</style><div class="wp-site-blocks"><div class="wp-block-group has-global-padding tz-article-sidebar tz-discovery-sidebar">
+			<section class="tz-latest-stories"><h2>Latest stories</h2></section><section class="tz-follow-techzei">Follow</section></div></div>`);
+			const sidebar = await page.locator('.tz-article-sidebar').evaluate(el => {
+				const style = getComputedStyle(el);
+				return { left: style.paddingLeft, top: style.paddingTop, border: style.borderLeftWidth };
+			});
+			assert.equal(sidebar.left, width > 900 ? '24px' : '0px', `${width}: divider inset`);
+			assert.equal(sidebar.border, width > 900 ? '1px' : '0px', `${width}: divider`);
+			if (width <= 900) assert.equal(sidebar.top, '32px', 'Mobile keeps top spacing');
+		} finally { await page.close(); }
+	}
 	for (const width of [768, 1440]) {
 		const page = await browser.newPage({ viewport: { width, height: 720 } });
 		try {

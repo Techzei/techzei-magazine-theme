@@ -1452,11 +1452,16 @@ body.tz-default-no-sidebar .tz-layout-sidebar .tz-article-content {
 
 .tz-article-sidebar {
 	border-left: 1px solid var(--tz-line);
-	padding-left: 1.8rem;
+	padding-left: 1.5rem;
 }
 
 /* Only explicitly selected short sidebar groups stick; content lists stay in flow. */
 @media (min-width: 901px) {
+	/* WordPress global block padding must not erase the divider inset. */
+	.tz-article-sidebar.wp-block-group.has-global-padding {
+		padding-inline-start: 1.5rem;
+	}
+
 	.tz-article-columns > .wp-block-column:not(.tz-article-primary) > .wp-block-template-part,
 	.tz-article-columns > .wp-block-column:not(.tz-article-primary) .tz-article-sidebar {
 		height: 100%;
