@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.40
+
+- Remove the standalone Follow Techzei module from the homepage.
+
 ## 3.8.39
 
 - Remove Home from primary navigation while retaining the logo link.

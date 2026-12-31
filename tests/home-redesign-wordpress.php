@@ -212,6 +212,7 @@ try {
 	libxml_clear_errors();
 	libxml_use_internal_errors( $previous_errors );
 	$xpath = new DOMXPath( $dom );
+	$assert( false === strpos( $rendered, 'Follow Techzei' ), 'Homepage must not render the Follow module.' );
 	$next_links = $xpath->query( '//*[@data-tz-more-next]' );
 	$assert( 1 === $next_links->length && false !== strpos( $next_links->item( 0 )->getAttribute( 'href' ), 'tz_home_page=2' ), 'Load more must expose a crawlable page URL.' );
 	$class = static function ( $name ) { return 'contains(concat(" ", normalize-space(@class), " "), " ' . $name . ' ")'; };

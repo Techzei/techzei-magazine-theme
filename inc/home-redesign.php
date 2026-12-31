@@ -219,7 +219,7 @@ function techzei_tt5_home_v2_sidebar_review_card( $id ) {
 /** Render homepage-only discovery modules. Scores are supplied by the existing integration. */
 function techzei_tt5_home_v2_sidebar( $sections ) {
 	$ad = techzei_tt5_ad_slot( 'home_sidebar' );
-	if ( ! $ad && empty( $sections['review_ids'] ) && ! techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) && ! techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
+	if ( ! $ad && empty( $sections['review_ids'] ) && ! techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
 		return;
 	}
 	?>
@@ -230,13 +230,6 @@ function techzei_tt5_home_v2_sidebar( $sections ) {
 			<?php foreach ( $sections['review_ids'] as $id ) : ?>
 			<li><?php echo techzei_tt5_home_v2_sidebar_review_card( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li>
 			<?php endforeach; ?>
-		</ul></section>
-		<?php endif; ?>
-		<?php if ( techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) ) : ?>
-		<section class="tz-v2-sidebar-module"><h2><?php esc_html_e( 'Follow Techzei', 'techzei-magazine-theme' ); ?></h2><ul class="tz-v2-sidebar-list">
-			<li><a href="<?php echo esc_url( home_url( '/feed/' ) ); ?>">RSS</a></li>
-			<li><a href="https://twitter.com/techzei">X / Twitter</a></li>
-			<li><a href="https://www.youtube.com/@techzei">YouTube</a></li>
 		</ul></section>
 		<?php endif; ?>
 		<?php if ( techzei_tt5_get_editorial_setting( 'sidebar.newsletter_slot', false ) ) {
