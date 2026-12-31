@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.47
+
+- Remove the Follow Techzei module from article sidebars, including saved templates.
+
 ## 3.8.46
 
 - Keep Latest stories sticky on desktop, with a scrollable panel when needed.

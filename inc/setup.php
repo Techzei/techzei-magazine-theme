@@ -591,6 +591,11 @@ function techzei_tt5_render_block_settings( $block_content, $block ) {
 	$class_name = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
 	$slug       = isset( $block['attrs']['slug'] ) ? sanitize_key( $block['attrs']['slug'] ) : '';
 
+	// Saved Site Editor templates may still include the retired sidebar module.
+	if ( is_singular( 'post' ) && ( 'follow-techzei' === $slug || techzei_tt5_has_class_token( $class_name, 'tz-sidebar-follow' ) ) ) {
+		return '';
+	}
+
 	if (
 		is_front_page()
 		&& ( techzei_tt5_has_class_token( $class_name, 'tz-home-sidebar-heading' ) || techzei_tt5_has_class_token( $class_name, 'tz-home-sidebar-list' ) )

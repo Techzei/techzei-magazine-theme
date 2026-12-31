@@ -1225,6 +1225,10 @@ add_shortcode( 'techzei_latest_reviews', 'techzei_tt5_latest_reviews' );
 
 /** Render a small provider-free follow module for article and homepage sidebars. */
 function techzei_tt5_follow_techzei() {
+	// Keep this module out of article sidebars, including saved template parts.
+	if ( is_singular( 'post' ) ) {
+		return '';
+	}
 	if ( ( ! is_singular( 'post' ) && ! is_front_page() ) || ! techzei_tt5_get_editorial_setting( 'sidebar.follow_techzei', true ) ) {
 		return '';
 	}
