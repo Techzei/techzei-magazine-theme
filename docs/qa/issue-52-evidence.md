@@ -1,5 +1,27 @@
 # Issue 52: production acceptance evidence
 
+## v3.8.48 follow-up
+
+Two simulated mobile Lighthouse runs per page (Lighthouse 13.9.1):
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home, run 1 | 86 | 98 | 100 | 100 | 3.33s | 0.00075 |
+| Home, run 2 | 88 | 98 | 100 | 100 | 2.91s | 0.00075 |
+| Article, run 1 | 82 | 100 | 100 | 100 | 2.45s | 0.00178 |
+| Article, run 2 | 69 | 100 | 100 | 100 | 3.55s | 0.00014 |
+
+Logged-out 360px/1440px light/dark layout, keyboard load-more and archive
+pagination checks passed. Screenshots and raw reports are on the operator
+machine in `/private/tmp/techzei-52-3848-evidence/` and
+`/private/tmp/techzei-52-repeat-{home,article}.json` (first runs:
+`/private/tmp/techzei-3848-{home,article}.json`). Jetpack Boost reported five
+critical CSS files generated after the v3.8.48 upload. The desktop dark
+homepage also showed a 0.073 shift in one browser sample.
+
+Performance and LCP do not consistently meet the gate. Field CWV and a timed
+staging rollback remain unverified. Do not close #52 or #48 on this evidence.
+
 Public production baseline, theme 3.8.47. These are simulated mobile lab
 measurements, not field Core Web Vitals. Lighthouse 13.9.1, one run per page:
 

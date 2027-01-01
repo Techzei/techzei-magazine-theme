@@ -106,6 +106,8 @@ try {
 		$query->set( 'post__in', $allowed ? $allowed : array( 0 ) );
 	};
 	add_action( 'pre_get_posts', $scope, 99 );
+	$assert( false !== strpos( techzei_tt5_home_v2_card( $lead, 'hero' ), '<h2 class="tz-ds-title">' ), 'The lead must follow the page H1 with an H2.' );
+	$assert( false !== strpos( techzei_tt5_home_v2_card( $lead, 'text' ), '<h3 class="tz-ds-title">' ), 'Section cards must retain their H3 headings.' );
 	if ( function_exists( 'techzei_tt5_home_v2_is_fresh' ) ) {
 		// A malformed check must not consume the query's LIMIT ahead of a valid guide.
 		$invalid_check = current_datetime()->modify( 'first day of this month' )->modify( '-1 month' )->format( 'Y-m' ) . '-32';
@@ -226,7 +228,7 @@ try {
 	}
 	$assert( 0 === $xpath->query( '//*[' . $class( 'tz-v2-mosaic' ) . ']//*[' . $class( 'tz-v2-guides' ) . ']' )->length, 'Text cards must sit below the mosaic.' );
 	$assert( count( $sections['guides'] ) + count( $sections['highlights'] ) === $xpath->query( '//*[' . $class( 'tz-v2-guide-row' ) . ']//*[' . $class( 'tz-ds-card--vertical' ) . ']' )->length, 'More to read must render all allocated image-capable cards.' );
-	$links = $xpath->query( '//main//h3[' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
+	$links = $xpath->query( '//main//*[self::h2 or self::h3][' . $class( 'tz-ds-title' ) . ']/a | //aside[' . $class( 'tz-v2-most-read' ) . ']//li/a' );
 	$seen_urls = array();
 	foreach ( $links as $link ) {
 		$url = $link->getAttribute( 'href' );

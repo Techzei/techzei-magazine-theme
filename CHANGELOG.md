@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.49
+
+- Correct the homepage lead heading hierarchy for assistive technology.
+- Record the latest production acceptance measurements and remaining gates.
+
 ## 3.8.48
 
 - Preload responsive article heroes and prioritize the homepage lead over secondary images.

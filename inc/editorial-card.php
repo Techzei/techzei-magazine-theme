@@ -88,7 +88,9 @@ function techzei_tt5_render_editorial_card( $attributes, $block ) {
 	if ( $category ) {
 		$html .= '<span class="tz-ds-category">' . esc_html( $category->name ) . '</span>';
 	}
-	$html .= '<h3 class="tz-ds-title"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
+	// The lead story follows the page H1; do not skip directly to H3.
+	$heading = 'hero' === $variant ? 'h2' : 'h3';
+	$html .= '<' . $heading . ' class="tz-ds-title"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></' . $heading . '>';
 	$html .= '<p class="tz-ds-meta">' . ( $author ? esc_html( sprintf( __( 'By %s', 'techzei-magazine-theme' ), $author ) ) . ' · ' : '' ) . '<time datetime="' . esc_attr( get_the_date( DATE_W3C, $id ) ) . '">' . esc_html( $meta ) . '</time></p>';
 	if ( 'portrait' === $variant && ! empty( $attributes['readingTime'] ) ) {
 		$content = wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) );
