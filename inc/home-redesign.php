@@ -47,12 +47,7 @@ function techzei_tt5_home_v2_preload() {
 	if ( ! techzei_tt5_home_v2_active() || 1 !== techzei_tt5_home_v2_page() ) { return; }
 	$sections = techzei_tt5_home_v2_sections();
 	$id = $sections['lead'] ? get_post_thumbnail_id( $sections['lead'][0] ) : 0;
-	$src = $id ? wp_get_attachment_image_src( $id, 'techzei-hero' ) : false;
-	if ( ! $src ) { return; }
-	$srcset = wp_get_attachment_image_srcset( $id, 'techzei-hero' );
-	echo '<link rel="preload" as="image" href="' . esc_url( $src[0] ) . '"';
-	if ( $srcset ) { echo ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="' . esc_attr( techzei_tt5_home_v2_hero_sizes() ) . '"'; }
-	echo ' fetchpriority="high">' . "\n";
+	techzei_tt5_preload_hero_image( $id, techzei_tt5_home_v2_hero_sizes() );
 }
 add_action( 'wp_head', 'techzei_tt5_home_v2_preload', 2 );
 
@@ -269,7 +264,8 @@ function techzei_tt5_home_v2_card( $id, $variant ) {
 	if ( 'hero' === $variant ) { $attributes['imageSizes'] = techzei_tt5_home_v2_hero_sizes(); }
 	if ( 'mini' === $variant ) {
 		$attributes['imageSizes'] = '(max-width: 767px) 96px, (max-width: 1023px) 28vw, 220px';
-		$attributes['imageLoading'] = 'eager';
+		// Only the lead image is high priority. Native lazy loading still
+		// fetches nearby rail images, without competing with the LCP image.
 	}
 	if ( 'horizontal' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 36vw, (max-width: 1023px) 18vw, 220px'; }
 	if ( 'vertical' === $variant ) { $attributes['imageSizes'] = '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw'; }

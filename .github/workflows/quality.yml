@@ -147,6 +147,8 @@ jobs:
       - name: Run settings and editorial checks
         run: |
           php scripts/validate-settings.php
+          php tests/enqueue-performance.php
+          php tests/lcp-preload.php
           php tests/editorial-static.php
           php tests/review-patterns.php
           php tests/protected-content-fixture.php

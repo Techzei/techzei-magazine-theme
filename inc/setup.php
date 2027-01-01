@@ -83,12 +83,17 @@ function techzei_tt5_enqueue_assets() {
 		(string) filemtime( get_theme_file_path( 'assets/js/sticky-header.js' ) ),
 		array( 'in_footer' => true, 'strategy' => 'defer' )
 	);
-	wp_enqueue_style(
+	// Keep the handle registered for code-block dependencies even when the
+	// custom homepage does not need the article stylesheet itself.
+	wp_register_style(
 		'techzei-magazine-theme-article',
 		get_stylesheet_directory_uri() . '/assets/css/article.css',
 		array( 'techzei-magazine-theme' ),
 		$version
 	);
+	if ( ! function_exists( 'techzei_tt5_home_v2_active' ) || ! techzei_tt5_home_v2_active() ) {
+		wp_enqueue_style( 'techzei-magazine-theme-article' );
+	}
 	wp_enqueue_script(
 		'techzei-magazine-theme-navigation-fallback',
 		get_stylesheet_directory_uri() . '/assets/js/navigation-fallback.js',
@@ -108,6 +113,33 @@ function techzei_tt5_enqueue_assets() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'techzei_tt5_enqueue_assets' );
+
+/**
+ * Preload the same responsive image candidates used by the rendered hero.
+ * Do not emit a hint for missing images. WordPress selects the same size
+ * fallback as its thumbnail renderer when a generated size is unavailable.
+ */
+function techzei_tt5_preload_hero_image( $attachment_id, $sizes ) {
+	$src = $attachment_id ? wp_get_attachment_image_src( $attachment_id, 'techzei-hero' ) : false;
+	if ( ! $src || empty( $src[0] ) || ! $sizes ) { return; }
+	$srcset = wp_get_attachment_image_srcset( $attachment_id, 'techzei-hero' );
+	echo '<link rel="preload" as="image" href="' . esc_url( $src[0] ) . '"';
+	if ( $srcset ) {
+		echo ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="' . esc_attr( $sizes ) . '"';
+	}
+	echo ' fetchpriority="high">' . "\n";
+}
+
+/** The article figure is below the headline in HTML; discover it in the head. */
+function techzei_tt5_article_hero_preload() {
+	if ( ! is_singular( 'post' ) || is_feed() ) { return; }
+	$post_id = get_queried_object_id();
+	if ( ! $post_id || post_password_required( $post_id ) ) { return; }
+	// Saved templates may omit the featured image; integrations can opt out.
+	if ( ! apply_filters( 'techzei_tt5_preload_article_hero', true, $post_id ) ) { return; }
+	techzei_tt5_preload_hero_image( get_post_thumbnail_id( $post_id ), techzei_tt5_image_sizes_for_role( 'article-hero' ) );
+}
+add_action( 'wp_head', 'techzei_tt5_article_hero_preload', 2 );
 
 /**
  * Apply the enhanced header layout before the first paint.

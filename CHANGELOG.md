@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.48
+
+- Preload responsive article heroes and prioritize the homepage lead over secondary images.
+- Avoid unnecessary homepage article styles; improve mobile targets and contrast.
+- Add LCP and accessibility regressions and document production acceptance gates.
+
 ## 3.8.47
 
 - Remove the Follow Techzei module from article sidebars, including saved templates.

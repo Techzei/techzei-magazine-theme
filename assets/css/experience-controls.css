@@ -38,11 +38,11 @@ html[data-tz-theme="dark"] .custom-logo { background: transparent; }
 html[data-tz-theme="dark"] .tz-article-content :where(p, li, dd, figcaption):not(.has-text-color) { color: var(--tz-ds-reading); }
 /* Credits can carry a plugin's light pill background; keep both sides of the
    link contrast pair under theme control in dark mode. */
-html[data-tz-theme="dark"] .tz-article-content .credits .cre_cate_link {
+html[data-tz-theme="dark"] .tz-article-content .cre_cate_link {
 	background-color: var(--tz-surface);
 	color: var(--tz-ink);
 }
-html[data-tz-theme="dark"] .tz-article-content .credits .cre_cate_link a {
+html[data-tz-theme="dark"] .tz-article-content .cre_cate_link a {
 	color: var(--tz-link);
 }
 html[data-tz-theme="dark"] .tz-back-to-top { background: #202b37; color: #fff; border-color: #9bdff0; }
